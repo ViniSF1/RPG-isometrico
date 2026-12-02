@@ -18,13 +18,13 @@
         attackSpeed: 0.68,
         armor: 1,
         hpRegen: 1.5,
-        manaRegen: 1.6
+        manaRegen: 0.7
       },
       skill: {
         id: 'whirlwind',
         name: 'Golpe Giratório',
         icon: 'whirl',
-        mana: 26,
+        mana: 32,
         cooldown: 6,
         radius: 2.35,
         multiplier: 1.35,
@@ -50,13 +50,13 @@
         attackSpeed: 0.95,
         armor: 0,
         hpRegen: 1.2,
-        manaRegen: 4.0
+        manaRegen: 1.8
       },
       skill: {
         id: 'fireball',
         name: 'Bola de Fogo',
         icon: 'fire',
-        mana: 36,
+        mana: 48,
         cooldown: 5.5,
         radius: 1.9,
         multiplier: 1.8,
@@ -82,13 +82,13 @@
         attackSpeed: 0.8,
         armor: 0,
         hpRegen: 1.4,
-        manaRegen: 2.8
+        manaRegen: 1.2
       },
       skill: {
         id: 'volley',
         name: 'Salva de Flechas',
         icon: 'arrow',
-        mana: 24,
+        mana: 30,
         cooldown: 5,
         radius: 0,
         multiplier: 0.85,

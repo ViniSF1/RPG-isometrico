@@ -610,6 +610,32 @@
             if (this.state !== 'playing') break;
             enemy.update(dt, this);
           }
+
+          // NPC patrol movement
+          for (const npc of this.map.npcs) {
+            if (npc.walk && npc.patrol) {
+              const path = npc.patrol;
+              if (path.length === 0) continue;
+
+              const next = path[0];
+              const dx = next[0] - npc.x;
+              const dy = next[1] - npc.y;
+              const dist = Math.hypot(dx, dy);
+
+              const speed = npc.speed || 0.5;
+              npc.x += (dx / dist) * speed * dt;
+              npc.y += (dy / dist) * speed * dt;
+
+              // Update walkPhase for walking animation
+              npc.walkPhase = (npc.walkPhase || 0) + speed * dt * 2;
+
+              if (dist < speed * dt) {
+                // Move reached waypoint to end of path for continuous looping
+                path.shift();
+                path.push(next);
+              }
+            }
+          }
         }
 
         if (this.state === 'playing' && !this.ui.modalOpen()) {

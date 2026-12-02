@@ -8,7 +8,7 @@
       title: 'Loja do Mercador',
       color: '#e2c68f',
       glyph: 'coin',
-      stock: ['potion_hp', 'potion_mp', 'armor_leather', 'armor_chain']
+      stock: ['potion_hp']  // Mercador vende apenas poção de vida
     },
     smith: {
       id: 'smith',
@@ -24,7 +24,7 @@
       title: 'Cabana da Bruxa',
       color: '#b58ae0',
       glyph: 'potion',
-      stock: ['staff_oak', 'staff_arcane', 'potion_mp', 'armor_leather']
+      stock: ['potion_mp']  // Bruxa vende apenas poção de mana
     },
     hunter: {
       id: 'hunter',
@@ -32,7 +32,7 @@
       title: 'Acampamento do Caçador',
       color: '#8fc98a',
       glyph: 'bow',
-      stock: ['bow_hunter', 'bow_long', 'potion_hp', 'armor_leather']
+      stock: ['bow_hunter', 'bow_long', 'armor_leather']
     }
   };
 

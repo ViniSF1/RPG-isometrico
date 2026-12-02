@@ -1121,6 +1121,62 @@
   }
 
   /* ============================================================
+     BALÃO DE FALA
+     ============================================================ */
+  const SPEECH = {
+    merchant: "Bem-vindo! Tudo que precisa para a jornada.",
+    smith: "Armas e armaduras de qualidade. Me procure se precisar de ferro.",
+    witch: "Poções e feitiços. Não confie em tudo que ouve sobre mim...",
+    hunter: "Caça no sudoeste. Cuidado com os esqueletos nas catacumbas.",
+    citizen: "Ouviu falar da igreja? Dizem que há uma passagem secreta ali embaixo.",
+    well: "Água fresca da praça. Boa para matar a sede.",
+    campfire: "O fogo mantém o frio longe. Sente-se um pouco."
+  };
+
+  function drawSpeechBubble(ctx, cam, npc, time) {
+    const text = SPEECH[npc.kind] || SPEECH.citizen;
+    const s = H.screen(npc.x, npc.y - 1.6, cam);
+    ctx.save();
+    ctx.font = '700 11px "Segoe UI", sans-serif';
+    const tw = ctx.measureText(text).width;
+    const w = tw + 16;
+    const h = 20;
+    const x = s.x - w / 2;
+    const y = s.y - h - 10;
+
+    // sombra do balão
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    H.roundRect(ctx, x + 2, y + 2, w, h, 4);
+    ctx.fill();
+
+    // balão
+    ctx.fillStyle = 'rgba(10,8,12,.92)';
+    H.roundRect(ctx, x, y, w, h, 4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(201,168,106,.55)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // ponta do balão
+    ctx.beginPath();
+    ctx.moveTo(s.x - 4, y + h);
+    ctx.lineTo(s.x + 4, y + h);
+    ctx.lineTo(s.x, y + h + 6);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(10,8,12,.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(201,168,106,.55)';
+    ctx.stroke();
+
+    // texto
+    ctx.fillStyle = '#e2d5bd';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, s.x, y + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  /* ============================================================
      VENDEDORES
      ============================================================ */
   function drawVendor(ctx, cam, npc, player, time) {
@@ -1128,7 +1184,12 @@
       case 'smith': drawSmith(ctx, cam, npc, player, time); break;
       case 'witch': drawWitch(ctx, cam, npc, player, time); break;
       case 'hunter': drawHunter(ctx, cam, npc, player, time); break;
+      case 'citizen': drawCitizen(ctx, cam, npc, player, time); break;
       default: drawMerchant(ctx, cam, npc, player, time); break;
+    }
+    // balão de fala só aparece quando perto do jogador
+    if (player && Math.hypot(player.x - npc.x, player.y - npc.y) <= 9) {
+      drawSpeechBubble(ctx, cam, npc, time);
     }
   }
 
@@ -1365,6 +1426,44 @@
     ctx.moveTo(-8, -10);
     ctx.lineTo(-3, -16);
     ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCitizen(ctx, cam, npc, player, time) {
+    const s = H.screen(npc.x, npc.y, cam);
+    const flip = player && player.x < npc.x ? -1 : 1;
+    H.shadow(ctx, s.x, s.y, 15, 6.5, 0.35);
+    const walk = npc.walkPhase || 0;
+    const step = Math.sin(walk * 2) * 0.8;
+    ctx.save();
+    ctx.translate(s.x, s.y - step);
+    ctx.scale(flip, 1);
+
+    // pernas
+    ctx.fillStyle = '#2a201a';
+    ctx.fillRect(-6 - step * 0.5, -10, 5, 10);
+    ctx.fillRect(1 + step * 0.5, -10, 5, 10);
+
+    // corpo
+    ctx.fillStyle = '#5a4630';
+    ctx.beginPath();
+    ctx.moveTo(-10, -20);
+    ctx.quadraticCurveTo(-14, -6, -8, -2);
+    ctx.lineTo(8, -2);
+    ctx.quadraticCurveTo(14, -6, 10, -20);
+    ctx.closePath();
+    ctx.fill();
+
+    // cabeça
+    ctx.fillStyle = '#c99b72';
+    ctx.beginPath();
+    ctx.arc(0, -26, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2a211c';
+    ctx.beginPath();
+    ctx.arc(0, -28, 6, Math.PI, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }

@@ -170,13 +170,27 @@
     });
     map.npcs.push({
       type: 'merchant', kind: 'witch', vendor: 'witch',
-      name: 'Bruxa', x: 9.6, y: 27.5,
+      name: 'Bruxa', x: 7.6, y: 27.5,
       interact: { x: 8.5, y: 28.5 }
     });
     map.npcs.push({
       type: 'merchant', kind: 'hunter', vendor: 'hunter',
       name: 'Caçador', x: 35.5, y: 21.0,
       interact: { x: 35.5, y: 22.0 }
+    });
+
+    // NPCs caminhantes da praça (longe da igreja)
+    map.npcs.push({
+      type: 'citizen', name: 'Vilão', x: 21.5, y: 21.5,
+      walk: true, patrol: [[20,21],[23,21],[23,23],[20,23]], speed: 0.45
+    });
+    map.npcs.push({
+      type: 'citizen', name: 'Vilã', x: 23.5, y: 20.5,
+      walk: true, patrol: [[23,20],[26,20],[26,22],[23,22]], speed: 0.5
+    });
+    map.npcs.push({
+      type: 'citizen', name: 'Mendigo', x: 19.5, y: 23.5,
+      walk: true, patrol: [[19,23],[17,23],[17,25],[19,25]], speed: 0.4
     });
 
     // árvores do perímetro
