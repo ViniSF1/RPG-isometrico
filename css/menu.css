@@ -171,8 +171,11 @@
 }
 
 /* ===== Integração com o jogo ===== */
-#screen-menu {
+/* #ui > * zera pointer-events; o menu precisa reativar para o mouse. */
+#ui > #screen-menu,
+#screen-menu.screen {
   display: block;
+  pointer-events: auto;
   background: #070504;
   overflow-y: auto;
   overflow-x: hidden;
@@ -189,6 +192,7 @@
   height: 100%;
   image-rendering: pixelated;
   z-index: 0;
+  pointer-events: none;
 }
 #screen-menu .menu {
   position: relative;
