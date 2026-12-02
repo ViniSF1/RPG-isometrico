@@ -170,8 +170,8 @@
     });
     map.npcs.push({
       type: 'merchant', kind: 'witch', vendor: 'witch',
-      name: 'Bruxa', x: 7.6, y: 27.5,
-      interact: { x: 8.5, y: 28.5 }
+      name: 'Bruxa', x: 9.7, y: 26.0,
+      interact: { x: 9.7, y: 27.0 }
     });
     map.npcs.push({
       type: 'merchant', kind: 'hunter', vendor: 'hunter',
