@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPG Isométrico — Base</title>
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/menu.css?v=9" />
 </head>
 <body>
   <div id="app">
@@ -26,30 +27,37 @@
       </div>
       <!-- ================= MENU / SELEÇÃO DE CLASSE ================= -->
       <section id="screen-menu" class="screen">
-        <div class="menu-glow"></div>
-        <div class="menu-content">
-          <p class="eyebrow">Protótipo jogável · base estrutural</p>
-          <h1 class="game-title">RPG <span>ISOMÉTRICO</span></h1>
-          <p class="menu-sub">Uma vila, quatro vendedores e uma igreja. Escolha seu herói.</p>
+        <canvas id="menu-scene"></canvas>
+        <main class="menu" id="menu-root">
+          <header class="head">
+            <h1 class="title">RPG <em>Isométrico</em></h1>
+            <div class="rule"><i></i></div>
+            <p class="tagline">Uma vila, quatro vendedores e uma igreja. Escolha seu herói.</p>
+          </header>
 
-          <div class="control-mode-bar">
-            <span class="control-mode-label">Modo de Controle:</span>
-            <div class="control-mode-group">
-              <button class="control-mode-btn active" data-control-mode="both" title="Mover com teclado ou mouse">
-                <span class="btn-check">✓</span> WASD / Setas + Clique
-              </button>
-              <button class="control-mode-btn" data-control-mode="keyboard" title="Mover apenas pelo teclado">
-                <span class="btn-check"></span> Apenas Teclado (WASD / Setas)
-              </button>
-              <button class="control-mode-btn" data-control-mode="mouse" title="Mover apenas pelo mouse">
-                <span class="btn-check"></span> Apenas Clique (Mouse)
-              </button>
+          <section class="heroes" id="clsGrid" role="radiogroup" aria-label="Herói"></section>
+
+          <section class="plaque stone" id="detail" aria-live="polite">
+            <div class="d-desc"><h2 id="dName"></h2><p id="dDesc"></p></div>
+            <div class="d-stats" id="dStats"></div>
+            <div class="d-facts">
+              <div><small>Arma inicial</small><b id="dWeapon"></b></div>
+              <div><small>Habilidade</small><b><span class="keycap">Q</span><span id="dSkill"></span></b></div>
             </div>
-          </div>
+          </section>
 
-          <div id="class-cards" class="class-cards"><!-- gerado via JS --></div>
+          <section class="bar-low stone">
+            <div class="ctl">
+              <div class="ctl-top">
+                <span class="ctl-lbl">Modo de controle</span>
+                <div class="mset" id="modeGrid" role="radiogroup" aria-label="Modo de controle"></div>
+              </div>
+              <div class="mdesc" id="mDesc"></div>
+            </div>
+            <button class="go" id="go"></button>
+          </section>
 
-          <div class="menu-controls">
+          <footer class="legend">
             <span><b>WASD / Setas</b> mover</span>
             <span><b>Clique</b> mover / atacar / interagir</span>
             <span><b>E / Espaço</b> interagir</span>
@@ -58,8 +66,8 @@
             <span><b>2</b> poção de mana</span>
             <span><b>I</b> inventário</span>
             <span><b>Esc / P</b> pausar</span>
-          </div>
-        </div>
+          </footer>
+        </main>
       </section>
 
       <!-- ================= HUD ================= -->
@@ -228,29 +236,30 @@
     </div>
   </div>
 
-  <script src="js/icons.js?v=8"></script>
-  <script src="js/config.js?v=8"></script>
-  <script src="js/utils.js?v=8"></script>
-  <script src="js/audio.js?v=8"></script>
-  <script src="js/iso.js?v=8"></script>
-  <script src="js/camera.js?v=8"></script>
-  <script src="js/pathfinding.js?v=8"></script>
-  <script src="js/data/classes.js?v=8"></script>
-  <script src="js/data/items.js?v=8"></script>
-  <script src="js/data/maps.js?v=8"></script>
-  <script src="js/entities/player.js?v=8"></script>
-  <script src="js/entities/enemy.js?v=8"></script>
-  <script src="js/entities/projectile.js?v=8"></script>
-  <script src="js/systems/inventory.js?v=8"></script>
-  <script src="js/systems/combat.js?v=8"></script>
-  <script src="js/systems/shop.js?v=8"></script>
-  <script src="js/input.js?v=8"></script>
-  <script src="js/render/helpers.js?v=8"></script>
-  <script src="js/render/world.js?v=8"></script>
-  <script src="js/render/actors.js?v=8"></script>
-  <script src="js/renderer.js?v=8"></script>
-  <script src="js/ui.js?v=8"></script>
-  <script src="js/game.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/icons.js?v=9"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/utils.js?v=9"></script>
+  <script src="js/audio.js?v=9"></script>
+  <script src="js/iso.js?v=9"></script>
+  <script src="js/camera.js?v=9"></script>
+  <script src="js/pathfinding.js?v=9"></script>
+  <script src="js/data/classes.js?v=9"></script>
+  <script src="js/data/items.js?v=9"></script>
+  <script src="js/data/maps.js?v=9"></script>
+  <script src="js/entities/player.js?v=9"></script>
+  <script src="js/entities/enemy.js?v=9"></script>
+  <script src="js/entities/projectile.js?v=9"></script>
+  <script src="js/systems/inventory.js?v=9"></script>
+  <script src="js/systems/combat.js?v=9"></script>
+  <script src="js/systems/shop.js?v=9"></script>
+  <script src="js/input.js?v=9"></script>
+  <script src="js/render/helpers.js?v=9"></script>
+  <script src="js/render/world.js?v=9"></script>
+  <script src="js/render/actors.js?v=9"></script>
+  <script src="js/renderer.js?v=9"></script>
+  <script src="js/ui.js?v=9"></script>
+  <script src="js/game.js?v=9"></script>
+  <script src="js/menu.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
 </body>
 </html>

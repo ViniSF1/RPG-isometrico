@@ -83,7 +83,7 @@
       this.tooltipEl = this.el.tooltip;
 
       Icons.apply(document);
-      this.renderClassCards();
+      if (this.el.cards) this.renderClassCards();
       this.bindButtons();
       this.bindTooltipMove();
       this.setMuted(RPG.Audio.muted);
@@ -93,6 +93,7 @@
 
     /* ---------------- menu ---------------- */
     renderClassCards() {
+      if (!this.el.cards) return;
       this.el.cards.innerHTML = '';
       RPG.CLASS_IDS.forEach((id) => {
         const def = RPG.Classes[id];
@@ -134,6 +135,7 @@
       this.el.hud.classList.add('hidden');
       this.el.death.classList.add('hidden');
       this.closeAll();
+      if (RPG.Menu && RPG.Menu.show) RPG.Menu.show();
     },
 
     startGame() {
@@ -203,6 +205,7 @@
         this.el.btnControls.title = `Modo de Controle: ${labels[mode]} (Clique para alternar / Tecla C)`;
         this.el.btnControls.classList.toggle('off', mode === 'mouse');
       }
+      if (RPG.Menu && RPG.Menu.setMode) RPG.Menu.setMode(mode);
       document.querySelectorAll('[data-control-mode]').forEach((btn) => {
         const isMatch = btn.dataset.controlMode === mode;
         btn.classList.toggle('active', isMatch);

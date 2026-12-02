@@ -49,6 +49,7 @@ Habilidades: Golpe Giratório (Guerreiro), Bola de Fogo (Mago) e Salva de Flecha
 index.html            DOM, HUD e ordem dos scripts
 server.js             servidor estático opcional (porta 3000)
 css/style.css         estilo gótico escuro da interface
+css/menu.css          menu inicial (pedra, tochas e pixel art)
 js/
   config.js           constantes globais
   utils.js            utilidades matemáticas e de formatação
@@ -77,6 +78,7 @@ js/
   ui.js               HUD, painéis, loja, inventário e morte
   input.js            mouse, teclado e detecção de alvos
   game.js             estado do jogo, mapas, portais e progressão
+  menu.js             menu inicial, seleção de classe e modo de controle
   main.js             inicialização e loop
 ```
 
