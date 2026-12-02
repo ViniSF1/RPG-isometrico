@@ -17,14 +17,20 @@
   var CLASSES = CLASS_IDS.map(function (id) {
     var def = RPG.Classes[id];
     var weapon = RPG.Items.get(def.startWeapon);
+    var wBonus = (weapon && weapon.bonus && weapon.bonus.damage) || 0;
     return {
       id: id,
       name: def.name,
       tag: def.tagline,
       rgb: hexToRgb(def.color),
       desc: def.description,
-      stats: { life: def.base.hp, mana: def.base.mana, dmg: def.base.damage.slice(), range: def.base.range },
-      weapon: weapon ? weapon.name : '',
+      stats: {
+        life: def.base.hp,
+        mana: def.base.mana,
+        dmg: [def.base.damage[0] + wBonus, def.base.damage[1] + wBonus],
+        range: def.base.range
+      },
+      weapon: weapon ? weapon.name + (wBonus ? ' (+' + wBonus + ')' : '') : '',
       skill: def.skill.name
     };
   });
