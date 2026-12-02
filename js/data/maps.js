@@ -1,0 +1,427 @@
+(function (RPG) {
+  'use strict';
+
+  const U = RPG.Utils;
+
+  const G = { GRASS: 0, DIRT: 1, STONE: 2, CARPET: 3, DARK: 4 };
+
+  function baseMap(id, title, w, h, fill) {
+    const map = {
+      id, title, w, h,
+      ground: new Uint8Array(w * h).fill(fill),
+      blocked: new Uint8Array(w * h),
+      props: [],
+      buildings: [],
+      walls: [],
+      lights: [],
+      portals: [],
+      npcs: [],
+      enemies: [],
+      darkness: 0.3,
+      playerLight: 3.2,
+      bg: '#08080b',
+      spawn: { x: w / 2, y: h / 2 }
+    };
+    map.isWalkable = function (tx, ty) {
+      if (tx < 0 || ty < 0 || tx >= w || ty >= h) return false;
+      return !this.blocked[ty * w + tx];
+    };
+    map.buildingAt = function (tx, ty) {
+      for (const b of this.buildings) {
+        if (tx >= b.x && ty >= b.y && tx < b.x + b.w && ty < b.y + b.h) return b;
+      }
+      return null;
+    };
+    return map;
+  }
+
+  function paint(map, x, y, w, h, code) {
+    for (let ty = y; ty < y + h; ty++) {
+      for (let tx = x; tx < x + w; tx++) {
+        if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) continue;
+        map.ground[ty * map.w + tx] = code;
+      }
+    }
+  }
+
+  function blockRect(map, x, y, w, h) {
+    for (let ty = y; ty < y + h; ty++) {
+      for (let tx = x; tx < x + w; tx++) {
+        if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) continue;
+        map.blocked[ty * map.w + tx] = 1;
+      }
+    }
+  }
+
+  function addBuilding(map, b) {
+    map.buildings.push(b);
+    blockRect(map, b.x, b.y, b.w, b.h);
+  }
+
+  function addProp(map, prop) {
+    const w = prop.w || 1;
+    const h = prop.h || 1;
+    map.props.push(prop);
+    if (prop.blocking !== false) blockRect(map, prop.x, prop.y, w, h);
+  }
+
+  function addTree(map, x, y, variant) {
+    if (!map.isWalkable(x, y)) return;
+    if (map.ground[y * map.w + x] !== G.GRASS) return;
+    addProp(map, { type: 'tree', x, y, variant: variant || 0 });
+  }
+
+  function addLamp(map, x, y) {
+    addProp(map, { type: 'lamp', x, y });
+    map.lights.push({ x: x + 0.5, y: y + 0.5, r: 2.7, color: '#ffb15e', type: 'lamp', seed: x * 7 + y * 13 });
+  }
+
+  /* ============================================================
+     VILA
+     ============================================================ */
+  function town() {
+    const map = baseMap('town', 'Vila', 40, 34, G.GRASS);
+    map.darkness = 0.36;
+    map.playerLight = 2.7;
+    map.bg = '#07070a';
+
+    // avenidas principais
+    paint(map, 18, 7, 3, 25, G.DIRT);
+    paint(map, 6, 18, 31, 3, G.DIRT);
+
+    // caminhos para as portas
+    paint(map, 10, 7, 3, 12, G.DIRT);
+    paint(map, 32, 10, 3, 9, G.DIRT);
+    paint(map, 10, 15, 3, 4, G.DIRT);
+    paint(map, 10, 20, 2, 9, G.DIRT);
+    paint(map, 8, 28, 4, 3, G.DIRT);
+    paint(map, 33, 19, 3, 10, G.DIRT);
+
+    // calçamento da igreja, praça do poço, forja e clareira
+    paint(map, 29, 10, 6, 4, G.STONE);
+    paint(map, 20, 20, 7, 6, G.STONE);
+    paint(map, 4, 18, 8, 4, G.STONE);
+    paint(map, 6, 28, 6, 3, G.STONE);
+    paint(map, 31, 20, 7, 6, G.DIRT);
+
+    // prédios
+    addBuilding(map, {
+      type: 'shop', name: 'Loja', x: 4, y: 4, w: 6, h: 5,
+      door: { tileX: 11, tileY: 7, face: 'se', t: 0.55 },
+      interact: { x: 11.5, y: 7.5 }
+    });
+    addBuilding(map, {
+      type: 'smith', name: 'Forja', x: 4, y: 13, w: 6, h: 5,
+      door: { tileX: 11, tileY: 16, face: 'se', t: 0.55 },
+      interact: { x: 11.5, y: 16.5 }
+    });
+    addBuilding(map, {
+      type: 'witch', name: 'Cabana da Bruxa', x: 5, y: 24, w: 5, h: 4,
+      door: { tileX: 8, tileY: 28, face: 'sw', t: 0.6 },
+      interact: { x: 8.5, y: 28.5 }
+    });
+    addBuilding(map, {
+      type: 'church', name: 'Igreja', x: 29, y: 4, w: 8, h: 6,
+      door: { tileX: 33, tileY: 10, face: 'sw', t: 0.55 },
+      interact: { x: 33.5, y: 10.5 }
+    });
+
+    // poço da praça
+    addProp(map, { type: 'well', x: 23, y: 21, w: 2, h: 2 });
+    map.lights.push({ x: 24, y: 22, r: 2.3, color: '#9ec4e8', type: 'well', seed: 91 });
+
+    // adereços da vila
+    addProp(map, { type: 'crate', x: 10, y: 4 });
+    addProp(map, { type: 'crate', x: 10, y: 5, variant: 1 });
+    addProp(map, { type: 'barrel', x: 3, y: 9 });
+    addProp(map, { type: 'barrel', x: 9, y: 3 });
+    addProp(map, { type: 'barrel', x: 3, y: 18 });
+    addProp(map, { type: 'crate', x: 3, y: 19 });
+    addProp(map, { type: 'barrel', x: 25, y: 14 });
+    addProp(map, { type: 'tombstone', x: 27, y: 10 });
+    addProp(map, { type: 'tombstone', x: 27, y: 12, variant: 1 });
+    addProp(map, { type: 'tombstone', x: 27, y: 14 });
+    addProp(map, { type: 'sign', x: 11, y: 10 });
+    addProp(map, { type: 'barrel', x: 11, y: 29 });
+    addProp(map, { type: 'campfire', x: 32, y: 21 });
+
+    // lampiões
+    addLamp(map, 17, 10);
+    addLamp(map, 21, 10);
+    addLamp(map, 17, 14);
+    addLamp(map, 12, 19);
+    addLamp(map, 27, 19);
+    addLamp(map, 17, 24);
+    addLamp(map, 21, 25);
+    addLamp(map, 10, 9);
+    addLamp(map, 32, 12);
+    addLamp(map, 10, 29);
+
+    // vendedores (não bloqueiam)
+    map.npcs.push({
+      type: 'merchant', kind: 'merchant', vendor: 'general',
+      name: 'Mercador', x: 11.6, y: 6.35,
+      interact: { x: 11.5, y: 7.45 }
+    });
+    map.npcs.push({
+      type: 'merchant', kind: 'smith', vendor: 'smith',
+      name: 'Ferreiro', x: 11.6, y: 15.35,
+      interact: { x: 11.5, y: 16.5 }
+    });
+    map.npcs.push({
+      type: 'merchant', kind: 'witch', vendor: 'witch',
+      name: 'Bruxa', x: 9.6, y: 27.5,
+      interact: { x: 8.5, y: 28.5 }
+    });
+    map.npcs.push({
+      type: 'merchant', kind: 'hunter', vendor: 'hunter',
+      name: 'Caçador', x: 35.5, y: 21.0,
+      interact: { x: 35.5, y: 22.0 }
+    });
+
+    // árvores do perímetro
+    for (let y = 0; y < map.h; y++) {
+      for (let x = 0; x < map.w; x++) {
+        const edge = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        const inner = x === 1 || y === 1 || x === map.w - 2 || y === map.h - 2;
+        const campGap = x >= 37 && y >= 18 && y <= 27;
+        if (edge) {
+          if (!campGap) addTree(map, x, y, Math.floor(U.hash2(x, y, 3) * 3));
+        } else if (inner && U.hash2(x, y, 11) > 0.52) {
+          if (!campGap) addTree(map, x, y, Math.floor(U.hash2(x, y, 5) * 3));
+        }
+      }
+    }
+
+    // floresta do caçador (sudeste)
+    for (let y = 21; y < map.h - 1; y++) {
+      for (let x = 29; x < map.w - 1; x++) {
+        // clareira e caminho ficam abertos; a floresta fecha ao redor
+        if (x >= 29 && x <= 38 && y <= 30) continue;
+        const path = x >= 33 && x <= 35 && y >= 19 && y <= 29;
+        if (path) continue;
+        if (U.hash2(x, y, 71) > 0.4) addTree(map, x, y, Math.floor(U.hash2(x, y, 73) * 3));
+      }
+    }
+
+    // árvores internas
+    [
+      [2, 10], [2, 24], [6, 21], [9, 23], [15, 3], [24, 10],
+      [27, 17], [14, 22], [27, 30]
+    ].forEach(([x, y], i) => addTree(map, x, y, i % 3));
+
+    // a clareira do caçador abre a mata, mas a borda do mapa continua fechada
+    blockRect(map, 38, 18, 2, 10);
+
+    // luzes de janela / porta / forja / bruxa / fogueira
+    map.lights.push({ x: 10.1, y: 6.3, r: 3.0, color: '#ffbd72', type: 'window', seed: 33 });
+    map.lights.push({ x: 33.4, y: 9.4, r: 3.4, color: '#ffd38f', type: 'churchdoor', seed: 47 });
+    map.lights.push({ x: 11.1, y: 15.6, r: 3.2, color: '#ff7a3c', type: 'forge', seed: 53 });
+    map.lights.push({ x: 9.7, y: 28.0, r: 3.1, color: '#a97ce0', type: 'witch', seed: 61 });
+    map.lights.push({ x: 32.5, y: 21.5, r: 3.0, color: '#ff9f52', type: 'campfire', seed: 67 });
+
+    // portais
+    map.portals.push({
+      type: 'church', x: 33, y: 10, label: 'Entrar na igreja',
+      approach: { x: 33.5, y: 10.5 }
+    });
+
+    map.spawn = { x: 21.5, y: 23.5 };
+    map.returnSpawn = { x: 33.5, y: 11.4 };
+    return map;
+  }
+
+  /* ============================================================
+     IGREJA / DUNGEON
+     ============================================================ */
+  function church() {
+    const map = baseMap('church', 'Igreja — Nv 1–2', 20, 16, G.DARK);
+    map.darkness = 0.8;
+    map.playerLight = 4.3;
+    map.bg = '#040409';
+
+    paint(map, 1, 1, 18, 14, G.DARK);
+    paint(map, 8, 3, 4, 12, G.CARPET);
+
+    // paredes do perímetro (a fileira de baixo fica baixa na renderização)
+    for (let x = 0; x < map.w; x++) {
+      for (let y = 0; y < map.h; y++) {
+        const border = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        if (!border) continue;
+        map.blocked[y * map.w + x] = 1;
+        map.walls.push({ x, y });
+      }
+    }
+
+    // abertura de saída na parede inferior
+    const open = [[9, 15], [10, 15]];
+    for (const [x, y] of open) {
+      map.blocked[y * map.w + x] = 0;
+      map.ground[y * map.w + x] = G.DARK;
+      const wi = map.walls.findIndex((v) => v.x === x && v.y === y);
+      if (wi >= 0) map.walls.splice(wi, 1);
+    }
+
+    // colunas
+    [[5, 5], [5, 9], [14, 5], [14, 9]].forEach(([x, y]) => {
+      addProp(map, { type: 'column', x, y });
+    });
+
+    // bancos
+    addProp(map, { type: 'pew', x: 2, y: 7, w: 4, h: 1 });
+    addProp(map, { type: 'pew', x: 2, y: 11, w: 4, h: 1 });
+    addProp(map, { type: 'pew', x: 14, y: 7, w: 4, h: 1 });
+    addProp(map, { type: 'pew', x: 14, y: 11, w: 4, h: 1 });
+
+    // altar e presbitério (área sagrada no fundo da igreja)
+    addProp(map, { type: 'altar', x: 8, y: 1, w: 4, h: 2 });
+    blockRect(map, 6, 1, 8, 2); // Bloqueia o fundo atrás do altar e laterais para evitar clipping
+    addProp(map, { type: 'candelabra', x: 7, y: 3 });
+    addProp(map, { type: 'candelabra', x: 12, y: 3 });
+
+    // escadaria de saída (sem colisão)
+    map.props.push({ type: 'stairs', x: 9, y: 15, w: 2, h: 1, blocking: false });
+
+    // tochas nas paredes
+    const torches = [
+      { x: 1.25, y: 4.5, side: 'w' }, { x: 1.25, y: 10.5, side: 'w' },
+      { x: 18.75, y: 4.5, side: 'e' }, { x: 18.75, y: 10.5, side: 'e' }
+    ];
+    torches.forEach((t, i) => {
+      map.lights.push({ x: t.x, y: t.y, r: 3.2, color: '#ffae5e', type: 'sconce', side: t.side, seed: 200 + i * 17 });
+    });
+
+    map.lights.push({ x: 10, y: 2.4, r: 3.4, color: '#ffcf8a', type: 'altar', seed: 301 });
+    map.lights.push({ x: 10, y: 14.7, r: 2.2, color: '#9fb8e8', type: 'exit', seed: 311 });
+
+    // inimigos — andar 1: níveis 1 e 2 (fixos)
+    map.enemies.push(
+      { type: 'skeleton', x: 4.5, y: 4.5, name: 'Esqueleto', level: 1 },
+      { type: 'skeleton', x: 15.5, y: 4.5, name: 'Esqueleto', level: 1 },
+      { type: 'skeleton', x: 10.5, y: 6.5, name: 'Esqueleto', level: 2 }
+    );
+
+    // saída
+    map.portals.push({
+      type: 'exit', x: 9, y: 15, w: 2, h: 1,
+      label: 'Voltar à vila',
+      approach: { x: 9.5, y: 14.2 }
+    });
+
+    map.spawn = { x: 9.5, y: 13.4 };
+    map.returnSpawn = { x: 33.5, y: 11.4 };
+    return map;
+  }
+
+  /* ============================================================
+     CATACUMBAS (SEGUNDO ANDAR)
+     ============================================================ */
+  function catacombs() {
+    const map = baseMap('catacombs', 'Catacumbas — Nv 3–4', 34, 26, G.DARK);
+    map.darkness = 0.9;
+    map.playerLight = 4.3;
+    map.bg = '#030308';
+
+    paint(map, 1, 1, 32, 24, G.DARK);
+
+    // corredores principais em cruz
+    paint(map, 2, 11, 30, 5, G.STONE);
+    paint(map, 15, 2, 4, 22, G.STONE);
+
+    // câmaras laterais
+    paint(map, 4, 4, 7, 6, G.STONE);
+    paint(map, 23, 4, 7, 6, G.STONE);
+    paint(map, 4, 17, 7, 6, G.STONE);
+    paint(map, 23, 17, 7, 6, G.STONE);
+
+    // tapete central
+    paint(map, 16, 2, 2, 23, G.CARPET);
+
+    // paredes do perímetro
+    for (let x = 0; x < map.w; x++) {
+      for (let y = 0; y < map.h; y++) {
+        const border = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        if (!border) continue;
+        map.blocked[y * map.w + x] = 1;
+        map.walls.push({ x, y });
+      }
+    }
+
+    // abertura da escada de volta
+    const open = [[16, 25], [17, 25]];
+    for (const [x, y] of open) {
+      map.blocked[y * map.w + x] = 0;
+      const wi = map.walls.findIndex((v) => v.x === x && v.y === y);
+      if (wi >= 0) map.walls.splice(wi, 1);
+    }
+
+    // colunas
+    [
+      [5, 5], [9, 5], [24, 5], [28, 5],
+      [5, 20], [9, 20], [24, 20], [28, 20],
+      [13, 8], [20, 8], [13, 17], [20, 17],
+      [3, 13], [30, 13]
+    ].forEach(([x, y]) => addProp(map, { type: 'column', x, y }));
+
+    // túmulos
+    [
+      [4, 8], [6, 8], [8, 8], [25, 8], [27, 8], [29, 8],
+      [4, 21], [6, 21], [8, 21], [25, 21], [27, 21], [29, 21],
+      [12, 6], [21, 6], [12, 19], [21, 19],
+      [12, 9], [21, 9], [12, 16], [21, 16]
+    ].forEach(([x, y], i) => addProp(map, { type: 'tombstone', x, y, variant: i % 2 }));
+
+    // candelabros
+    [
+      [14, 4], [19, 4], [14, 9], [19, 9],
+      [14, 17], [19, 17], [14, 21], [19, 21]
+    ].forEach(([x, y]) => addProp(map, { type: 'candelabra', x, y }));
+
+    // tochas nas paredes
+    const torches = [
+      { x: 1.25, y: 5.5, side: 'w' }, { x: 1.25, y: 12.5, side: 'w' }, { x: 1.25, y: 20.5, side: 'w' },
+      { x: 32.75, y: 5.5, side: 'e' }, { x: 32.75, y: 12.5, side: 'e' }, { x: 32.75, y: 20.5, side: 'e' }
+    ];
+    torches.forEach((t, i) => {
+      map.lights.push({ x: t.x, y: t.y, r: 3.0, color: '#ff9f52', type: 'sconce', side: t.side, seed: 400 + i * 19 });
+    });
+    map.lights.push({ x: 17, y: 8, r: 3.8, color: '#7ba0e0', type: 'altar', seed: 501 });
+    map.lights.push({ x: 17, y: 22.6, r: 2.6, color: '#9fb8e8', type: 'exit', seed: 511 });
+
+    // inimigos — andar 2: níveis 3 e 4 (fixos)
+    map.enemies.push(
+      { type: 'skeleton', x: 7.5, y: 6.5, name: 'Esqueleto', level: 3 },
+      { type: 'skeleton', x: 26.5, y: 6.5, name: 'Esqueleto', level: 3 },
+      { type: 'skeleton', x: 7.5, y: 20.5, name: 'Esqueleto', level: 3 },
+      { type: 'skeleton', x: 26.5, y: 20.5, name: 'Esqueleto', level: 3 },
+      { type: 'skeleton', x: 16.5, y: 8.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 16.5, y: 18.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 11.5, y: 13.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 22.5, y: 13.5, name: 'Esqueleto', level: 4 }
+    );
+
+    // escada de volta à igreja
+    map.props.push({ type: 'stairs', x: 16, y: 23, w: 2, h: 1, blocking: false });
+    map.portals.push({
+      type: 'return_church', x: 16, y: 23, w: 2, h: 1,
+      label: 'Voltar à igreja',
+      approach: { x: 17, y: 22.0 }
+    });
+
+    map.spawn = { x: 16.5, y: 21.2 };
+    return map;
+  }
+
+  RPG.Maps = {
+    town,
+    church,
+    catacombs,
+    create(id) {
+      if (id === 'town') return town();
+      if (id === 'church') return church();
+      if (id === 'catacombs') return catacombs();
+      return town();
+    },
+    GROUND: G
+  };
+})(window.RPG = window.RPG || {});

@@ -1,0 +1,94 @@
+# RPG Isométrico — base estrutural
+
+Protótipo jogável em JavaScript puro, inspirado em Diablo 1. Sem build, sem dependências e sem assets externos: toda a arte é desenhada proceduralmente em Canvas 2D.
+
+## Jogar online
+
+- **GitHub Pages:** https://vinisf1.github.io/RPG-isometrico/
+
+## Como executar
+
+- Abra `index.html` diretamente no navegador (`file://`), ou
+- Rode `node server.js` e acesse `http://localhost:3000`.
+
+## Fluxo do protótipo
+
+1. Escolha uma classe: **Guerreiro**, **Mago** ou **Arqueiro**.
+2. Na vila, visite os quatro vendedores:
+   - **Mercador** (loja): poções e armaduras básicas.
+   - **Ferreiro** (forja): espadas e armadura de placas para o Guerreiro.
+   - **Bruxa** (cabana): cajados e poções de mana para o Mago.
+   - **Caçador** (clareira na floresta, sudeste): arcos para o Arqueiro.
+3. Entre na **igreja** e derrote os três esqueletos.
+4. Com a igreja limpa, clique no **altar** para pegar o crucifixo (ele aparece na mão do personagem).
+5. Uma escada se abre no **centro da nave**: des?a para as **catacumbas**.
+6. As catacumbas têm quatro câmaras laterais, oito esqueletos e a escada de volta para a igreja.
+7. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
+
+## Controles
+
+| Tecla / ação | Função |
+| --- | --- |
+| WASD / setas | Mover |
+| Clique no chão | Mover até o ponto |
+| Clique no inimigo | Aproximar e atacar |
+| Clique no vendedor / altar / escada | Interagir |
+| E ou Espaço | Interagir com o que estiver perto |
+| Q | Habilidade da classe |
+| 1 / 2 | Poção de vida / mana |
+| I | Inventário |
+| Esc ou P | Pausar / fechar janelas |
+| C | Alternar modo de controle (teclado, mouse ou ambos) |
+| M | Ligar/desligar som |
+
+Habilidades: Golpe Giratório (Guerreiro), Bola de Fogo (Mago) e Salva de Flechas (Arqueiro).
+
+## Estrutura
+
+```
+index.html            DOM, HUD e ordem dos scripts
+server.js             servidor estático opcional (porta 3000)
+css/style.css         estilo gótico escuro da interface
+js/
+  config.js           constantes globais
+  utils.js            utilidades matemáticas e de formatação
+  audio.js            efeitos sonoros sintetizados
+  icons.js            ícones SVG inline
+  iso.js              conversão grade <-> tela (64x32)
+  camera.js           câmera, zoom e acompanhamento
+  pathfinding.js      A* na grade
+  data/
+    classes.js        atributos e habilidades das três classes
+    items.js          armas, armaduras, poções e o crucifixo
+    maps.js           vila ampliada, igreja e catacumbas
+  entities/
+    player.js         movimento, combate, inventário e equipamento
+    enemy.js          esqueletos e IA simples
+    projectile.js     flechas e bolas de fogo
+  systems/
+    combat.js         dano, habilidades, morte e XP
+    inventory.js      pilhas, equipamento e capacidade
+    shop.js           vendedores, estoque por classe, compra e venda
+  render/
+    helpers.js        primitivas isométricas e efeitos
+    world.js          chão, paredes e prédios (paletas por tipo)
+    actors.js         personagens, vendedores, inimigos, props e escadas
+  renderer.js         ordenação por profundidade e escuridão
+  ui.js               HUD, painéis, loja, inventário e morte
+  input.js            mouse, teclado e detecção de alvos
+  game.js             estado do jogo, mapas, portais e progressão
+  main.js             inicialização e loop
+```
+
+## Notas
+
+- A passagem igreja → catacumbas depende do crucifixo no inventário; ao voltar, a igreja permanece limpa.
+- Ao pegar o crucifixo, a escadaria se abre no **centro da nave** da igreja.
+- O crucifixo é um item de missão e **não pode ser vendido**.
+- Cada vendedor mostra apenas itens úteis para a classe escolhida.
+- A vila mede 40×34 tiles e as catacumbas 34×26 tiles.
+- Regras de morte (roguelike): mantêm-se ouro, nível/XP e equipamento; o inventário é esvaziado e o progresso da igreja/catacumbas reinicia.
+- É possível atacar sem parar de andar: mantenha um inimigo como alvo e use WASD/setas.
+- As habilidades custam mais mana.
+- Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2 e as catacumbas Nv 3–4. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
+- O jogo funciona offline e não usa `fetch`, módulos ES ou qualquer etapa de compilação.

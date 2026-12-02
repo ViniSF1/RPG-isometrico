@@ -1,0 +1,933 @@
+(function (RPG) {
+  'use strict';
+
+  const U = RPG.Utils;
+  const C = RPG.Config;
+
+  const Game = {
+    state: 'boot',
+    time: 0,
+
+    map: null,
+    mapId: null,
+    player: null,
+
+    enemies: [],
+    projectiles: [],
+    drops: [],
+    particles: [],
+    floaters: [],
+    effects: [],
+
+    camera: null,
+    ui: null,
+    input: null,
+    renderer: null,
+    combat: null,
+
+    hover: null,
+    shakeMag: 0,
+    shakeBase: 0,
+    shakeTime: 0,
+    shakeDur: 1,
+
+    transitioning: false,
+    portalCooldown: 0,
+    churchCleared: false,
+    catacombsCleared: false,
+    hasCrucifix: false,
+    stairs: [],
+    lootFullTimer: 0,
+    controlMode: 'both',
+    activeVendor: null,
+
+    /* ============================================================
+       INICIALIZAÇÃO
+       ============================================================ */
+    init(canvas) {
+      try {
+        const saved = localStorage.getItem('rpg_control_mode');
+        if (saved === 'both' || saved === 'keyboard' || saved === 'mouse') {
+          this.controlMode = saved;
+        }
+      } catch (e) {}
+
+      this.camera = new RPG.Camera();
+      this.ui = RPG.UI;
+      this.combat = RPG.Combat;
+      this.renderer = RPG.Renderer;
+      this.input = RPG.Input;
+
+      this.renderer.init(canvas, this);
+      this.input.init(canvas, this);
+      this.ui.init(this);
+
+      this.state = 'menu';
+    },
+
+    start(classId) {
+      if (this.state !== 'menu') return;
+      if (!RPG.Classes[classId]) return;
+
+      this.player = new RPG.Player(classId);
+      this.loadMap('town', null);
+
+      this.state = 'playing';
+      this.time = 0;
+      this.ui.startGame();
+      this.ui.showZone(this.map.title);
+      this.ui.log(`Classe escolhida: ${this.player.def.name}.`, 'good');
+      this.ui.updateHud(true);
+      RPG.Audio.play('ui');
+    },
+
+    loadMap(id, spawnOverride) {
+      const map = RPG.Maps.create(id);
+      this.map = map;
+      this.mapId = id;
+
+      this.enemies = (map.enemies || []).map((spawn) => new RPG.Enemy(spawn));
+      this.projectiles = [];
+      this.drops = [];
+      this.particles = [];
+      this.floaters = [];
+      this.effects = [];
+
+      const spawn = spawnOverride || map.spawn;
+      const p = this.player;
+      p.x = spawn.x;
+      p.y = spawn.y;
+      p.path = [];
+      p.target = null;
+      p.pendingInteract = null;
+      p.chaseTimer = 0;
+      p.moving = false;
+      p.facing = { x: 0, y: 1 };
+
+      this.hover = null;
+      this.shakeMag = 0;
+      this.shakeBase = 0;
+      this.shakeTime = 0;
+      this.portalCooldown = 0.6;
+      this.catacombsCleared = false;
+      // O crucifixo fica no inventário, então a passagem continua revelada
+      // mesmo ao sair e voltar para a igreja.
+      this.hasCrucifix = !!(p && p.inventory && p.countItem('crucifix') > 0);
+      this.churchCleared = id === 'church' && this.hasCrucifix;
+      if (this.churchCleared) this.enemies = [];
+      this.stairs = [];
+      this.activeVendor = null;
+      this.lootFullTimer = 0;
+
+      this.camera.setMap(map);
+      this.camera.snapTo(p.x, p.y);
+      this.renderer.setMap(map);
+
+      if (id === 'church' && this.hasCrucifix) this.revealStairs();
+      if (this.ui) this.ui.setHint(null);
+    },
+
+    /* ============================================================
+       PORTAS / TRANSIÇÕES
+       ============================================================ */
+    goTo(id, spawnOverride) {
+      if (this.transitioning) return;
+      this.transitioning = true;
+      this.state = 'transition';
+      this.hover = null;
+      this.ui.closeAll();
+      this.ui.setHint(null);
+      this.player.path = [];
+      this.player.target = null;
+      this.player.pendingInteract = null;
+      RPG.Audio.play('door');
+
+      const from = this.mapId;
+      this.ui.fadeOut(() => {
+        this.loadMap(id, spawnOverride);
+        this.state = 'playing';
+        this.transitioning = false;
+        this.ui.fadeIn();
+        this.ui.showZone(this.map.title);
+        if (id === 'church') {
+          this.ui.log(from === 'catacombs' ? 'Você voltou à igreja.' : 'Você entrou na igreja.', 'combat');
+        } else if (id === 'catacombs') {
+          this.ui.log('Você desceu para as catacumbas.', 'combat');
+        } else {
+          this.ui.log('Você voltou à vila.', 'good');
+        }
+        this.ui.updateHud(true);
+      });
+    },
+
+    enterPortal(portal) {
+      if (!portal || this.transitioning || this.state !== 'playing') return;
+      if (portal.type === 'church') {
+        this.goTo('church', null);
+      } else if (portal.type === 'exit') {
+        this.goTo('town', this.map.returnSpawn || { x: 14.5, y: 22.5 });
+      } else if (portal.type === 'catacombs') {
+        this.goTo('catacombs', null);
+      } else if (portal.type === 'return_church') {
+        this.goTo('church', { x: 10.5, y: 4.6 });
+      }
+    },
+
+    requestChurch() {
+      if (!this.canAct()) return;
+      const portal = this.map.portals.find((p) => p.type === 'church');
+      if (!portal) return;
+      const approach = portal.approach || { x: portal.x + 0.5, y: portal.y + 0.5 };
+      if (U.dist(this.player.x, this.player.y, approach.x, approach.y) < 1.4) {
+        this.enterPortal(portal);
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, { type: 'church', approach, portal })) {
+        this.ui.toast('Não há caminho até a porta.');
+        RPG.Audio.play('error');
+      }
+    },
+
+    requestExit() {
+      if (!this.canAct()) return;
+      const portal = this.map.portals.find((p) => p.type === 'exit');
+      if (!portal) return;
+      const approach = portal.approach || { x: portal.x + 0.5, y: portal.y + 0.5 };
+      if (U.dist(this.player.x, this.player.y, approach.x, approach.y) < 1.4) {
+        this.enterPortal(portal);
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, { type: 'exit', approach, portal })) {
+        this.ui.toast('Não há caminho até a saída.');
+        RPG.Audio.play('error');
+      }
+    },
+
+    requestAltar() {
+      if (!this.canAct()) return;
+      if (!this.churchCleared) {
+        this.ui.toast('Derrote os esqueletos primeiro.');
+        return;
+      }
+      if (this.hasCrucifix) {
+        this.ui.toast('O crucifixo já foi recolhido.');
+        return;
+      }
+      const alt = this.map.props.find((pr) => pr.type === 'altar');
+      const approach = alt
+        ? { x: alt.x + (alt.w || 4) / 2, y: alt.y + (alt.h || 2) + 1.1 }
+        : { x: 10.5, y: 4.2 };
+      if (U.dist(this.player.x, this.player.y, approach.x, approach.y) < 1.5) {
+        this.takeCrucifix();
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, { type: 'altar', approach, altar: alt })) {
+        this.ui.toast('Não há caminho até o altar.');
+        RPG.Audio.play('error');
+      }
+    },
+
+    takeCrucifix() {
+      if (!this.canAct() || this.hasCrucifix) return;
+      const p = this.player;
+      if (!p.inventory.add('crucifix', 1)) {
+        this.ui.toast('Inventário cheio.');
+        RPG.Audio.play('error');
+        return;
+      }
+      this.hasCrucifix = true;
+      this.revealStairs();
+      this.ui.log('Você recolheu o Crucifixo Sagrado.', 'good');
+      this.ui.toast('Uma escada se abriu no centro da nave.');
+      this.ui.refreshPanels();
+      this.addFloater(p.x, p.y, 'Crucifixo Sagrado', '#f0cf70', 12, 58);
+      this.spawnParticles(p.x, p.y, {
+        count: 24,
+        color: '#f0cf70',
+        color2: '#fff2c4',
+        speed: 2.2,
+        life: 0.7,
+        size: 2.4,
+        z: 20,
+        gravity: -10,
+        glow: true
+      });
+      RPG.Audio.play('level');
+    },
+
+    revealStairs() {
+      if (!this.map || this.mapId !== 'church') return;
+      this.stairs = [{
+        x: 9, y: 8, w: 2, h: 1,
+        label: 'Descer para as catacumbas',
+        approach: { x: 10, y: 9.4 }
+      }];
+      if (this.map.lights && !this.map.lights.some((l) => l.type === 'stairs')) {
+        this.map.lights.push({ x: 10, y: 8.4, r: 3.6, color: '#8fb0ff', type: 'stairs', seed: 321 });
+      }
+    },
+
+    requestAltarLocked() {
+      this.ui.toast('Derrote os esqueletos primeiro.');
+    },
+
+    requestNextFloor(ref) {
+      if (!this.canAct()) return;
+      const st = ref || (this.stairs && this.stairs[0]);
+      if (!st) {
+        this.ui.toast('Nenhuma escada por aqui.');
+        return;
+      }
+      const cx = st.x + (st.w || 1) / 2;
+      const cy = st.y + (st.h || 1) / 2;
+      if (U.dist(this.player.x, this.player.y, cx, cy) < 1.9) {
+        this.descend();
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, {
+        type: 'stairs',
+        approach: st.approach || { x: cx, y: cy + 1 },
+        stairs: st
+      })) {
+        this.ui.toast('Não há caminho até a escada.');
+        RPG.Audio.play('error');
+      }
+    },
+
+    descend() {
+      if (!this.canAct() || this.transitioning) return;
+      this.ui.toast('Descendo para as catacumbas...');
+      this.goTo('catacombs', null);
+    },
+
+    requestShop(ref) {
+      const npc = ref || this.map.npcs.find((n) => n.type === 'merchant');
+      if (!npc) return;
+      const approach = npc.interact || { x: npc.x, y: npc.y };
+      if (U.dist(this.player.x, this.player.y, approach.x, approach.y) < 1.55) {
+        this.openShop(npc);
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, { type: 'shop', approach, npc })) {
+        this.ui.toast(`Não há caminho até ${npc.name || 'o vendedor'}.`);
+        RPG.Audio.play('error');
+      }
+    },
+
+    openShop(npc) {
+      if (!this.canAct()) return;
+      this.player.path = [];
+      this.player.target = null;
+      this.player.pendingInteract = null;
+      this.activeVendor = npc || this.map.npcs.find((n) => n.type === 'merchant') || null;
+      this.ui.openShop(this.activeVendor);
+    },
+
+    interact(obj) {
+      if (!obj) return;
+      if (obj.type === 'shop') {
+        this.openShop(obj.npc);
+      } else if (obj.type === 'church' || obj.type === 'exit') {
+        this.enterPortal(obj.portal || obj);
+      } else if (obj.type === 'loot') {
+        if (obj.drop && !obj.drop.picked && this.drops.indexOf(obj.drop) >= 0) {
+          this.pickupDrop(obj.drop);
+        }
+      } else if (obj.type === 'altar') {
+        this.takeCrucifix();
+      } else if (obj.type === 'stairs') {
+        this.descend();
+      }
+    },
+
+    requestLoot(drop) {
+      if (!this.canAct() || !drop || drop.picked) return;
+      if (U.dist(this.player.x, this.player.y, drop.x, drop.y) < 1.2) {
+        this.pickupDrop(drop);
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, { type: 'loot', approach: { x: drop.x, y: drop.y }, drop })) {
+        this.ui.toast('Não há caminho até o item.');
+        RPG.Audio.play('error');
+      }
+    },
+
+    /* ============================================================
+       ENTRADA / HUD
+       ============================================================ */
+    canAct() {
+      return this.state === 'playing' && !!this.player && !this.player.dead && !this.transitioning;
+    },
+
+    canAcceptInput() {
+      return this.canAct() && !!this.ui && !this.ui.modalOpen();
+    },
+
+    updateHint(hover) {
+      if (!this.ui) return;
+      this.ui.setHint(hover ? hover.label : null);
+    },
+
+    closePanels() {
+      if (this.ui) this.ui.closeAll();
+    },
+
+    setControlMode(mode) {
+      if (mode !== 'both' && mode !== 'keyboard' && mode !== 'mouse') mode = 'both';
+      this.controlMode = mode;
+      try { localStorage.setItem('rpg_control_mode', mode); } catch (e) {}
+      if (this.ui) this.ui.updateControlMode(mode);
+    },
+
+    cycleControlMode() {
+      const order = ['both', 'keyboard', 'mouse'];
+      const next = order[(order.indexOf(this.controlMode) + 1) % order.length];
+      this.setControlMode(next);
+      const labels = {
+        both: 'WASD / Setas + Clique (Ambos)',
+        keyboard: 'Apenas Teclado (WASD / Setas)',
+        mouse: 'Apenas Clique (Mouse)'
+      };
+      if (this.ui) this.ui.toast(`Controle: ${labels[next]}`);
+      RPG.Audio.play('ui');
+    },
+
+    interactNearby() {
+      if (!this.canAcceptInput() || !this.player || !this.map) return;
+      const p = this.player;
+      const maxDist = C.INTERACT_DIST || 1.6;
+
+      // 1. Vendedores
+      let vendor = null;
+      let vendorDist = Infinity;
+      for (const npc of this.map.npcs) {
+        if (npc.type !== 'merchant') continue;
+        const d = U.dist(p.x, p.y, npc.x, npc.y);
+        if (d <= maxDist + 0.6 && d < vendorDist) {
+          vendor = npc;
+          vendorDist = d;
+        }
+      }
+      if (vendor) {
+        this.openShop(vendor);
+        RPG.Audio.play('ui');
+        return;
+      }
+
+      // 2. Altar da igreja
+      if (this.mapId === 'church' && this.churchCleared && !this.hasCrucifix) {
+        const alt = this.map.props.find((pr) => pr.type === 'altar');
+        if (alt) {
+          const ax = alt.x + (alt.w || 4) / 2;
+          const ay = alt.y + (alt.h || 2) + 1.1;
+          if (U.dist(p.x, p.y, ax, ay) <= maxDist + 0.6) {
+            this.takeCrucifix();
+            return;
+          }
+        }
+      }
+
+      // 3. Escadas reveladas
+      for (const st of this.stairs) {
+        const cx = st.x + (st.w || 1) / 2;
+        const cy = st.y + (st.h || 1) / 2;
+        if (U.dist(p.x, p.y, cx, cy) <= maxDist + 0.6) {
+          this.descend();
+          return;
+        }
+      }
+
+      // 4. Portais
+      for (const portal of this.map.portals) {
+        const cx = portal.x + (portal.w || 1) / 2;
+        const cy = portal.y + (portal.h || 1) / 2;
+        if (U.dist(p.x, p.y, cx, cy) <= maxDist + 0.4) {
+          this.enterPortal(portal);
+          return;
+        }
+      }
+
+      // 3. Loot
+      for (const drop of this.drops) {
+        if (!drop.picked && U.dist(p.x, p.y, drop.x, drop.y) <= maxDist) {
+          this.pickupDrop(drop);
+          return;
+        }
+      }
+    },
+
+    toggleMute() {
+      const muted = RPG.Audio.toggleMute();
+      this.ui.setMuted(muted);
+      if (!muted) RPG.Audio.play('ui');
+    },
+
+    selectTarget(enemy) {
+      if (!enemy || enemy.dead || !this.canAcceptInput()) return;
+      this.player.pendingInteract = null;
+      this.player.target = enemy;
+      this.player.chaseTimer = 0;
+    },
+
+    castSkillAt(world) {
+      if (!this.canAcceptInput()) return;
+      const res = this.combat.playerSkill(this.player, world || null);
+      if (!res || !res.ok) {
+        if (res && res.msg) this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      this.ui.updateHud(true);
+    },
+
+    usePotion(id) {
+      if (!this.canAcceptInput()) return;
+      const res = this.player.usePotion(id);
+      if (!res.ok) {
+        this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      this.afterItemUse(res.used, id);
+    },
+
+    useItemAt(index) {
+      if (!this.canAct()) return;
+      const res = this.player.useItemAt(index);
+      if (!res.ok) {
+        this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      this.afterItemUse(res.used || res.equipped, null);
+    },
+
+    afterItemUse(def, potionId) {
+      const p = this.player;
+      if (def && def.type === 'consumable') {
+        const isHp = !!(def.use && def.use.hp);
+        this.addFloater(
+          p.x, p.y,
+          isHp ? `+${def.use.hp} vida` : `+${def.use.mana} mana`,
+          isHp ? C.COLORS.heal : C.COLORS.manaText,
+          12, 46
+        );
+        this.spawnParticles(p.x, p.y, {
+          count: 12,
+          color: isHp ? '#8fd39a' : '#7db6ff',
+          speed: 1.4,
+          life: 0.5,
+          size: 2,
+          z: 18,
+          gravity: -18,
+          glow: true
+        });
+        RPG.Audio.play(isHp ? 'heal' : 'potion');
+        this.ui.log(isHp ? 'Poção de vida usada.' : 'Poção de mana usada.', 'good');
+      } else if (def) {
+        RPG.Audio.play('ui');
+        this.ui.log(`Equipado: ${def.name}.`, 'good');
+      } else {
+        RPG.Audio.play('ui');
+      }
+      this.ui.updateHud(true);
+      this.ui.refreshPanels();
+    },
+
+    unequip(slot) {
+      if (!this.canAct()) return;
+      const res = this.player.unequip(slot);
+      if (!res.ok) {
+        this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      RPG.Audio.play('ui');
+      this.ui.log(res.msg, 'good');
+      this.ui.updateHud(true);
+      this.ui.refreshPanels();
+    },
+
+    buyItem(id) {
+      if (!this.canAct()) return;
+      const res = RPG.Shop.buy(this, id);
+      if (!res.ok) {
+        this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      this.ui.log(res.msg, 'loot');
+      this.ui.updateHud(true);
+      this.ui.refreshPanels();
+    },
+
+    sellItem(index) {
+      if (!this.canAct()) return;
+      const res = RPG.Shop.sell(this, index);
+      if (!res.ok) {
+        this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      this.ui.log(res.msg, 'loot');
+      this.ui.updateHud(true);
+      this.ui.refreshPanels();
+    },
+
+    /* ============================================================
+       ATUALIZAÇÃO
+       ============================================================ */
+    update(dt) {
+      this.time += dt;
+      this.portalCooldown = Math.max(0, this.portalCooldown - dt);
+      this.lootFullTimer = Math.max(0, this.lootFullTimer - dt);
+
+      if (this.shakeTime > 0) {
+        this.shakeTime = Math.max(0, this.shakeTime - dt);
+        const k = this.shakeDur > 0 ? this.shakeTime / this.shakeDur : 0;
+        this.shakeMag = this.shakeBase * k;
+        if (this.shakeTime === 0) {
+          this.shakeBase = 0;
+          this.shakeMag = 0;
+        }
+      } else {
+        this.shakeMag = 0;
+      }
+
+      const paused = !this.ui || this.ui.modalOpen();
+      if (this.state === 'playing' && !paused) {
+        if (this.input) this.input.update(this);
+        if (this.player) this.player.update(dt, this);
+
+        if (this.state === 'playing' && !this.ui.modalOpen()) {
+          for (const enemy of this.enemies) {
+            if (this.state !== 'playing') break;
+            enemy.update(dt, this);
+          }
+        }
+
+        if (this.state === 'playing' && !this.ui.modalOpen()) {
+          for (const pr of this.projectiles) pr.update(dt, this);
+          this.projectiles = this.projectiles.filter((pr) => !pr.dead);
+          this.updateDrops(dt);
+
+          if (this.portalCooldown <= 0 && this.state === 'playing') this.checkPortals();
+
+          if (this.state === 'playing') {
+            this.camera.follow(this.player.x, this.player.y, dt);
+          }
+        }
+      }
+
+      this.updateParticles(dt);
+      this.updateFloaters(dt);
+      this.updateEffects(dt);
+
+      // Mantém vida/mana/XP/recarga sincronizados mesmo com regeneração.
+      if (this.ui && this.player && this.state !== 'menu') this.ui.updateHud();
+    },
+
+    checkPortals() {
+      if (!this.map || !this.player) return;
+      for (const portal of this.map.portals) {
+        const cx = portal.x + (portal.w || 1) / 2;
+        const cy = portal.y + (portal.h || 1) / 2;
+        if (U.dist(this.player.x, this.player.y, cx, cy) <= 0.62) {
+          this.enterPortal(portal);
+          return;
+        }
+      }
+    },
+
+    updateDrops(dt) {
+      const p = this.player;
+      if (!p) return;
+      for (const drop of this.drops) {
+        if (drop.picked) continue;
+        drop.age = (drop.age || 0) + dt;
+        if (drop.age < (drop.delay || 0)) continue;
+        const radius = drop.kind === 'gold' ? 1.35 : 1.1;
+        if (U.dist(p.x, p.y, drop.x, drop.y) <= radius) {
+          this.pickupDrop(drop);
+        }
+      }
+      this.drops = this.drops.filter((drop) => !drop.picked);
+    },
+
+    pickupDrop(drop) {
+      if (!drop || drop.picked) return;
+      const p = this.player;
+      if (!p || p.dead) return;
+
+      if (drop.kind === 'gold') {
+        p.gold += drop.amount;
+        drop.picked = true;
+        this.addFloater(p.x, p.y, `+${drop.amount} ouro`, C.COLORS.gold, 12, 50);
+        this.ui.log(`+${drop.amount} de ouro.`, 'loot');
+        RPG.Audio.play('coin');
+        this.ui.updateHud();
+        return;
+      }
+
+      const def = RPG.Items.get(drop.itemId);
+      if (!def) {
+        drop.picked = true;
+        return;
+      }
+      if (!p.inventory.canAdd(drop.itemId, 1)) {
+        if (this.lootFullTimer <= 0) {
+          this.ui.toast('Inventário cheio.');
+          this.lootFullTimer = 2.2;
+        }
+        return;
+      }
+
+      p.inventory.add(drop.itemId, 1);
+      drop.picked = true;
+      this.addFloater(p.x, p.y, def.name, def.color || '#e2d5bd', 11, 48);
+      this.ui.log(`Encontrou: ${def.name}.`, 'loot');
+      RPG.Audio.play('pickup');
+      this.ui.updateHud();
+      if (this.ui.openPanel === 'inventory') this.ui.renderInventory();
+    },
+
+    updateParticles(dt) {
+      for (const p of this.particles) {
+        p.life -= dt;
+        if (p.life <= 0) continue;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.max(0, 1 - 2.2 * dt);
+        p.vy *= Math.max(0, 1 - 2.2 * dt);
+        p.vz -= (p.gravity || 0) * dt;
+        p.z += p.vz * dt;
+        if (p.z < 0) {
+          p.z = 0;
+          p.vz = 0;
+        }
+      }
+      this.particles = this.particles.filter((p) => p.life > 0);
+    },
+
+    updateFloaters(dt) {
+      for (const f of this.floaters) {
+        f.life -= dt;
+        f.z += 26 * dt;
+      }
+      this.floaters = this.floaters.filter((f) => f.life > 0);
+    },
+
+    updateEffects(dt) {
+      for (const fx of this.effects) fx.life -= dt;
+      this.effects = this.effects.filter((fx) => fx.life > 0);
+    },
+
+    /* ============================================================
+       CALLBACKS DE COMBATE
+       ============================================================ */
+    onEnemyHurt(enemy, dmg, opts) {
+      this.addFloater(enemy.x, enemy.y, String(dmg), '#f0d0c0', 14, 54);
+      if (opts && (opts.projectile || opts.aoe)) RPG.Audio.play('hit');
+    },
+
+    onEnemyKilled(enemy) {
+      const p = this.player;
+      if (!p) return;
+
+      const levels = p.gainXp(enemy.xp);
+      this.addFloater(enemy.x, enemy.y, `+${enemy.xp} XP`, C.COLORS.xp, 12, 64);
+
+      const gold = U.randInt(enemy.gold[0], enemy.gold[1]);
+      this.drops.push({
+        kind: 'gold',
+        amount: gold,
+        x: enemy.x,
+        y: enemy.y,
+        seed: Math.random() * 8,
+        age: 0,
+        delay: 0.28
+      });
+
+      if (U.chance(0.42)) {
+        this.drops.push({
+          kind: 'item',
+          itemId: U.chance(0.6) ? 'potion_hp' : 'potion_mp',
+          x: enemy.x + 0.16,
+          y: enemy.y + 0.12,
+          seed: Math.random() * 8,
+          age: 0,
+          delay: 0.34
+        });
+      }
+
+      this.spawnParticles(enemy.x, enemy.y, {
+        count: 16,
+        color: '#cfc6b2',
+        color2: '#8f8778',
+        speed: 2.3,
+        life: 0.6,
+        size: 2.4,
+        z: 16,
+        gravity: 50
+      });
+
+      this.ui.log(`${enemy.name} derrotado. +${enemy.xp} XP`, 'good');
+      this.ui.updateHud(true);
+
+      if (levels > 0) {
+        this.ui.levelUp(p.level);
+        this.ui.log(`Subiu para o nível ${p.level}.`, 'good');
+        RPG.Audio.play('level');
+        this.spawnParticles(p.x, p.y, {
+          count: 26,
+          color: '#d8b97b',
+          color2: '#fff0c8',
+          speed: 2.6,
+          life: 0.8,
+          size: 2.6,
+          z: 22,
+          gravity: -12,
+          glow: true
+        });
+      }
+
+      if (this.player.target === enemy) this.player.target = null;
+      this.checkChurchCleared();
+    },
+
+    checkChurchCleared() {
+      if (!this.enemies.length || !this.enemies.every((e) => e.dead)) return;
+      if (this.mapId === 'church') {
+        if (this.churchCleared) return;
+        this.churchCleared = true;
+        this.ui.log('Igreja limpa: todos os esqueletos foram derrotados.', 'good');
+        this.ui.toast('Igreja limpa.');
+      } else if (this.mapId === 'catacombs') {
+        if (this.catacombsCleared) return;
+        this.catacombsCleared = true;
+        this.ui.log('Catacumbas limpas.', 'good');
+        this.ui.toast('Catacumbas limpas.');
+      }
+    },
+
+    onPlayerHurt(dmg, source) {
+      if (!this.player) return;
+      this.addFloater(this.player.x, this.player.y, `-${dmg}`, '#ff8a8a', 15, 48);
+      this.ui.flashDamage();
+      this.ui.updateHud();
+      RPG.Audio.play('hit');
+      this.shake(3.2, 0.16);
+    },
+
+    onPlayerDeath() {
+      if (this.state === 'dead') return;
+      this.state = 'dead';
+      this.player.path = [];
+      this.player.target = null;
+      this.player.pendingInteract = null;
+      this.hover = null;
+      this.ui.setHint(null);
+      this.ui.showDeath();
+      RPG.Audio.play('death');
+    },
+
+    respawn() {
+      if (this.state !== 'dead' || !this.player) return;
+      const p = this.player;
+      p.dead = false;
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+
+      // Roguelike: o ouro e o que está equipado ficam; o resto do inventário se perde.
+      let lost = 0;
+      for (const slot of p.inventory.slots) {
+        if (slot) lost += slot.qty;
+      }
+      p.inventory.slots.fill(null);
+
+      // A dungeon recomeça do zero.
+      this.churchCleared = false;
+      this.catacombsCleared = false;
+      this.hasCrucifix = false;
+      this.stairs = [];
+      this.activeVendor = null;
+
+      this.ui.hideDeath();
+      this.loadMap('town', null);
+      this.state = 'playing';
+      this.ui.fadeIn();
+      this.ui.showZone(this.map.title);
+      this.ui.log(
+        `Você renasceu na vila. Manteve ${p.gold} de ouro e os itens equipados` +
+        (lost ? `; ${lost} item(ns) do inventário foram perdidos.` : '.'),
+        'loot'
+      );
+      this.ui.updateHud(true);
+    },
+
+    /* ============================================================
+       EFEITOS AUXILIARES
+       ============================================================ */
+    spawnParticles(x, y, opts) {
+      opts = opts || {};
+      const count = Math.max(0, opts.count || 1);
+      const color = opts.color || '#ffffff';
+      const color2 = opts.color2 || color;
+      const glow = opts.glow != null
+        ? opts.glow
+        : (color === '#ff8a3c' || color === '#ff9a4a' || color === '#7db6ff');
+
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const speed = (opts.speed || 1) * (0.35 + Math.random() * 0.85);
+        const life = (opts.life || 0.4) * (0.7 + Math.random() * 0.6);
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed * 0.8,
+          z: (opts.z || 10) + (Math.random() - 0.5) * (opts.zSpread || 0),
+          vz: opts.vz != null ? opts.vz : (0.3 + Math.random() * 1.2),
+          gravity: opts.gravity || 0,
+          life,
+          maxLife: life,
+          size: (opts.size || 2) * (0.7 + Math.random() * 0.6),
+          color: Math.random() < 0.5 ? color : color2,
+          glow
+        });
+      }
+
+      if (this.particles.length > 700) {
+        this.particles.splice(0, this.particles.length - 700);
+      }
+    },
+
+    addFloater(x, y, text, color, size, z) {
+      this.floaters.push({
+        x,
+        y,
+        text,
+        color: color || '#f0d0c0',
+        size: size || 13,
+        z: z == null ? 48 : z,
+        life: 0.9,
+        maxLife: 0.9
+      });
+    },
+
+    shake(amount, duration) {
+      this.shakeBase = Math.max(this.shakeBase, amount || 0);
+      this.shakeTime = Math.max(this.shakeTime, duration || 0.2);
+      this.shakeDur = this.shakeTime;
+      this.shakeMag = this.shakeBase;
+    }
+  };
+
+  RPG.Game = Game;
+})(window.RPG = window.RPG || {});

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG Isométrico — Base</title>
+  <link rel="stylesheet" href="css/style.css?v=8" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div id="vignette"></div>
+    <div id="damage-flash"></div>
+    <div id="fade"></div>
+
+    <div id="ui">
+      <div id="panel-pause" class="hidden panel">
+        <button class="close-btn" data-close="pause">×</button>
+        <div class="panel-title">Pausado</div>
+        <p class="panel-sub">O tempo parou. Esc para continuar.</p>
+        <div class="panel-actions">
+          <button id="btn-resume" class="btn-primary">Continuar</button>
+          <button id="btn-pause-help" class="btn-secondary">Como jogar</button>
+          <button id="btn-restart" class="btn-secondary">Voltar ao menu</button>
+        </div>
+      </div>
+      <!-- ================= MENU / SELEÇÃO DE CLASSE ================= -->
+      <section id="screen-menu" class="screen">
+        <div class="menu-glow"></div>
+        <div class="menu-content">
+          <p class="eyebrow">Protótipo jogável · base estrutural</p>
+          <h1 class="game-title">RPG <span>ISOMÉTRICO</span></h1>
+          <p class="menu-sub">Uma vila, quatro vendedores e uma igreja. Escolha seu herói.</p>
+
+          <div class="control-mode-bar">
+            <span class="control-mode-label">Modo de Controle:</span>
+            <div class="control-mode-group">
+              <button class="control-mode-btn active" data-control-mode="both" title="Mover com teclado ou mouse">
+                <span class="btn-check">✓</span> WASD / Setas + Clique
+              </button>
+              <button class="control-mode-btn" data-control-mode="keyboard" title="Mover apenas pelo teclado">
+                <span class="btn-check"></span> Apenas Teclado (WASD / Setas)
+              </button>
+              <button class="control-mode-btn" data-control-mode="mouse" title="Mover apenas pelo mouse">
+                <span class="btn-check"></span> Apenas Clique (Mouse)
+              </button>
+            </div>
+          </div>
+
+          <div id="class-cards" class="class-cards"><!-- gerado via JS --></div>
+
+          <div class="menu-controls">
+            <span><b>WASD / Setas</b> mover</span>
+            <span><b>Clique</b> mover / atacar / interagir</span>
+            <span><b>E / Espaço</b> interagir</span>
+            <span><b>Q</b> habilidade</span>
+            <span><b>1</b> poção de vida</span>
+            <span><b>2</b> poção de mana</span>
+            <span><b>I</b> inventário</span>
+            <span><b>Esc / P</b> pausar</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HUD ================= -->
+      <div id="hud" class="hidden">
+        <div class="hud-top-left">
+          <div class="portrait" id="char-portrait"><span data-icon="sword"></span></div>
+          <div class="char-info">
+            <span id="char-class" class="char-class">Guerreiro</span>
+            <span id="char-level" class="char-level">Nível 1</span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="gold-pill" title="Ouro">
+            <span class="coin-icon" data-icon="coin"></span>
+            <span id="gold-value">0</span>
+          </div>
+          <button class="icon-btn" id="btn-controls" title="Modo de Controle (WASD / Setas + Clique)">🎮</button>
+          <button class="icon-btn" id="btn-pause" title="Pausar (Esc)">❚❚</button>
+          <button class="icon-btn" id="btn-help" title="Controles e Ajuda (H)">?</button>
+          <button class="icon-btn" id="btn-mute" title="Som (M)">♪</button>
+        </div>
+
+        <div id="log" class="log"></div>
+        <div id="interact-hint" class="interact-hint hidden"></div>
+        <div id="zone-title" class="zone-title"></div>
+
+        <div class="hud-bottom">
+          <div class="orb-wrap">
+            <div class="orb hp-orb">
+              <div class="orb-fill" id="hp-fill"></div>
+              <div class="orb-gloss"></div>
+              <div class="orb-text"><span id="hp-text">100/100</span><small>VIDA</small></div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <div class="xp-wrap">
+              <div class="xp-bar"><div id="xp-fill"></div></div>
+              <span id="xp-text">0 / 60 XP</span>
+            </div>
+            <div class="actions">
+              <button class="action-btn skill-btn" id="btn-skill" title="Habilidade (Q)">
+                <span class="icon" id="skill-icon" data-icon="whirl"></span>
+                <span class="key">Q</span>
+                <span class="cd-mask" id="skill-cd"></span>
+                <span class="cd-text" id="skill-cd-text"></span>
+              </button>
+              <button class="action-btn potion-btn" id="btn-hp-potion" title="Poção de vida (1)">
+                <span class="icon potion-hp" data-icon="potionHp"></span>
+                <span class="count" id="hp-potion-count">0</span>
+                <span class="key">1</span>
+              </button>
+              <button class="action-btn potion-btn" id="btn-mp-potion" title="Poção de mana (2)">
+                <span class="icon potion-mp" data-icon="potionMp"></span>
+                <span class="count" id="mp-potion-count">0</span>
+                <span class="key">2</span>
+              </button>
+              <button class="action-btn" id="btn-inventory" title="Inventário (I)">
+                <span class="icon" data-icon="bag"></span>
+                <span class="key">I</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="orb-wrap">
+            <div class="orb mp-orb">
+              <div class="orb-fill" id="mp-fill"></div>
+              <div class="orb-gloss"></div>
+              <div class="orb-text"><span id="mp-text">30/30</span><small>MANA</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= INVENTÁRIO ================= -->
+      <section id="panel-inventory" class="window hidden">
+        <header class="window-head">
+          <h2>Inventário</h2>
+          <button class="close-btn" data-close="inventory">×</button>
+        </header>
+        <div class="inv-layout">
+          <aside class="equip-column">
+            <div class="equip-slot" data-slot="weapon">
+              <span class="equip-label">Arma</span>
+              <div class="equip-content" id="equip-weapon"></div>
+            </div>
+            <div class="equip-slot" data-slot="armor">
+              <span class="equip-label">Armadura</span>
+              <div class="equip-content" id="equip-armor"></div>
+            </div>
+            <div class="char-sheet" id="char-sheet"></div>
+          </aside>
+          <div class="inv-main">
+            <div class="inv-grid" id="inv-grid"></div>
+            <footer class="inv-foot">
+              <span class="gold-line"><span class="coin-icon" data-icon="coin"></span> <b id="inv-gold">0</b></span>
+              <span class="inv-tip">Clique para usar / equipar</span>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LOJA ================= -->
+      <section id="panel-shop" class="window hidden">
+        <header class="window-head">
+          <h2 id="shop-title">Loja do Mercador</h2>
+          <button class="close-btn" data-close="shop">×</button>
+        </header>
+        <div class="shop-gold"><span class="coin-icon" data-icon="coin"></span> <b id="shop-gold">0</b> de ouro</div>
+        <div class="shop-columns">
+          <div class="shop-col">
+            <h3>Comprar</h3>
+            <div id="shop-buy-list" class="shop-list"></div>
+          </div>
+          <div class="shop-col">
+            <h3>Vender</h3>
+            <div id="shop-sell-list" class="shop-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= AJUDA ================= -->
+      <section id="panel-help" class="window window-small hidden">
+        <header class="window-head">
+          <h2>Como jogar</h2>
+          <button class="close-btn" data-close="help">×</button>
+        </header>
+        <div class="help-body">
+          <div class="help-section-title">Modo de Movimento</div>
+          <div class="control-mode-group help-mode-group">
+            <button class="control-mode-btn active" data-control-mode="both">WASD / Setas + Clique</button>
+            <button class="control-mode-btn" data-control-mode="keyboard">Apenas Teclado</button>
+            <button class="control-mode-btn" data-control-mode="mouse">Apenas Clique</button>
+          </div>
+          <div class="help-section-title" style="margin-top:14px;">Comandos</div>
+          <div class="help-row"><b>WASD ou Setas</b><span>Mover o herói pelo teclado</span></div>
+          <div class="help-row"><b>Clique no chão</b><span>Mover pelo mouse até o ponto</span></div>
+          <div class="help-row"><b>Clique no inimigo</b><span>Aproximar e atacar automaticamente</span></div>
+        <div class="help-row"><b>WASD + alvo</b><span>Atacar sem parar de se mover</span></div>
+          <div class="help-row"><b>E ou Espaço</b><span>Interagir (portas, loja, itens no chão)</span></div>
+          <div class="help-row"><b>C</b><span>Alternar modo de controle</span></div>
+          <div class="help-row"><b>Q</b><span>Habilidade da classe (custa mana)</span></div>
+        <div class="help-row"><b>Andares</b><span>Igreja Nv 1–2 · Catacumbas Nv 3–4 (fixos)</span></div>
+          <div class="help-row"><b>1 / 2</b><span>Poções de vida e mana</span></div>
+          <div class="help-row"><b>I</b><span>Abrir inventário</span></div>
+          <div class="help-row"><b>Esc ou P</b><span>Pausar / fechar janelas</span></div>
+          <div class="help-row"><b>M</b><span>Ligar ou desligar o som</span></div>
+          <p class="help-note">Cada vendedor tem itens da sua classe: ferreiro (guerreiro), bruxa (mago) e caçador (arqueiro). Na morte, você mantém o ouro e o equipamento; o resto do inventário se perde.</p>
+        </div>
+      </section>
+
+      <!-- ================= MORTE ================= -->
+      <section id="screen-death" class="screen death-screen hidden">
+        <div class="death-content">
+          <p class="eyebrow">A escuridão venceu</p>
+          <h1>VOCÊ MORREU</h1>
+          <p class="death-sub" id="death-sub">Mantém o ouro e o que está equipado. O resto do inventário se perde.</p>
+          <button class="btn-primary" id="btn-respawn">Renascer na vila</button>
+        </div>
+      </section>
+
+      <div id="levelup-banner" class="levelup-banner"></div>
+      <div id="tooltip" class="tooltip hidden"></div>
+      <div id="toast" class="toast hidden"></div>
+    </div>
+  </div>
+
+  <script src="js/icons.js?v=8"></script>
+  <script src="js/config.js?v=8"></script>
+  <script src="js/utils.js?v=8"></script>
+  <script src="js/audio.js?v=8"></script>
+  <script src="js/iso.js?v=8"></script>
+  <script src="js/camera.js?v=8"></script>
+  <script src="js/pathfinding.js?v=8"></script>
+  <script src="js/data/classes.js?v=8"></script>
+  <script src="js/data/items.js?v=8"></script>
+  <script src="js/data/maps.js?v=8"></script>
+  <script src="js/entities/player.js?v=8"></script>
+  <script src="js/entities/enemy.js?v=8"></script>
+  <script src="js/entities/projectile.js?v=8"></script>
+  <script src="js/systems/inventory.js?v=8"></script>
+  <script src="js/systems/combat.js?v=8"></script>
+  <script src="js/systems/shop.js?v=8"></script>
+  <script src="js/input.js?v=8"></script>
+  <script src="js/render/helpers.js?v=8"></script>
+  <script src="js/render/world.js?v=8"></script>
+  <script src="js/render/actors.js?v=8"></script>
+  <script src="js/renderer.js?v=8"></script>
+  <script src="js/ui.js?v=8"></script>
+  <script src="js/game.js?v=8"></script>
+  <script src="js/main.js?v=8"></script>
+</body>
+</html>

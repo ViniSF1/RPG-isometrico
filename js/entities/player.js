@@ -1,0 +1,468 @@
+(function (RPG) {
+  'use strict';
+
+  const U = RPG.Utils;
+  const C = RPG.Config;
+
+  class Player {
+    constructor(classId) {
+      this.classId = classId;
+      this.def = RPG.Classes[classId];
+      this.name = this.def.name;
+
+      this.x = 0;
+      this.y = 0;
+      this.radius = C.PLAYER_RADIUS;
+
+      this.level = 1;
+      this.xp = 0;
+      this.xpNext = 60;
+      this.gold = C.START_GOLD;
+
+      this.hp = 1;
+      this.maxHp = 1;
+      this.mp = 0;
+      this.maxMp = 0;
+      this.stats = {};
+
+      this.inventory = new RPG.Inventory(C.INVENTORY_SIZE);
+      this.equipment = { weapon: null, armor: null };
+
+      this.path = [];
+      this.target = null;
+      this.pendingInteract = null;
+      this.chaseTimer = 0;
+
+      this.attackCooldown = 0;
+      this.skillCooldown = 0;
+      this.attackAnim = 0;
+      this.skillAnim = 0;
+      this.hitFlash = 0;
+      this.combatTimer = 0;
+      this.walkPhase = 0;
+      this.animTime = 0;
+      this.moving = false;
+      this.facing = { x: 0, y: -1 };
+      this.dead = false;
+
+      this.equipment.weapon = { id: this.def.startWeapon, qty: 1 };
+      this.inventory.add('potion_hp', 2);
+      this.inventory.add('potion_mp', 1);
+
+      this.recalcStats(true);
+    }
+
+    itemDef(stack) { return stack ? RPG.Items.get(stack.id) : null; }
+
+    recalcStats(initial) {
+      const base = this.def.base;
+      const weapon = this.itemDef(this.equipment.weapon);
+      const armor = this.itemDef(this.equipment.armor);
+      const bonusDmg = (weapon && weapon.bonus && weapon.bonus.damage) || 0;
+      const bonusArmor = (armor && armor.bonus && armor.bonus.armor) || 0;
+      const lvl = this.level - 1;
+
+      this.maxHp = base.hp + lvl * 8;
+      this.maxMp = base.mana + lvl * 4;
+
+      this.stats = {
+        damageMin: base.damage[0] + bonusDmg + lvl,
+        damageMax: base.damage[1] + bonusDmg + lvl,
+        armor: base.armor + bonusArmor,
+        range: base.range,
+        speed: base.speed,
+        attackSpeed: base.attackSpeed,
+        hpRegen: base.hpRegen,
+        manaRegen: base.manaRegen
+      };
+
+      if (initial) {
+        this.hp = this.maxHp;
+        this.mp = this.maxMp;
+      } else {
+        this.hp = Math.min(this.hp, this.maxHp);
+        this.mp = Math.min(this.mp, this.maxMp);
+      }
+    }
+
+    /* ---------------- XP / cura ---------------- */
+    gainXp(amount) {
+      this.xp += amount;
+      let levels = 0;
+      while (this.xp >= this.xpNext) {
+        this.xp -= this.xpNext;
+        this.level++;
+        this.xpNext = Math.round(this.xpNext * 1.45);
+        levels++;
+      }
+      if (levels > 0) {
+        this.recalcStats(false);
+        this.hp = this.maxHp;
+        this.mp = this.maxMp;
+      }
+      return levels;
+    }
+
+    heal(amount) {
+      const before = this.hp;
+      this.hp = Math.min(this.maxHp, this.hp + amount);
+      return this.hp - before;
+    }
+
+    restoreMana(amount) {
+      const before = this.mp;
+      this.mp = Math.min(this.maxMp, this.mp + amount);
+      return this.mp - before;
+    }
+
+    takeDamage(amount, game, source) {
+      if (this.dead) return 0;
+      const dmg = Math.max(1, Math.round(amount) - this.stats.armor);
+      this.hp -= dmg;
+      this.combatTimer = 4;
+      this.hitFlash = 0.16;
+      if (this.hp <= 0) {
+        this.hp = 0;
+        this.dead = true;
+        game.onPlayerDeath();
+      }
+      return dmg;
+    }
+
+    /* ---------------- movimento ---------------- */
+    setPath(path) {
+      this.path = path.map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 }));
+    }
+
+    pathTo(map, tx, ty, exact) {
+      const target = map.isWalkable(tx, ty)
+        ? { x: tx, y: ty }
+        : RPG.Pathfinder.nearestWalkable(map, tx, ty);
+      if (!target) return false;
+      const path = RPG.Pathfinder.find(map, this.x, this.y, target.x, target.y);
+      if (!path) return false;
+      if (path.length === 0) {
+        this.path = [];
+        return true;
+      }
+      this.setPath(path);
+      if (exact && path.length) {
+        const last = path[path.length - 1];
+        if (last.x === target.x && last.y === target.y) {
+          const safe = this.radius + 0.05;
+          const minX = !map.isWalkable(target.x - 1, target.y) ? target.x + safe : target.x + 0.15;
+          const maxX = !map.isWalkable(target.x + 1, target.y) ? target.x + 1 - safe : target.x + 0.85;
+          const minY = !map.isWalkable(target.x, target.y - 1) ? target.y + safe : target.y + 0.15;
+          const maxY = !map.isWalkable(target.x, target.y + 1) ? target.y + 1 - safe : target.y + 0.85;
+          this.path[this.path.length - 1] = {
+            x: U.clamp(exact.x, Math.min(minX, maxX), Math.max(minX, maxX)),
+            y: U.clamp(exact.y, Math.min(minY, maxY), Math.max(minY, maxY))
+          };
+        }
+      }
+      return true;
+    }
+
+    moveTo(map, wx, wy) {
+      this.target = null;
+      this.pendingInteract = null;
+      return this.pathTo(map, Math.floor(wx), Math.floor(wy), { x: wx, y: wy });
+    }
+
+    goInteract(map, interact) {
+      this.target = null;
+      this.pendingInteract = interact;
+      if (!this.pathTo(map, Math.floor(interact.approach.x), Math.floor(interact.approach.y), interact.approach)) {
+        this.pendingInteract = null;
+        return false;
+      }
+      return true;
+    }
+
+    followPath(dt, map) {
+      let remaining = this.stats.speed * dt;
+      let moved = false;
+      while (remaining > 0 && this.path.length) {
+        const wp = this.path[0];
+        const dx = wp.x - this.x;
+        const dy = wp.y - this.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.001) {
+          this.path.shift();
+          continue;
+        }
+        const dist = Math.min(remaining, d);
+        const nx = this.x + (dx / d) * dist;
+        const ny = this.y + (dy / d) * dist;
+
+        if (!map || this.canStandAt(map, nx, ny)) {
+          this.x = nx;
+          this.y = ny;
+          this.facing = { x: dx / d, y: dy / d };
+          remaining -= dist;
+          if (dist >= d) this.path.shift();
+          moved = true;
+        } else {
+          this.path.length = 0;
+          break;
+        }
+      }
+      if (moved) {
+        this.walkPhase += dt * 9.5;
+        this.animTime += dt;
+      }
+      return moved;
+    }
+
+    face(x, y) {
+      const dx = x - this.x;
+      const dy = y - this.y;
+      const d = Math.hypot(dx, dy) || 1;
+      this.facing = { x: dx / d, y: dy / d };
+    }
+
+    getOverlap(map, x, y) {
+      if (!map) return 0;
+      const r = this.radius;
+      if (x - r < 0 || y - r < 0 || x + r >= map.w || y + r >= map.h) return 1.0;
+      const minTX = Math.floor(x - r);
+      const maxTX = Math.floor(x + r);
+      const minTY = Math.floor(y - r);
+      const maxTY = Math.floor(y + r);
+      let maxPen = 0;
+
+      for (let ty = minTY; ty <= maxTY; ty++) {
+        for (let tx = minTX; tx <= maxTX; tx++) {
+          if (!map.isWalkable(tx, ty)) {
+            const nearX = Math.max(tx, Math.min(x, tx + 1));
+            const nearY = Math.max(ty, Math.min(y, ty + 1));
+            const dx = x - nearX;
+            const dy = y - nearY;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < r * r) {
+              const pen = r - Math.sqrt(d2);
+              if (pen > maxPen) maxPen = pen;
+            }
+          }
+        }
+      }
+      return maxPen;
+    }
+
+    canStandAt(map, x, y) {
+      return this.getOverlap(map, x, y) <= 0.0001;
+    }
+
+    moveByDir(map, dirX, dirY, dt) {
+      if (this.dead) return;
+      const step = this.stats.speed * dt;
+      const moveX = dirX * step;
+      const moveY = dirY * step;
+
+      this.path.length = 0;
+      this.pendingInteract = null;
+      // o alvo é mantido: permite atacar enquanto se movimenta pelo teclado
+
+      let moved = false;
+      const curPen = this.getOverlap(map, this.x, this.y);
+
+      // 1. Tenta movimento completo diagonal
+      const nextX = this.x + moveX;
+      const nextY = this.y + moveY;
+      const penBoth = this.getOverlap(map, nextX, nextY);
+
+      if (penBoth <= 0.0001 || (curPen > 0.0001 && penBoth < curPen)) {
+        this.x = nextX;
+        this.y = nextY;
+        moved = true;
+      } else {
+        // 2. Deslizar nas paredes
+        let bestX = 0;
+        let bestY = 0;
+
+        if (moveX !== 0) {
+          const penX = this.getOverlap(map, this.x + moveX, this.y);
+          if (penX <= 0.0001 || (curPen > 0.0001 && penX < curPen)) {
+            bestX = moveX;
+          } else {
+            for (const f of [0.75, 0.5, 0.25]) {
+              const pen = this.getOverlap(map, this.x + moveX * f, this.y);
+              if (pen <= 0.0001 || (curPen > 0.0001 && pen < curPen)) {
+                bestX = moveX * f;
+                break;
+              }
+            }
+          }
+        }
+
+        if (moveY !== 0) {
+          const penY = this.getOverlap(map, this.x + bestX, this.y + moveY);
+          if (penY <= 0.0001 || (curPen > 0.0001 && penY < curPen)) {
+            bestY = moveY;
+          } else {
+            for (const f of [0.75, 0.5, 0.25]) {
+              const pen = this.getOverlap(map, this.x + bestX, this.y + moveY * f);
+              if (pen <= 0.0001 || (curPen > 0.0001 && pen < curPen)) {
+                bestY = moveY * f;
+                break;
+              }
+            }
+          }
+        }
+
+        if (bestX !== 0 || bestY !== 0) {
+          this.x += bestX;
+          this.y += bestY;
+          moved = true;
+        }
+      }
+
+      if (moved) {
+        this.facing = { x: dirX, y: dirY };
+        this.walkPhase += dt * 9.5;
+        this.animTime += dt;
+        this.moving = true;
+      }
+    }
+
+    /* ---------------- update ---------------- */
+    update(dt, game) {
+      this.animTime += dt;
+      this.attackCooldown = Math.max(0, this.attackCooldown - dt);
+      this.skillCooldown = Math.max(0, this.skillCooldown - dt);
+      this.attackAnim = Math.max(0, this.attackAnim - dt);
+      this.skillAnim = Math.max(0, this.skillAnim - dt);
+      this.hitFlash = Math.max(0, this.hitFlash - dt);
+      this.combatTimer = Math.max(0, this.combatTimer - dt);
+
+      if (this.dead) return;
+
+      if (this.combatTimer <= 0 && this.hp < this.maxHp) {
+        this.hp = Math.min(this.maxHp, this.hp + this.stats.hpRegen * dt);
+      }
+      if (this.mp < this.maxMp) {
+        this.mp = Math.min(this.maxMp, this.mp + this.stats.manaRegen * dt);
+      }
+
+      if (this.target && this.target.dead) this.target = null;
+
+      this.moving = false;
+
+      const moveDir = game.input && game.canAcceptInput() ? game.input.getMovementVector() : null;
+      if (moveDir) {
+        this.moveByDir(game.map, moveDir.x, moveDir.y, dt);
+
+        // atacar sem parar de se mover: mantém o alvo e dispara/golpeia quando estiver ao alcance
+        const movingTarget = this.target;
+        if (movingTarget && !movingTarget.dead) {
+          const d = U.dist(this.x, this.y, movingTarget.x, movingTarget.y);
+          const inRange = d <= this.stats.range + movingTarget.radius;
+          const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, movingTarget.x, movingTarget.y);
+          if (inRange && canSee) {
+            this.face(movingTarget.x, movingTarget.y);
+            if (this.attackCooldown <= 0) game.combat.playerAttack(this);
+          }
+        }
+      } else {
+        if (this.target) {
+          const target = this.target;
+          const d = U.dist(this.x, this.y, target.x, target.y);
+          const inRange = d <= this.stats.range + target.radius;
+          const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, target.x, target.y);
+          this.face(target.x, target.y);
+
+          if (inRange && canSee) {
+            this.path.length = 0;
+            if (this.attackCooldown <= 0) game.combat.playerAttack(this);
+          } else {
+            this.chaseTimer -= dt;
+            if (this.chaseTimer <= 0 || this.path.length === 0) {
+              this.chaseTimer = 0.38;
+              const path = RPG.Pathfinder.find(game.map, this.x, this.y, Math.floor(target.x), Math.floor(target.y));
+              if (path && path.length) this.setPath(path);
+              else this.path = [];
+            }
+            if (this.followPath(dt, game.map)) this.moving = true;
+          }
+        } else if (this.path.length) {
+          if (this.followPath(dt, game.map)) this.moving = true;
+        }
+      }
+
+      if (this.pendingInteract) {
+        const a = this.pendingInteract.approach;
+        if (U.dist(this.x, this.y, a.x, a.y) < 1.15) {
+          const it = this.pendingInteract;
+          this.pendingInteract = null;
+          this.path = [];
+          game.interact(it);
+        }
+      }
+    }
+
+    /* ---------------- itens / equipamento ---------------- */
+    countItem(id) { return this.inventory.count(id); }
+
+    useItemAt(index) {
+      const stack = this.inventory.slots[index];
+      if (!stack) return { ok: false, msg: 'Item inválido.' };
+      const def = RPG.Items.get(stack.id);
+      if (!def) return { ok: false, msg: 'Item inválido.' };
+
+      if (def.type === 'consumable') {
+        if (def.use.hp && this.hp >= this.maxHp) return { ok: false, msg: 'Sua vida já está cheia.' };
+        if (def.use.mana && this.mp >= this.maxMp) return { ok: false, msg: 'Sua mana já está cheia.' };
+        if (def.use.hp) this.heal(def.use.hp);
+        if (def.use.mana) this.restoreMana(def.use.mana);
+        this.inventory.removeAt(index, 1);
+        return { ok: true, msg: `Usou ${def.name}.`, used: def };
+      }
+
+      if (def.type === 'weapon' || def.type === 'armor') {
+        return this.equipFromSlot(index);
+      }
+      return { ok: false, msg: 'Este item não pode ser usado.' };
+    }
+
+    equipFromSlot(index) {
+      const stack = this.inventory.slots[index];
+      if (!stack) return { ok: false, msg: 'Item inválido.' };
+      const def = RPG.Items.get(stack.id);
+      if (!def) return { ok: false, msg: 'Item inválido.' };
+      if (def.type !== 'weapon' && def.type !== 'armor') {
+        return { ok: false, msg: 'Este item não pode ser equipado.' };
+      }
+      if (def.class && def.class !== this.classId) {
+        return { ok: false, msg: `${def.name} não serve para ${this.def.name}.` };
+      }
+
+      const slot = def.type;
+      const prev = this.equipment[slot];
+      this.inventory.removeAt(index, 1);
+      this.equipment[slot] = { id: def.id, qty: 1 };
+      if (prev) this.inventory.add(prev.id, 1);
+      this.recalcStats(false);
+      return { ok: true, msg: `Equipado: ${def.name}.`, equipped: def };
+    }
+
+    unequip(slot) {
+      const cur = this.equipment[slot];
+      if (!cur) return { ok: false, msg: 'Nada equipado.' };
+      const def = RPG.Items.get(cur.id);
+      if (!this.inventory.add(cur.id, 1)) {
+        return { ok: false, msg: 'Inventário cheio.' };
+      }
+      this.equipment[slot] = null;
+      this.recalcStats(false);
+      return { ok: true, msg: `Desequipado: ${def.name}.` };
+    }
+
+    usePotion(id) {
+      const idx = this.inventory.find(id);
+      if (idx < 0) return { ok: false, msg: 'Você não tem essa poção.' };
+      return this.useItemAt(idx);
+    }
+  }
+
+  RPG.Player = Player;
+})(window.RPG = window.RPG || {});
