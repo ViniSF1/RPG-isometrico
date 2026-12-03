@@ -16,7 +16,7 @@
       title: 'Forja do Ferreiro',
       color: '#e08a5a',
       glyph: 'hammer',
-      stock: ['sword_iron', 'sword_steel', 'armor_plate']
+      stock: ['sword_iron', 'sword_steel', 'armor_chain', 'armor_plate']
     },
     witch: {
       id: 'witch',
@@ -24,7 +24,8 @@
       title: 'Cabana da Bruxa',
       color: '#b58ae0',
       glyph: 'potion',
-      stock: ['potion_mp']  // Bruxa vende apenas poção de mana
+      // Bruxa: poções de mana + os cajados do mago (sem ela, o mago não tinha upgrade)
+      stock: ['potion_mp', 'staff_oak', 'staff_arcane']
     },
     hunter: {
       id: 'hunter',
