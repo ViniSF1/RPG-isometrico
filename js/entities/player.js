@@ -39,6 +39,8 @@
       this.skillAnim = 0;
       this.hitFlash = 0;
       this.combatTimer = 0;
+      this.statuses = { curse: 0, slow: 0 };
+      this.curseTick = 0;
       this.walkPhase = 0;
       this.animTime = 0;
       this.moving = false;
@@ -135,6 +137,63 @@
       return dmg;
     }
 
+    moveSpeed() {
+      return this.stats.speed * (this.statuses.slow > 0 ? 0.58 : 1);
+    }
+
+    applyCurse(seconds, game) {
+      const fresh = this.statuses.curse <= 0;
+      this.statuses.curse = Math.max(this.statuses.curse, seconds);
+      this.curseTick = Math.min(this.curseTick || 0.4, 0.4);
+      if (game) {
+        game.addFloater(this.x, this.y, 'MALDIÇÃO', '#c48aff', 12, 58);
+        if (fresh) {
+          game.ui.log('Você foi amaldiçoado: a maldição drena sua vida.', 'bad');
+          game.spawnParticles(this.x, this.y, {
+            count: 12, color: '#b07ae0', color2: '#5a2f8a',
+            speed: 1.8, life: 0.55, size: 2.4, z: 20, gravity: -22, glow: true
+          });
+        }
+      }
+    }
+
+    applySlow(seconds, game) {
+      const fresh = this.statuses.slow <= 0;
+      this.statuses.slow = Math.max(this.statuses.slow, seconds);
+      if (game) {
+        game.addFloater(this.x, this.y, 'LENTO', '#9cc8ff', 12, 58);
+        if (fresh) game.ui.log('Seus movimentos ficaram lentos.', 'bad');
+      }
+    }
+
+    tickStatuses(dt, game) {
+      if (this.dead) return;
+      if (this.statuses.curse > 0) {
+        this.statuses.curse = Math.max(0, this.statuses.curse - dt);
+        this.curseTick -= dt;
+        if (this.curseTick <= 0) {
+          this.curseTick = 1;
+          const dmg = Math.max(3, Math.round(3 + this.level * 0.4));
+          this.hp -= dmg;
+          game.addFloater(this.x, this.y, `-${dmg}`, '#c48aff', 12, 54);
+          game.spawnParticles(this.x, this.y, {
+            count: 6, color: '#b07ae0', color2: '#5a2f8a',
+            speed: 1.2, life: 0.45, size: 2.2, z: 20, gravity: -20, glow: true
+          });
+          game.ui.updateHud();
+          if (this.hp <= 0) {
+            this.hp = 0;
+            this.dead = true;
+            game.onPlayerDeath();
+            return;
+          }
+        }
+      } else {
+        this.curseTick = 0;
+      }
+      if (this.statuses.slow > 0) this.statuses.slow = Math.max(0, this.statuses.slow - dt);
+    }
+
     /* ---------------- movimento ---------------- */
     setPath(path) {
       this.path = path.map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 }));
@@ -186,7 +245,7 @@
     }
 
     followPath(dt, map) {
-      let remaining = this.stats.speed * dt;
+      let remaining = this.moveSpeed() * dt;
       let moved = false;
       while (remaining > 0 && this.path.length) {
         const wp = this.path[0];
@@ -261,7 +320,7 @@
 
     moveByDir(map, dirX, dirY, dt) {
       if (this.dead) return;
-      const step = this.stats.speed * dt;
+      const step = this.moveSpeed() * dt;
       const moveX = dirX * step;
       const moveY = dirY * step;
 
@@ -341,6 +400,9 @@
       this.hitFlash = Math.max(0, this.hitFlash - dt);
       this.combatTimer = Math.max(0, this.combatTimer - dt);
 
+      if (this.dead) return;
+
+      this.tickStatuses(dt, game);
       if (this.dead) return;
 
       if (this.combatTimer <= 0 && this.hp < this.maxHp) {

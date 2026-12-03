@@ -84,6 +84,7 @@
           if (U.dist(this.x, this.y, p.x, p.y) < p.radius + this.radius) {
             const dealt = p.takeDamage(this.damage, game, this);
             game.onPlayerHurt(dealt, this);
+            if (!p.dead && this.kind === 'shadow') p.applyCurse(6, game);
             game.spawnParticles(this.x, this.y, {
               count: 6, color: '#d9535a', speed: 1.6, life: 0.3, size: 2, z: this.z
             });

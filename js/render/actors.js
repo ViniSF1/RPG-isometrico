@@ -627,6 +627,46 @@
     ctx.restore();
   }
 
+  function drawTrapArrow(ctx, cam, p, time) {
+    const s = H.screen(p.x + 0.5, p.y + 0.5, cam);
+    const warn = p.warn > 0;
+    const flash = p.flash > 0;
+
+    ctx.save();
+    // placa de ferro embutida no chão
+    ctx.fillStyle = '#2a2730';
+    ctx.strokeStyle = '#4a4452';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(s.x, s.y, 21, 10.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // furos por onde saem as flechas
+    ctx.fillStyle = '#141218';
+    for (let i = -1; i <= 1; i++) {
+      for (let j = -1; j <= 1; j++) {
+        if ((i + j) % 2 !== 0) continue;
+        ctx.beginPath();
+        ctx.ellipse(s.x + i * 9, s.y + j * 4.2, 1.6, 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (warn || flash) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = warn ? 0.4 + Math.sin(time * 26) * 0.22 : Math.max(0, p.flash / 0.3);
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 30);
+      g.addColorStop(0, warn ? 'rgba(255,90,50,.8)' : 'rgba(255,190,90,.9)');
+      g.addColorStop(1, 'rgba(255,60,30,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y, 30, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawProp(ctx, cam, p, time) {
     switch (p.type) {
       case 'tree': {
@@ -649,6 +689,7 @@
       case 'candelabra': drawCandelabra(ctx, cam, p, time); break;
       case 'stairs': drawStairs(ctx, cam, p, time); break;
       case 'crypt_stairs': drawCryptStairs(ctx, cam, p, time); break;
+      case 'trap_arrow': drawTrapArrow(ctx, cam, p, time); break;
       default: break;
     }
   }
@@ -1848,6 +1889,46 @@
       ctx.beginPath();
       ctx.arc(s.x, s.y - 24, 38, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    } else if (fx.type === 'bone_rain') {
+      const rx = fx.radius * (TW / 2);
+      const ry = rx * 0.5;
+      ctx.save();
+
+      // marcação telegrafada no chão
+      const pulse = 0.55 + Math.sin(t * Math.PI * 9) * 0.25;
+      ctx.globalAlpha = Math.min(1, 0.28 + t * 0.75);
+      ctx.fillStyle = 'rgba(120,60,190,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y - 4, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = fx.color;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = pulse;
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y - 4, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // ossos caindo
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#e6dcc4';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i++) {
+        const a = (Math.PI * 2 / 7) * i + fx.x;
+        const bx = s.x + Math.cos(a) * rx * 0.72;
+        const by = s.y - 4 + Math.sin(a) * ry * 0.72;
+        const fall = (t * 2.6 + i * 0.13) % 1;
+        const yy = by - 130 * (1 - fall);
+        ctx.globalAlpha = 0.35 + fall * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(bx - 3, yy - 4);
+        ctx.lineTo(bx + 3, yy + 4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(bx + 3, yy - 4);
+        ctx.lineTo(bx - 3, yy + 4);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }

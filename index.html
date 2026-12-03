@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPG Isométrico — Base</title>
-  <link rel="stylesheet" href="css/style.css?v=17" />
-  <link rel="stylesheet" href="css/menu.css?v=17" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
+  <link rel="stylesheet" href="css/menu.css?v=18" />
 </head>
 <body>
   <div id="app">
@@ -94,6 +94,13 @@
         <div id="log" class="log"></div>
         <div id="interact-hint" class="interact-hint hidden"></div>
         <div id="zone-title" class="zone-title"></div>
+
+        <div id="boss-bar" class="boss-bar hidden">
+          <div class="boss-name">Necromante <span id="boss-phase" class="boss-phase">Fase I</span></div>
+          <div class="boss-track"><div id="boss-fill"></div></div>
+        </div>
+
+        <div id="status-effects" class="status-effects"></div>
 
         <div class="hud-bottom">
           <div class="orb-wrap">
@@ -251,30 +258,30 @@
     </div>
   </div>
 
-  <script src="js/icons.js?v=17"></script>
-  <script src="js/config.js?v=17"></script>
-  <script src="js/utils.js?v=17"></script>
-  <script src="js/audio.js?v=17"></script>
-  <script src="js/iso.js?v=17"></script>
-  <script src="js/camera.js?v=17"></script>
-  <script src="js/pathfinding.js?v=17"></script>
-  <script src="js/data/classes.js?v=17"></script>
-  <script src="js/data/items.js?v=17"></script>
-  <script src="js/data/maps.js?v=17"></script>
-  <script src="js/entities/player.js?v=17"></script>
-  <script src="js/entities/enemy.js?v=17"></script>
-  <script src="js/entities/projectile.js?v=17"></script>
-  <script src="js/systems/inventory.js?v=17"></script>
-  <script src="js/systems/combat.js?v=17"></script>
-  <script src="js/systems/shop.js?v=17"></script>
-  <script src="js/input.js?v=17"></script>
-  <script src="js/render/helpers.js?v=17"></script>
-  <script src="js/render/world.js?v=17"></script>
-  <script src="js/render/actors.js?v=17"></script>
-  <script src="js/renderer.js?v=17"></script>
-  <script src="js/ui.js?v=17"></script>
-  <script src="js/game.js?v=17"></script>
-  <script src="js/menu.js?v=17"></script>
-  <script src="js/main.js?v=17"></script>
+  <script src="js/icons.js?v=18"></script>
+  <script src="js/config.js?v=18"></script>
+  <script src="js/utils.js?v=18"></script>
+  <script src="js/audio.js?v=18"></script>
+  <script src="js/iso.js?v=18"></script>
+  <script src="js/camera.js?v=18"></script>
+  <script src="js/pathfinding.js?v=18"></script>
+  <script src="js/data/classes.js?v=18"></script>
+  <script src="js/data/items.js?v=18"></script>
+  <script src="js/data/maps.js?v=18"></script>
+  <script src="js/entities/player.js?v=18"></script>
+  <script src="js/entities/enemy.js?v=18"></script>
+  <script src="js/entities/projectile.js?v=18"></script>
+  <script src="js/systems/inventory.js?v=18"></script>
+  <script src="js/systems/combat.js?v=18"></script>
+  <script src="js/systems/shop.js?v=18"></script>
+  <script src="js/input.js?v=18"></script>
+  <script src="js/render/helpers.js?v=18"></script>
+  <script src="js/render/world.js?v=18"></script>
+  <script src="js/render/actors.js?v=18"></script>
+  <script src="js/renderer.js?v=18"></script>
+  <script src="js/ui.js?v=18"></script>
+  <script src="js/game.js?v=18"></script>
+  <script src="js/menu.js?v=18"></script>
+  <script src="js/main.js?v=18"></script>
 </body>
 </html>

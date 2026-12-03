@@ -101,6 +101,10 @@
           this.noise(0.06, 0.08, 2400, 'highpass');
           this.tone(700, 0.05, 'triangle', 0.03, 300);
           break;
+        case 'trap':
+          this.noise(0.08, 0.1, 1800, 'bandpass');
+          this.tone(240, 0.12, 'square', 0.05, 120);
+          break;
         case 'bolt':
           this.tone(640, 0.14, 'sine', 0.05, 1100);
           this.tone(1280, 0.1, 'sine', 0.025, 900, 0.02);

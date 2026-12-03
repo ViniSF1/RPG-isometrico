@@ -508,9 +508,17 @@
     map.lights.push({ x: 24, y: 4.6, r: 4.2, color: '#9a6ae0', type: 'altar', seed: 901 });
     map.lights.push({ x: 24, y: 33.0, r: 2.8, color: '#9fb8e8', type: 'exit', seed: 911 });
 
+    // placas de flechas (pisar dispara uma salva)
+    [
+      [22, 9], [25, 9], [17, 14], [30, 14],
+      [7, 16], [40, 16], [22, 28], [25, 28]
+    ].forEach(([x, y]) => addProp(map, { type: 'trap_arrow', x, y, blocking: false }));
+
     // inimigos — andar 3: níveis 5 e 6 (fixos)
     map.enemies.push(
       { type: 'necromancer', x: 23.5, y: 4.5, name: 'Necromante', level: 6 },
+      { type: 'skeleton', x: 20.5, y: 4.5, name: 'Guardião de Ossos', level: 6 },
+      { type: 'skeleton', x: 26.5, y: 4.5, name: 'Guardião de Ossos', level: 6 },
       { type: 'skeleton', x: 23.5, y: 9.5, name: 'Guardião de Ossos', level: 6 },
       { type: 'archer', x: 16.5, y: 12.5, name: 'Esqueleto Arqueiro', level: 5 },
       { type: 'archer', x: 31.5, y: 12.5, name: 'Esqueleto Arqueiro', level: 5 },

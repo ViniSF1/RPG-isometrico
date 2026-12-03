@@ -699,6 +699,7 @@
           for (const pr of this.projectiles) pr.update(dt, this);
           this.projectiles = this.projectiles.filter((pr) => !pr.dead);
           this.updateDrops(dt);
+          this.updateTraps(dt);
 
           if (this.portalCooldown <= 0 && this.state === 'playing') this.checkPortals();
 
@@ -741,6 +742,75 @@
         }
       }
       this.drops = this.drops.filter((drop) => !drop.picked);
+    },
+
+    /* ============================================================
+       ARMADILHAS DE CHÃO (CRIPTA)
+       ============================================================ */
+    updateTraps(dt) {
+      if (!this.map || this.state !== 'playing' || !this.player || this.player.dead) return;
+      const p = this.player;
+      for (const t of this.map.props) {
+        if (t.type !== 'trap_arrow') continue;
+        if (t.flash > 0) t.flash = Math.max(0, t.flash - dt);
+        if (t.cd > 0) t.cd = Math.max(0, t.cd - dt);
+
+        if (t.warn > 0) {
+          t.warn -= dt;
+          if (t.warn <= 0) this.fireTrap(t);
+          continue;
+        }
+        if (t.cd > 0) continue;
+
+        const cx = t.x + 0.5;
+        const cy = t.y + 0.5;
+        if (U.dist(p.x, p.y, cx, cy) <= 0.62) {
+          t.warn = 0.45;
+          t.cd = 4.5;
+          t.flash = 0;
+          RPG.Audio.play('trap');
+        }
+      }
+    },
+
+    fireTrap(t) {
+      const cx = t.x + 0.5;
+      const cy = t.y + 0.5;
+      t.warn = 0;
+      t.flash = 0.3;
+
+      const p = this.player;
+      if (p && !p.dead && U.dist(p.x, p.y, cx, cy) <= 1.05) {
+        const dealt = p.takeDamage(U.randInt(12, 18), this, t);
+        this.onPlayerHurt(dealt, t);
+      }
+
+      // Flechas saem em oito direções: quem pisa na placa leva o golpe
+      // direto, mas pode escapar das flechas se sair do centro.
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 / 8) * i + Math.PI / 8;
+        this.projectiles.push(new RPG.Projectile({
+          x: cx + Math.cos(a) * 0.82,
+          y: cy + Math.sin(a) * 0.82,
+          dir: { x: Math.cos(a), y: Math.sin(a) },
+          kind: 'arrow',
+          team: 'enemy',
+          speed: 7.4,
+          damage: U.randInt(5, 8),
+          z: 12,
+          radius: 0.14,
+          life: 1.1
+        }));
+      }
+
+      this.spawnParticles(cx, cy, {
+        count: 10, color: '#d8c7a4', color2: '#8f8778',
+        speed: 2.2, life: 0.45, size: 2, z: 12, gravity: 40
+      });
+      this.spawnParticles(cx, cy, {
+        count: 8, color: '#ff9a4a', speed: 1.2, life: 0.3, size: 2, z: 14, glow: true
+      });
+      RPG.Audio.play('arrow');
     },
 
     pickupDrop(drop) {
@@ -807,7 +877,32 @@
     },
 
     updateEffects(dt) {
-      for (const fx of this.effects) fx.life -= dt;
+      for (const fx of this.effects) {
+        // A chuva de ossos congela junto com o jogo (pausa/menus).
+        if (fx.type === 'bone_rain' && (this.state !== 'playing' || (this.ui && this.ui.modalOpen()))) {
+          continue;
+        }
+        fx.life -= dt;
+        if (fx.type === 'bone_rain' && fx.life <= 0 && !fx.impacted) {
+          fx.impacted = true;
+          const p = this.player;
+          if (p && !p.dead && U.dist(p.x, p.y, fx.x, fx.y) <= fx.radius) {
+            const dealt = p.takeDamage(U.randInt(fx.damage[0], fx.damage[1]), this, fx);
+            this.onPlayerHurt(dealt, fx);
+            if (!p.dead && fx.slow) p.applySlow(fx.slow, this);
+          }
+          this.spawnParticles(fx.x, fx.y, {
+            count: 24, color: '#d8c7a4', color2: '#8f8778',
+            speed: 3.4, life: 0.6, size: 2.6, z: 14, gravity: 60
+          });
+          this.spawnParticles(fx.x, fx.y, {
+            count: 14, color: '#b07ae0', color2: '#5a2f8a',
+            speed: 2.2, life: 0.55, size: 2.4, z: 18, gravity: -16, glow: true
+          });
+          this.shake(4.2, 0.2);
+          RPG.Audio.play('hit');
+        }
+      }
       this.effects = this.effects.filter((fx) => fx.life > 0);
     },
 
@@ -935,6 +1030,9 @@
       p.dead = false;
       p.hp = p.maxHp;
       p.mp = p.maxMp;
+      p.statuses.curse = 0;
+      p.statuses.slow = 0;
+      p.curseTick = 0;
 
       // Roguelike: o ouro e o que está equipado ficam; o resto do inventário se perde.
       let lost = 0;

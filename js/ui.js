@@ -77,6 +77,10 @@
         tooltip: $('#tooltip'),
         toast: $('#toast'),
         levelup: $('#levelup-banner'),
+        bossBar: $('#boss-bar'),
+        bossFill: $('#boss-fill'),
+        bossPhase: $('#boss-phase'),
+        statusEffects: $('#status-effects'),
         btnMute: $('#btn-mute'),
         btnHelp: $('#btn-help'),
         btnPause: $('#btn-pause'),
@@ -588,6 +592,57 @@
         this.el.skillBtn.classList.add('ready');
       }
       this.el.skillBtn.classList.toggle('disabled', p.mp < p.skillManaCost());
+
+      this.updateBossBar();
+      this.updateStatuses();
+    },
+
+    updateBossBar() {
+      const el = this.el.bossBar;
+      if (!el) return;
+      const boss = this.game.enemies && this.game.enemies.find((e) => e.isBoss && !e.dead);
+      const show = !!boss && boss.aggro && this.game.state === 'playing';
+      if (!show) {
+        if (!el.classList.contains('hidden')) el.classList.add('hidden');
+        this.cache.bossPct = null;
+        return;
+      }
+      el.classList.remove('hidden');
+      const pct = Math.max(0, Math.min(100, Math.round((boss.hp / boss.maxHp) * 1000) / 10));
+      if (this.cache.bossPct !== pct) {
+        this.el.bossFill.style.width = pct + '%';
+        this.cache.bossPct = pct;
+      }
+      const phase = boss.phase || 1;
+      if (this.cache.bossPhase !== phase) {
+        this.el.bossPhase.textContent = phase === 3 ? 'Fase III — Fúria' : phase === 2 ? 'Fase II' : 'Fase I';
+        el.classList.toggle('enraged', phase === 3);
+        this.cache.bossPhase = phase;
+      }
+    },
+
+    updateStatuses() {
+      const el = this.el.statusEffects;
+      if (!el) return;
+      const p = this.game.player;
+      const curse = p && p.statuses ? p.statuses.curse : 0;
+      const slow = p && p.statuses ? p.statuses.slow : 0;
+      const key = `${curse > 0 ? Math.ceil(curse) : 0}|${slow > 0 ? Math.ceil(slow) : 0}`;
+      if (key === this.cache.statusKey) return;
+      this.cache.statusKey = key;
+      el.textContent = '';
+      if (curse > 0) {
+        const pill = document.createElement('div');
+        pill.className = 'status-pill curse';
+        pill.innerHTML = '<span class="dot"></span>Maldição ' + Math.ceil(curse) + 's';
+        el.appendChild(pill);
+      }
+      if (slow > 0) {
+        const pill = document.createElement('div');
+        pill.className = 'status-pill slow';
+        pill.innerHTML = '<span class="dot"></span>Lento ' + Math.ceil(slow) + 's';
+        el.appendChild(pill);
+      }
     },
 
     /* ---------------- mensagens ---------------- */

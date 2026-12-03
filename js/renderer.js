@@ -109,7 +109,8 @@
           }
         } else {
           items.push({
-            d: Actors.propDepth(p),
+            // placas de armadilha são decalques de chão: desenham embaixo de tudo
+            d: p.type === 'trap_arrow' ? -1000 : Actors.propDepth(p),
             draw: () => Actors.drawProp(ctx, view, p, time)
           });
         }

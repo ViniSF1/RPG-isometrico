@@ -55,6 +55,10 @@
       this.summonCap = 0;
       this.summonCooldown = 0;
       this.summonTimer = 0;
+      this.isBoss = false;
+      this.phase = 1;
+      this.blinkCooldown = 0;
+      this.boneRainTimer = 0;
 
       if (this.type === 'archer') {
         this.maxHp = Math.round(this.maxHp * 0.85);
@@ -66,17 +70,23 @@
         this.aggroRadius = 9.2;
         this.ranged = true;
       } else if (this.type === 'necromancer') {
-        this.maxHp = Math.round(this.maxHp * 1.45);
-        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 1.1)));
+        // Chefe da cripta: mais vida, alcance e pressão que um esqueleto.
+        this.maxHp = Math.round(this.maxHp * 2.3);
+        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 1.15)));
         this.speed = 1.65 + lvl * 0.02;
-        this.range = 5.6;
-        this.preferredRange = 4.8;
+        this.range = 6.4;
+        this.preferredRange = 5.4;
         this.attackSpeed = 2.15;
-        this.aggroRadius = 10.5;
+        this.aggroRadius = 11;
         this.ranged = true;
-        this.summonCap = 3;
-        this.summonCooldown = 8;
-        this.summonTimer = 3;
+        this.isBoss = true;
+        this.summonCap = 2;
+        this.summonCooldown = 10;
+        this.summonTimer = 3.5;
+        this.blinkCooldown = 5;
+        this.boneRainTimer = 7;
+        this.xp = Math.round(this.xp * 3);
+        this.gold = [90, 130];
       }
 
       // Invocações dão bem menos recompensa, para não virar fazenda.
@@ -272,10 +282,38 @@
     }
 
     updateNecromancer(dt, game, player, d, canSee) {
+      // Fases do chefe: 100–60% / 60–30% / 30–0%.
+      const ratio = this.hp / this.maxHp;
+      const phase = ratio > 0.6 ? 1 : ratio > 0.3 ? 2 : 3;
+      if (phase !== this.phase) this.enterPhase(phase, game);
+
+      this.attackSpeed = phase === 3 ? 1.45 : phase === 2 ? 1.8 : 2.15;
+      this.summonCap = phase === 3 ? 4 : phase === 2 ? 3 : 2;
+      this.summonCooldown = phase === 3 ? 6 : phase === 2 ? 8 : 10;
+
       this.summonTimer -= dt;
       if (this.summonTimer <= 0) {
-        this.summonTimer = this.hp < this.maxHp * 0.5 ? this.summonCooldown * 0.7 : this.summonCooldown;
+        this.summonTimer = this.summonCooldown;
         this.summon(game);
+      }
+
+      // A partir da fase 2 ele passa a marcar o chão com uma chuva de ossos.
+      if (phase >= 2) {
+        this.boneRainTimer -= dt;
+        if (this.boneRainTimer <= 0) {
+          this.boneRainTimer = (phase === 3 ? 4.5 : 6.5) + Math.random() * 1.2;
+          this.castBoneRain(game, player);
+        }
+      }
+
+      // Teleporte curto: encurta a distância de quem foge e escapa de quem cola.
+      this.blinkCooldown -= dt;
+      if (this.winding <= 0 && this.blinkCooldown <= 0) {
+        if (d < 2.8) {
+          if (this.blink(game, player, -1)) return;
+        } else if (d > 8.2) {
+          if (this.blink(game, player, 1)) return;
+        }
       }
 
       if (this.winding > 0) {
@@ -302,6 +340,80 @@
         }
       }
       this.face(player.x, player.y);
+    }
+
+    enterPhase(phase, game) {
+      this.phase = phase;
+      this.summonTimer = Math.min(this.summonTimer, 1.2);
+      this.boneRainTimer = Math.min(this.boneRainTimer, phase === 3 ? 1.6 : 2.4);
+      this.blinkCooldown = Math.min(this.blinkCooldown, 1.0);
+      game.ui.log(
+        phase === 2
+          ? 'O Necromante ergue a mão: a cripta treme!'
+          : 'O Necromante entra em fúria!',
+        'bad'
+      );
+      game.ui.toast(phase === 2 ? 'O Necromante desperta seu poder.' : 'O Necromante está enfurecido!');
+      game.spawnParticles(this.x, this.y, {
+        count: 32, color: '#c48aff', color2: '#5a2f8a',
+        speed: 3.1, life: 0.9, size: 3, z: 24, gravity: -16, glow: true
+      });
+      game.shake(5.5, 0.32);
+      RPG.Audio.play('secret');
+    }
+
+    blink(game, player, dir) {
+      const dx = player.x - this.x;
+      const dy = player.y - this.y;
+      const l = Math.hypot(dx, dy) || 1;
+      const base = Math.atan2(dy, dx);
+      const toward = dir > 0;
+
+      for (let tries = 0; tries < 14; tries++) {
+        const ang = base + (toward ? 0 : Math.PI) + (Math.random() - 0.5) * 1.5;
+        const dist = toward
+          ? Math.min(4.6, Math.max(2.6, l - 2.4))
+          : 3.0 + Math.random() * 1.2;
+        const nx = this.x + Math.cos(ang) * dist;
+        const ny = this.y + Math.sin(ang) * dist;
+        if (!game.map.isWalkable(Math.floor(nx), Math.floor(ny))) continue;
+        if (U.dist(nx, ny, player.x, player.y) < 2.2) continue;
+
+        game.spawnParticles(this.x, this.y, {
+          count: 14, color: '#b07ae0', color2: '#4a2470',
+          speed: 2.2, life: 0.5, size: 2.6, z: 20, gravity: -18, glow: true
+        });
+        this.x = nx;
+        this.y = ny;
+        this.path.length = 0;
+        game.spawnParticles(nx, ny, {
+          count: 20, color: '#d8b6ff', color2: '#6a3aa8',
+          speed: 2.8, life: 0.65, size: 3, z: 22, gravity: -22, glow: true
+        });
+        this.blinkCooldown = this.phase === 3 ? 4.5 : 6.5;
+        this.face(player.x, player.y);
+        RPG.Audio.play('bolt');
+        return true;
+      }
+
+      this.blinkCooldown = 1.5;
+      return false;
+    }
+
+    castBoneRain(game, player) {
+      game.effects.push({
+        type: 'bone_rain',
+        x: player.x,
+        y: player.y,
+        radius: 1.75,
+        life: 1.15,
+        maxLife: 1.15,
+        damage: this.phase === 3 ? [30, 38] : [24, 31],
+        slow: 3,
+        color: '#b07ae0',
+        impacted: false
+      });
+      RPG.Audio.play('secret');
     }
 
     summon(game) {
@@ -360,23 +472,28 @@
     }
 
     castBolt(game, player) {
-      const dx = player.x - this.x;
-      const dy = player.y - this.y;
-      const l = Math.hypot(dx, dy) || 1;
-      game.projectiles.push(new RPG.Projectile({
-        x: this.x + (dx / l) * 0.35,
-        y: this.y + (dy / l) * 0.35,
-        dir: { x: dx / l, y: dy / l },
-        target: player,
-        kind: 'shadow',
-        team: 'enemy',
-        speed: 6.8,
-        damage: U.randInt(this.damage[0], this.damage[1]),
-        z: 21,
-        radius: 0.2,
-        homing: 1.4,
-        life: 3.2
-      }));
+      const base = Math.atan2(player.y - this.y, player.x - this.x);
+      const shots = this.phase >= 3 ? [-0.2, 0, 0.2] : [0];
+
+      for (const off of shots) {
+        const ang = base + off;
+        const homing = off === 0 ? 1.4 : 0;
+        const dmg = U.randInt(this.damage[0], this.damage[1]);
+        game.projectiles.push(new RPG.Projectile({
+          x: this.x + Math.cos(ang) * 0.35,
+          y: this.y + Math.sin(ang) * 0.35,
+          dir: { x: Math.cos(ang), y: Math.sin(ang) },
+          target: homing ? player : null,
+          kind: 'shadow',
+          team: 'enemy',
+          speed: 6.8,
+          damage: Math.max(1, Math.round(dmg * (homing ? 1 : 0.7))),
+          z: 21,
+          radius: 0.2,
+          homing,
+          life: 3.2
+        }));
+      }
       RPG.Audio.play('bolt');
     }
 
