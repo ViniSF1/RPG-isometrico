@@ -307,6 +307,8 @@
     requestShop(ref) {
       const npc = ref || this.map.npcs.find((n) => n.type === 'merchant');
       if (!npc) return;
+      // Ao clicar no vendedor, ele conta um boato sobre a igreja.
+      if (npc.rumor) npc.sayTimer = 9;
       const approach = npc.interact || { x: npc.x, y: npc.y };
       if (U.dist(this.player.x, this.player.y, approach.x, approach.y) < 1.55) {
         this.openShop(npc);
@@ -613,6 +615,9 @@
 
           // NPC patrol movement
           for (const npc of this.map.npcs) {
+            // Contagem do balão de fala (aparece ao clicar no vendedor)
+            if (npc.sayTimer > 0) npc.sayTimer = Math.max(0, npc.sayTimer - dt);
+
             if (npc.walk && npc.patrol) {
               const path = npc.patrol;
               if (path.length === 0) continue;

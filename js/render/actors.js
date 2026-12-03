@@ -1121,58 +1121,96 @@
   }
 
   /* ============================================================
-     BALÃO DE FALA
+     BALÃO DE FALA / MARCA DE ATENÇÃO
      ============================================================ */
   const SPEECH = {
-    merchant: "Bem-vindo! Tudo que precisa para a jornada.",
-    smith: "Armas e armaduras de qualidade. Me procure se precisar de ferro.",
-    witch: "Poções e feitiços. Não confie em tudo que ouve sobre mim...",
-    hunter: "Caça no sudoeste. Cuidado com os esqueletos nas catacumbas.",
     citizen: "Ouviu falar da igreja? Dizem que há uma passagem secreta ali embaixo.",
     well: "Água fresca da praça. Boa para matar a sede.",
     campfire: "O fogo mantém o frio longe. Sente-se um pouco."
   };
 
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const test = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(test).width > maxW) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
   function drawSpeechBubble(ctx, cam, npc, time) {
-    const text = SPEECH[npc.kind] || SPEECH.citizen;
+    const text = npc.rumor || SPEECH[npc.kind] || SPEECH.citizen;
     const s = H.screen(npc.x, npc.y - 1.6, cam);
     ctx.save();
     ctx.font = '700 11px "Segoe UI", sans-serif';
-    const tw = ctx.measureText(text).width;
-    const w = tw + 16;
-    const h = 20;
+    const lines = wrapLines(ctx, text, 168);
+    let tw = 0;
+    for (const ln of lines) tw = Math.max(tw, ctx.measureText(ln).width);
+    const lineH = 14;
+    const w = Math.ceil(tw) + 18;
+    const h = lines.length * lineH + 10;
     const x = s.x - w / 2;
-    const y = s.y - h - 10;
+    const y = s.y - h - 46;
 
     // sombra do balão
     ctx.fillStyle = 'rgba(0,0,0,.35)';
-    H.roundRect(ctx, x + 2, y + 2, w, h, 4);
+    H.roundRect(ctx, x + 2, y + 2, w, h, 5);
     ctx.fill();
 
     // balão
-    ctx.fillStyle = 'rgba(10,8,12,.92)';
-    H.roundRect(ctx, x, y, w, h, 4);
+    ctx.fillStyle = 'rgba(10,8,12,.94)';
+    H.roundRect(ctx, x, y, w, h, 5);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(201,168,106,.55)';
+    ctx.strokeStyle = 'rgba(201,168,106,.65)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
     // ponta do balão
     ctx.beginPath();
-    ctx.moveTo(s.x - 4, y + h);
-    ctx.lineTo(s.x + 4, y + h);
-    ctx.lineTo(s.x, y + h + 6);
+    ctx.moveTo(s.x - 5, y + h - 0.5);
+    ctx.lineTo(s.x + 5, y + h - 0.5);
+    ctx.lineTo(s.x, y + h + 7);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(10,8,12,.92)';
+    ctx.fillStyle = 'rgba(10,8,12,.94)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(201,168,106,.55)';
+    ctx.strokeStyle = 'rgba(201,168,106,.65)';
     ctx.stroke();
 
     // texto
     ctx.fillStyle = '#e2d5bd';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, s.x, y + h / 2 + 0.5);
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], s.x, y + 7 + lineH * i + lineH / 2);
+    }
+    ctx.restore();
+  }
+
+  function drawAttentionMark(ctx, cam, npc, time) {
+    const s = H.screen(npc.x, npc.y, cam);
+    const bob = Math.sin(time * 3 + npc.x * 1.7) * 2;
+    const x = s.x;
+    const y = s.y - 74 + bob;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 20px "Segoe UI", sans-serif';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(40,26,6,.95)';
+    ctx.lineWidth = 4;
+    ctx.strokeText('!', x, y);
+    ctx.shadowColor = 'rgba(255,214,94,.85)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ffd75e';
+    ctx.fillText('!', x, y);
     ctx.restore();
   }
 
@@ -1187,9 +1225,12 @@
       case 'citizen': drawCitizen(ctx, cam, npc, player, time); break;
       default: drawMerchant(ctx, cam, npc, player, time); break;
     }
-    // balão de fala só aparece quando perto do jogador
-    if (player && Math.hypot(player.x - npc.x, player.y - npc.y) <= 9) {
+    // Balão de fala aparece apenas ao clicar no vendedor (sayTimer).
+    // Enquanto não fala, uma exclamação chama a atenção do jogador.
+    if (npc.sayTimer > 0) {
       drawSpeechBubble(ctx, cam, npc, time);
+    } else if (npc.vendor) {
+      drawAttentionMark(ctx, cam, npc, time);
     }
   }
 

@@ -152,7 +152,7 @@
       this.el.portrait.innerHTML = Icons.html(p.def.icon);
       this.el.charClass.textContent = p.def.name;
       this.el.skillIcon.innerHTML = Icons.html(p.def.skill.icon);
-      this.el.skillBtn.title = `${p.def.skill.name} — ${p.def.skill.mana} mana (Q)`;
+      this.el.skillBtn.title = `${p.def.skill.name} — ${p.skillManaCost()} mana (Q)`;
       this.updateHud(true);
     },
 
@@ -515,7 +515,7 @@
         this.el.skillCdText.textContent = '';
         this.el.skillBtn.classList.add('ready');
       }
-      this.el.skillBtn.classList.toggle('disabled', p.mp < skill.mana);
+      this.el.skillBtn.classList.toggle('disabled', p.mp < p.skillManaCost());
     },
 
     /* ---------------- mensagens ---------------- */

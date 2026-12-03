@@ -16,7 +16,7 @@
 
       this.level = 1;
       this.xp = 0;
-      this.xpNext = 60;
+      this.xpNext = 100;
       this.gold = C.START_GOLD;
 
       this.hp = 1;
@@ -53,6 +53,12 @@
     }
 
     itemDef(stack) { return stack ? RPG.Items.get(stack.id) : null; }
+
+    // Custo de mana da habilidade: cresce com o nível do personagem.
+    skillManaCost() {
+      const base = this.def.skill.mana;
+      return Math.round(base * (1 + 0.08 * (this.level - 1)));
+    }
 
     recalcStats(initial) {
       const base = this.def.base;
@@ -92,7 +98,7 @@
       while (this.xp >= this.xpNext) {
         this.xp -= this.xpNext;
         this.level++;
-        this.xpNext = Math.round(this.xpNext * 1.45);
+        this.xpNext = Math.round(this.xpNext * 1.55);
         levels++;
       }
       if (levels > 0) {

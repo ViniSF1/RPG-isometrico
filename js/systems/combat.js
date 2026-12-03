@@ -81,11 +81,12 @@
     playerSkill(player, aimWorld) {
       const game = RPG.Game;
       const skill = player.def.skill;
+      const manaCost = player.skillManaCost ? player.skillManaCost() : skill.mana;
       if (player.dead) return { ok: false, msg: 'Você está morto.' };
       if (player.skillCooldown > 0) return { ok: false, msg: 'Habilidade recarregando.' };
-      if (player.mp < skill.mana) return { ok: false, msg: 'Mana insuficiente.' };
+      if (player.mp < manaCost) return { ok: false, msg: 'Mana insuficiente.' };
 
-      player.mp -= skill.mana;
+      player.mp -= manaCost;
       player.skillCooldown = skill.cooldown;
       player.skillAnim = 0.5;
       player.combatTimer = 4;

@@ -161,22 +161,26 @@
     map.npcs.push({
       type: 'merchant', kind: 'merchant', vendor: 'general',
       name: 'Mercador', x: 11.6, y: 6.35,
-      interact: { x: 11.5, y: 7.45 }
+      interact: { x: 11.5, y: 7.45 },
+      rumor: 'Dizem que o padre da igreja desapareceu quando os esqueletos surgiram.'
     });
     map.npcs.push({
       type: 'merchant', kind: 'smith', vendor: 'smith',
       name: 'Ferreiro', x: 11.6, y: 15.35,
-      interact: { x: 11.5, y: 16.5 }
+      interact: { x: 11.5, y: 16.5 },
+      rumor: 'A igreja foi erguida sobre um cemitério antigo. As catacumbas estão cheias deles.'
     });
     map.npcs.push({
       type: 'merchant', kind: 'witch', vendor: 'witch',
       name: 'Bruxa', x: 11.6, y: 25.8,
-      interact: { x: 11.5, y: 27.0 }
+      interact: { x: 11.5, y: 27.0 },
+      rumor: 'Sinto uma energia sombria na igreja. Há algo escondido atrás do altar.'
     });
     map.npcs.push({
       type: 'merchant', kind: 'hunter', vendor: 'hunter',
       name: 'Caçador', x: 35.5, y: 21.0,
-      interact: { x: 35.5, y: 22.0 }
+      interact: { x: 35.5, y: 22.0 },
+      rumor: 'Vi luzes estranhas na igreja à noite. Juraria que há uma passagem sob o altar.'
     });
 
     // NPCs caminhantes da praça (longe da igreja)
@@ -331,7 +335,7 @@
      CATACUMBAS (SEGUNDO ANDAR)
      ============================================================ */
   function catacombs() {
-    const map = baseMap('catacombs', 'Catacumbas — Nv 3–4', 34, 26, G.DARK);
+    const map = baseMap('catacombs', 'Catacumbas — Nv 4–5', 34, 26, G.DARK);
     map.darkness = 0.9;
     map.playerLight = 4.3;
     map.bg = '#030308';
@@ -402,16 +406,20 @@
     map.lights.push({ x: 17, y: 8, r: 3.8, color: '#7ba0e0', type: 'altar', seed: 501 });
     map.lights.push({ x: 17, y: 22.6, r: 2.6, color: '#9fb8e8', type: 'exit', seed: 511 });
 
-    // inimigos — andar 2: níveis 3 e 4 (fixos)
+    // inimigos — andar 2: níveis 4 e 5 (fixos, mais difíceis)
     map.enemies.push(
-      { type: 'skeleton', x: 7.5, y: 6.5, name: 'Esqueleto', level: 3 },
-      { type: 'skeleton', x: 26.5, y: 6.5, name: 'Esqueleto', level: 3 },
-      { type: 'skeleton', x: 7.5, y: 20.5, name: 'Esqueleto', level: 3 },
-      { type: 'skeleton', x: 26.5, y: 20.5, name: 'Esqueleto', level: 3 },
-      { type: 'skeleton', x: 16.5, y: 8.5, name: 'Esqueleto', level: 4 },
-      { type: 'skeleton', x: 16.5, y: 18.5, name: 'Esqueleto', level: 4 },
-      { type: 'skeleton', x: 11.5, y: 13.5, name: 'Esqueleto', level: 4 },
-      { type: 'skeleton', x: 22.5, y: 13.5, name: 'Esqueleto', level: 4 }
+      { type: 'skeleton', x: 7.5, y: 6.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 26.5, y: 6.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 7.5, y: 20.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 26.5, y: 20.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 10.5, y: 6.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 23.5, y: 6.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 16.5, y: 8.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 16.5, y: 18.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 11.5, y: 13.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 22.5, y: 13.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 16.5, y: 11.5, name: 'Esqueleto', level: 4 },
+      { type: 'skeleton', x: 16.5, y: 15.5, name: 'Esqueleto', level: 4 }
     );
 
     // escada de volta à igreja
