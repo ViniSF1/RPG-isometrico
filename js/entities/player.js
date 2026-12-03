@@ -4,6 +4,15 @@
   const U = RPG.Utils;
   const C = RPG.Config;
 
+  // Bênçãos do santuário da vila: aleatórias, uma por vez.
+  const BLESSINGS = [
+    { id: 'fury', name: 'Fúria', desc: '+4 de dano', color: '#ff9a6a', damage: 4 },
+    { id: 'stone', name: 'Pele de Pedra', desc: '+4 de armadura', color: '#a8b8c8', armor: 4 },
+    { id: 'swift', name: 'Passo Leve', desc: '+0.4 de velocidade', color: '#8fd8a8', speed: 0.4 },
+    { id: 'vigor', name: 'Vigor', desc: '+30 de vida máxima', color: '#e07a7a', hp: 30 },
+    { id: 'focus', name: 'Foco', desc: '+30 de mana e +1.2 de regeneração', color: '#8ab0ff', mana: 30, manaRegen: 1.2 }
+  ];
+
   class Player {
     constructor(classId) {
       this.classId = classId;
@@ -41,6 +50,7 @@
       this.combatTimer = 0;
       this.statuses = { curse: 0, slow: 0 };
       this.curseTick = 0;
+      this.blessing = null;
       this.walkPhase = 0;
       this.animTime = 0;
       this.moving = false;
@@ -69,19 +79,20 @@
       const bonusDmg = (weapon && weapon.bonus && weapon.bonus.damage) || 0;
       const bonusArmor = (armor && armor.bonus && armor.bonus.armor) || 0;
       const lvl = this.level - 1;
+      const bless = this.blessing || {};
 
-      this.maxHp = base.hp + lvl * 8;
-      this.maxMp = base.mana + lvl * 4;
+      this.maxHp = base.hp + lvl * 8 + (bless.hp || 0);
+      this.maxMp = base.mana + lvl * 4 + (bless.mana || 0);
 
       this.stats = {
-        damageMin: base.damage[0] + bonusDmg + lvl,
-        damageMax: base.damage[1] + bonusDmg + lvl,
-        armor: base.armor + bonusArmor,
+        damageMin: base.damage[0] + bonusDmg + lvl + (bless.damage || 0),
+        damageMax: base.damage[1] + bonusDmg + lvl + (bless.damage || 0),
+        armor: base.armor + bonusArmor + (bless.armor || 0),
         range: base.range,
-        speed: base.speed,
+        speed: base.speed + (bless.speed || 0),
         attackSpeed: base.attackSpeed,
-        hpRegen: base.hpRegen,
-        manaRegen: base.manaRegen
+        hpRegen: base.hpRegen + (bless.hpRegen || 0),
+        manaRegen: base.manaRegen + (bless.manaRegen || 0)
       };
 
       if (initial) {
@@ -91,6 +102,23 @@
         this.hp = Math.min(this.hp, this.maxHp);
         this.mp = Math.min(this.mp, this.maxMp);
       }
+    }
+
+    // Aplica uma bênção aleatória, substituindo a anterior (só uma por vez).
+    applyBlessing() {
+      const pool = BLESSINGS.filter((b) => !this.blessing || b.id !== this.blessing.id);
+      const def = pool[Math.floor(Math.random() * pool.length)] || BLESSINGS[0];
+      this.blessing = def;
+      this.recalcStats(false);
+      if (def.hp) this.hp = Math.min(this.maxHp, this.hp + def.hp);
+      if (def.mana) this.mp = Math.min(this.maxMp, this.mp + def.mana);
+      return def;
+    }
+
+    clearBlessing() {
+      if (!this.blessing) return;
+      this.blessing = null;
+      this.recalcStats(false);
     }
 
     /* ---------------- XP / cura ---------------- */

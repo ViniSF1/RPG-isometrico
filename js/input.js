@@ -62,6 +62,10 @@
             game.requestNextFloor(hover.ref);
           } else if (hover.type === 'shop') {
             game.requestShop(hover.ref);
+          } else if (hover.type === 'talk') {
+            game.requestTalk(hover.ref);
+          } else if (hover.type === 'shrine') {
+            game.requestShrine();
           } else if (hover.type === 'church') {
             game.requestChurch();
           } else if (hover.type === 'exit') {
@@ -219,13 +223,40 @@
       }
       if (best) return best;
 
-      // 2. vendedores
+      // 2. vendedores e moradores
       for (const npc of game.map.npcs) {
-        if (npc.type !== 'merchant') continue;
+        const isMerchant = npc.type === 'merchant';
+        const isCitizen = npc.type === 'citizen';
+        if (!isMerchant && !isCitizen) continue;
         const p = game.camera.worldToScreen(npc.x, npc.y);
         const d2 = (sx - p.x) ** 2 + (sy - (p.y - 22)) ** 2;
         if (d2 < 32 * 32) {
-          return { type: 'shop', label: npc.name || 'Mercador', ref: npc, x: p.x, y: p.y - 64 };
+          return {
+            type: isMerchant ? 'shop' : 'talk',
+            label: npc.name || (isMerchant ? 'Mercador' : 'Morador'),
+            ref: npc,
+            x: p.x,
+            y: p.y - 64
+          };
+        }
+      }
+
+      // 2a. santuário da vila
+      const shrine = game.map.props.find((pr) => pr.type === 'shrine');
+      if (shrine) {
+        const s = game.camera.worldToScreen(shrine.x + 0.5, shrine.y + 0.5);
+        const d2 = (sx - s.x) ** 2 + (sy - (s.y - 16)) ** 2;
+        if (d2 < 55 * 55) {
+          const has = game.player && game.player.blessing;
+          return {
+            type: 'shrine',
+            label: has
+              ? `Santuário — Trocar bênção (${game.shrineCost} de ouro)`
+              : `Santuário — Bênção aleatória (${game.shrineCost} de ouro)`,
+            ref: shrine,
+            x: s.x,
+            y: s.y - 72
+          };
         }
       }
 

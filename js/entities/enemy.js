@@ -60,6 +60,13 @@
       this.blinkCooldown = 0;
       this.boneRainTimer = 0;
 
+      // Boneco de treino: não anda, não ataca e não morre.
+      this.isDummy = this.type === 'dummy';
+      this.dummyTotal = 0;
+      this.dummyElapsed = 0;
+      this.dummyTimer = 0;
+      this.dummyHits = 0;
+
       if (this.type === 'archer') {
         this.maxHp = Math.round(this.maxHp * 0.85);
         this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 0.85)));
@@ -87,6 +94,18 @@
         this.boneRainTimer = 7;
         this.xp = Math.round(this.xp * 3);
         this.gold = [90, 130];
+      }
+
+      if (this.isDummy) {
+        this.name = spawn.name || 'Boneco de Treino';
+        this.maxHp = 1;
+        this.damage = [0, 0];
+        this.speed = 0;
+        this.range = 0;
+        this.aggroRadius = 0;
+        this.xp = 0;
+        this.gold = [0, 0];
+        this.radius = 0.3;
       }
 
       // Invocações dão bem menos recompensa, para não virar fazenda.
@@ -191,6 +210,11 @@
       this.attackAnim = Math.max(0, this.attackAnim - dt);
       this.hitFlash = Math.max(0, this.hitFlash - dt);
 
+      if (this.isDummy) {
+        this.updateDummy(dt);
+        return;
+      }
+
       const player = game.player;
       if (!player || player.dead) return;
 
@@ -206,6 +230,17 @@
       if (this.type === 'archer') this.updateArcher(dt, game, player, d, canSee);
       else if (this.type === 'necromancer') this.updateNecromancer(dt, game, player, d, canSee);
       else this.updateMelee(dt, game, player, d, canSee);
+    }
+
+    updateDummy(dt) {
+      if (this.dummyTimer <= 0) return;
+      this.dummyTimer = Math.max(0, this.dummyTimer - dt);
+      this.dummyElapsed += dt;
+      if (this.dummyTimer === 0) {
+        this.dummyTotal = 0;
+        this.dummyElapsed = 0;
+        this.dummyHits = 0;
+      }
     }
 
     updateMelee(dt, game, player, d, canSee) {
@@ -503,6 +538,16 @@
 
     takeDamage(amount, game, opts) {
       if (this.dead) return;
+      if (this.isDummy) {
+        const dmg = Math.max(1, Math.round(amount));
+        this.hitFlash = 0.14;
+        if (this.dummyTimer <= 0) this.dummyElapsed = 0;
+        this.dummyTotal += dmg;
+        this.dummyHits++;
+        this.dummyTimer = 4;
+        game.onEnemyHurt(this, dmg, opts || {});
+        return;
+      }
       const dmg = Math.max(1, Math.round(amount));
       this.hp -= dmg;
       this.hitFlash = 0.14;

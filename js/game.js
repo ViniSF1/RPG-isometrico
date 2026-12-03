@@ -37,9 +37,14 @@
     catacombsCleared: false,
     cryptUnlocked: false,
     cryptCleared: false,
+    defeatedChurch: false,
+    defeatedCatacombs: false,
+    defeatedCrypt: false,
+    enteredCrypt: false,
     hasCrucifix: false,
     stairs: [],
     lootFullTimer: 0,
+    shrineCost: 60,
     controlMode: 'both',
     activeVendor: null,
 
@@ -75,6 +80,10 @@
       this.catacombsCleared = false;
       this.cryptUnlocked = false;
       this.cryptCleared = false;
+      this.defeatedChurch = false;
+      this.defeatedCatacombs = false;
+      this.defeatedCrypt = false;
+      this.enteredCrypt = false;
       this.hasCrucifix = false;
       this.stairs = [];
 
@@ -128,6 +137,8 @@
       this.stairs = [];
       this.activeVendor = null;
       this.lootFullTimer = 0;
+
+      if (id === 'crypt') this.enteredCrypt = true;
 
       // A passagem para a cripta, uma vez aberta, permanece aberta
       // mesmo que o jogador volte às catacumbas.
@@ -382,10 +393,112 @@
       this.ui.openDialog(this.activeVendor);
     },
 
+    /* ---------------- conversa com moradores ---------------- */
+    dialogueStage() {
+      if (this.defeatedCrypt) return 'cryptCleared';
+      if (this.enteredCrypt) return 'crypt';
+      if (this.cryptUnlocked) return 'catacombs';
+      if (this.defeatedChurch) return 'church';
+      return 'default';
+    },
+
+    npcDialogue(npc) {
+      if (!npc) return '';
+      const stage = this.dialogueStage();
+      if (npc.lines) {
+        const line = npc.lines[stage] || npc.lines.default;
+        if (line) return line;
+      }
+      return npc.rumor || '...';
+    },
+
+    requestTalk(npc) {
+      if (!npc) return;
+      const approach = npc.interact || { x: npc.x, y: npc.y };
+      if (U.dist(this.player.x, this.player.y, npc.x, npc.y) < 2.3) {
+        this.talkTo(npc);
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, { type: 'talk', approach, npc })) {
+        this.ui.toast(`Não há caminho até ${npc.name || 'o morador'}.`);
+        RPG.Audio.play('error');
+      }
+    },
+
+    talkTo(npc) {
+      if (!this.canAct() || !npc) return;
+      this.player.path = [];
+      this.player.target = null;
+      this.player.pendingInteract = null;
+      this.ui.openDialog(npc);
+    },
+
+    /* ---------------- santuário ---------------- */
+    requestShrine() {
+      const shrine = this.map.props.find((p) => p.type === 'shrine');
+      if (!shrine) return;
+      const cx = shrine.x + 0.5;
+      const cy = shrine.y + 0.5;
+      if (U.dist(this.player.x, this.player.y, cx, cy) < 2.1) {
+        this.useShrine(shrine);
+        return;
+      }
+      this.player.target = null;
+      if (!this.player.goInteract(this.map, {
+        type: 'shrine',
+        approach: { x: cx, y: cy + 1.3 },
+        shrine
+      })) {
+        this.ui.toast('Não há caminho até o santuário.');
+        RPG.Audio.play('error');
+      }
+    },
+
+    useShrine(shrine) {
+      if (!this.canAct()) return;
+      const p = this.player;
+      if (!p) return;
+      if (p.gold < this.shrineCost) {
+        this.ui.toast(`O santuário pede ${this.shrineCost} de ouro.`);
+        this.ui.log(`O santuário exige ${this.shrineCost} de ouro.`, 'bad');
+        RPG.Audio.play('error');
+        return;
+      }
+
+      const old = p.blessing;
+      p.gold -= this.shrineCost;
+      const bless = p.applyBlessing();
+      this.ui.updateHud(true);
+      this.ui.log(
+        old
+          ? `A bênção de ${old.name} se desfaz. Nova bênção: ${bless.name} — ${bless.desc}.`
+          : `Bênção recebida: ${bless.name} — ${bless.desc}.`,
+        'good'
+      );
+      this.ui.toast(`Bênção: ${bless.name}`);
+
+      const cx = shrine.x + 0.5;
+      const cy = shrine.y + 0.5;
+      this.spawnParticles(cx, cy, {
+        count: 28, color: bless.color || '#9fd8ff', color2: '#ffffff',
+        speed: 2.3, life: 0.85, size: 2.6, z: 24, gravity: -18, glow: true
+      });
+      this.spawnParticles(cx, cy, {
+        count: 12, color: '#ffe9a8', color2: '#9fd8ff',
+        speed: 1.2, life: 0.6, size: 2, z: 30, gravity: -8, glow: true
+      });
+      RPG.Audio.play('relic');
+    },
+
     interact(obj) {
       if (!obj) return;
       if (obj.type === 'shop') {
         this.openShop(obj.npc);
+      } else if (obj.type === 'talk') {
+        this.talkTo(obj.npc);
+      } else if (obj.type === 'shrine') {
+        this.useShrine(obj.shrine || obj);
       } else if (obj.type === 'church' || obj.type === 'exit') {
         this.enterPortal(obj.portal || obj);
       } else if (obj.type === 'loot') {
@@ -986,11 +1099,13 @@
       if (this.mapId === 'church') {
         if (this.churchCleared) return;
         this.churchCleared = true;
+        this.defeatedChurch = true;
         this.ui.log('Igreja limpa: todos os esqueletos foram derrotados.', 'good');
         this.ui.toast('Igreja limpa.');
       } else if (this.mapId === 'catacombs') {
         if (this.catacombsCleared) return;
         this.catacombsCleared = true;
+        this.defeatedCatacombs = true;
         this.cryptUnlocked = true;
         this.ui.log('Catacumbas limpas.', 'good');
         this.ui.toast('Catacumbas limpas.');
@@ -998,6 +1113,7 @@
       } else if (this.mapId === 'crypt') {
         if (this.cryptCleared) return;
         this.cryptCleared = true;
+        this.defeatedCrypt = true;
         this.ui.log('Cripta Profunda limpa: o Necromante foi derrotado.', 'good');
         this.ui.toast('Cripta Profunda limpa.');
       }
@@ -1014,6 +1130,7 @@
 
     onPlayerDeath() {
       if (this.state === 'dead') return;
+      if (this.player) this.player.clearBlessing();
       this.state = 'dead';
       this.player.path = [];
       this.player.target = null;
@@ -1028,6 +1145,7 @@
       if (this.state !== 'dead' || !this.player) return;
       const p = this.player;
       p.dead = false;
+      p.clearBlessing();
       p.hp = p.maxHp;
       p.mp = p.maxMp;
       p.statuses.curse = 0;
@@ -1046,6 +1164,10 @@
       this.catacombsCleared = false;
       this.cryptUnlocked = false;
       this.cryptCleared = false;
+      this.defeatedChurch = false;
+      this.defeatedCatacombs = false;
+      this.defeatedCrypt = false;
+      this.enteredCrypt = false;
       this.hasCrucifix = false;
       this.stairs = [];
       this.activeVendor = null;

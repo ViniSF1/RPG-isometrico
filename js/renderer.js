@@ -205,6 +205,7 @@
         case 'forge': return 30;
         case 'witch': return 40;
         case 'campfire': return 12;
+        case 'shrine': return 44;
         default: return 24;
       }
     },
@@ -270,7 +271,7 @@
 
     drawEnemyBars(ctx, view, game) {
       for (const e of game.enemies) {
-        if (e.dead) continue;
+        if (e.dead || e.isDummy) continue;
         const hovered = game.hover && game.hover.ref === e;
         if (!(e.hp < e.maxHp || e.aggro || hovered)) continue;
         const s = H.screen(e.x, e.y, view);

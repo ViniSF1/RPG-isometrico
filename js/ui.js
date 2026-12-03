@@ -298,14 +298,16 @@
       this.tooltipSuppressed = false;
       this.el.dialog.classList.remove('hidden');
 
-      const vendor = RPG.Shop.vendorFor(npc.vendor);
-      this.el.dialogName.textContent = npc.name || vendor.name;
-      this.el.dialogIcon.innerHTML = Icons.html(vendor.glyph || 'scroll');
+      const isVendor = !!npc.vendor;
+      const vendor = isVendor ? RPG.Shop.vendorFor(npc.vendor) : null;
+      this.el.dialogName.textContent = npc.name || (vendor && vendor.name) || 'Morador';
+      this.el.dialogIcon.innerHTML = Icons.html(isVendor ? (vendor.glyph || 'scroll') : 'scroll');
+      if (this.el.dialogShopBtn) this.el.dialogShopBtn.classList.toggle('hidden', !isVendor);
 
       const playerName = this.game.player ? this.game.player.def.name : 'viajante';
-      const text = npc.rumor ||
-        vendor.greeting ||
-        `Bem-vindo, ${playerName}. O que deseja?`;
+      const text = this.game.npcDialogue(npc) ||
+        (vendor && vendor.greeting) ||
+        `Bem-vindo, ${playerName}.`;
       this.startTypewriter(text);
       RPG.Audio.play('ui');
     },
@@ -627,10 +629,22 @@
       const p = this.game.player;
       const curse = p && p.statuses ? p.statuses.curse : 0;
       const slow = p && p.statuses ? p.statuses.slow : 0;
-      const key = `${curse > 0 ? Math.ceil(curse) : 0}|${slow > 0 ? Math.ceil(slow) : 0}`;
+      const bless = p && p.blessing;
+      const key = `${curse > 0 ? Math.ceil(curse) : 0}|${slow > 0 ? Math.ceil(slow) : 0}|${bless ? bless.id : ''}`;
       if (key === this.cache.statusKey) return;
       this.cache.statusKey = key;
       el.textContent = '';
+      if (bless) {
+        const pill = document.createElement('div');
+        pill.className = 'status-pill blessing';
+        pill.style.color = bless.color || '#e8cf8a';
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        const label = document.createElement('span');
+        label.textContent = `Bênção: ${bless.name}`;
+        pill.append(dot, label);
+        el.appendChild(pill);
+      }
       if (curse > 0) {
         const pill = document.createElement('div');
         pill.className = 'status-pill curse';

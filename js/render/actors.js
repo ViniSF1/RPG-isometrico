@@ -667,6 +667,73 @@
     ctx.restore();
   }
 
+  function drawShrine(ctx, cam, p, time) {
+    const s = H.screen(p.x + 0.5, p.y + 0.5, cam);
+    H.shadow(ctx, s.x, s.y, 22, 10, 0.36);
+    const pulse = 0.6 + Math.sin(time * 2.4) * 0.25;
+
+    ctx.save();
+    ctx.translate(s.x, s.y);
+
+    // degraus
+    ctx.fillStyle = '#3b3744';
+    ctx.strokeStyle = '#575062';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#4a4552';
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 15, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // pedestal
+    ctx.fillStyle = '#55505f';
+    ctx.fillRect(-7, -34, 14, 28);
+    ctx.fillStyle = '#6a6478';
+    ctx.fillRect(-7, -34, 5, 28);
+    ctx.fillStyle = '#3b3744';
+    ctx.beginPath();
+    ctx.ellipse(0, -34, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // brilho do cristal
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(0, -46, 0, 0, -46, 26);
+    g.addColorStop(0, `rgba(160,220,255,${0.55 * pulse})`);
+    g.addColorStop(1, 'rgba(80,140,220,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, -46, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+
+    // cristal
+    ctx.fillStyle = '#bfe6ff';
+    ctx.strokeStyle = '#e8f6ff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -58);
+    ctx.lineTo(7, -46);
+    ctx.lineTo(0, -36);
+    ctx.lineTo(-7, -46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // runas no pedestal
+    ctx.strokeStyle = 'rgba(160,220,255,.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-3, -26);
+    ctx.lineTo(3, -22);
+    ctx.moveTo(3, -26);
+    ctx.lineTo(-3, -22);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawProp(ctx, cam, p, time) {
     switch (p.type) {
       case 'tree': {
@@ -690,6 +757,7 @@
       case 'stairs': drawStairs(ctx, cam, p, time); break;
       case 'crypt_stairs': drawCryptStairs(ctx, cam, p, time); break;
       case 'trap_arrow': drawTrapArrow(ctx, cam, p, time); break;
+      case 'shrine': drawShrine(ctx, cam, p, time); break;
       default: break;
     }
   }
@@ -1310,7 +1378,114 @@
   function drawEnemy(ctx, cam, e, time) {
     if (e.type === 'archer') drawSkeleton(ctx, cam, e, time, 'bow');
     else if (e.type === 'necromancer') drawNecromancer(ctx, cam, e, time);
+    else if (e.type === 'dummy') drawDummy(ctx, cam, e, time);
     else drawSkeleton(ctx, cam, e, time, 'sword');
+  }
+
+  function drawDummy(ctx, cam, e, time) {
+    const s = H.screen(e.x, e.y, cam);
+    H.shadow(ctx, s.x, s.y, 18, 8, 0.34);
+    const bob = Math.sin(e.animTime * 1.6) * 0.6;
+
+    ctx.save();
+    ctx.translate(s.x, s.y - bob);
+
+    // base
+    ctx.fillStyle = '#2f2a25';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // poste
+    ctx.fillStyle = '#5a4630';
+    ctx.fillRect(-3, -52, 6, 52);
+    ctx.fillStyle = '#3d2f20';
+    ctx.fillRect(-3, -52, 2, 52);
+
+    // travessa dos braços
+    ctx.fillStyle = '#5a4630';
+    ctx.fillRect(-19, -42, 38, 4);
+    ctx.fillStyle = '#3d2f20';
+    ctx.fillRect(-19, -40, 38, 2);
+
+    // saco de estopa
+    ctx.fillStyle = '#b09a6a';
+    ctx.beginPath();
+    ctx.ellipse(0, -31, 12, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8a744c';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // cordas
+    ctx.strokeStyle = '#6a5638';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-10, -38);
+    ctx.lineTo(10, -26);
+    ctx.moveTo(10, -38);
+    ctx.lineTo(-10, -26);
+    ctx.stroke();
+
+    // alvo pintado
+    ctx.strokeStyle = '#b23a3a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -31, 7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#b23a3a';
+    ctx.beginPath();
+    ctx.arc(0, -31, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // cabeça de palha
+    ctx.fillStyle = '#c9b27a';
+    ctx.beginPath();
+    ctx.arc(0, -55, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#9a8454';
+    ctx.stroke();
+    ctx.fillStyle = '#3a2f22';
+    ctx.beginPath();
+    ctx.arc(-3, -56, 1.2, 0, Math.PI * 2);
+    ctx.arc(3, -56, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d8c58a';
+    ctx.lineWidth = 1;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 3, -62);
+      ctx.lineTo(i * 4, -67);
+      ctx.stroke();
+    }
+
+    if (e.hitFlash > 0) {
+      ctx.globalAlpha = (e.hitFlash / 0.14) * 0.35;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(0, -32, 15, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // painel de dano / DPS
+    if (e.dummyTimer > 0) {
+      const dps = Math.round(e.dummyTotal / Math.max(0.5, e.dummyElapsed));
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 12px "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(5,4,8,.72)';
+      ctx.fillRect(s.x - 46, s.y - 92, 92, 30);
+      ctx.strokeStyle = 'rgba(200,170,110,.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(s.x - 46, s.y - 92, 92, 30);
+      ctx.fillStyle = '#f0d9a8';
+      ctx.fillText(`Dano ${e.dummyTotal}`, s.x, s.y - 82);
+      ctx.fillStyle = '#9fd8a8';
+      ctx.fillText(`DPS ${dps}`, s.x, s.y - 68);
+      ctx.restore();
+    }
   }
 
   function drawMerchant(ctx, cam, npc, player, time) {

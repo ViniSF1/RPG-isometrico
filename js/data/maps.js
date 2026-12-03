@@ -145,6 +145,13 @@
     addProp(map, { type: 'barrel', x: 11, y: 29 });
     addProp(map, { type: 'campfire', x: 32, y: 21 });
 
+    // boneco de treino ao lado da forja
+    map.enemies.push({ type: 'dummy', x: 13.4, y: 16.4, name: 'Boneco de Treino', level: 1 });
+
+    // santuário: paga ouro por uma bênção aleatória (só uma por vez)
+    addProp(map, { type: 'shrine', x: 28, y: 15 });
+    map.lights.push({ x: 28.5, y: 15.5, r: 2.6, color: '#9fd8ff', type: 'shrine', seed: 77 });
+
     // lampiões
     addLamp(map, 17, 10);
     addLamp(map, 21, 10);
@@ -162,39 +169,88 @@
       type: 'merchant', kind: 'merchant', vendor: 'general',
       name: 'Mercador', x: 11.6, y: 6.35,
       interact: { x: 11.5, y: 7.45 },
-      rumor: 'Dizem que o padre da igreja desapareceu quando os esqueletos surgiram.'
+      rumor: 'Dizem que o padre da igreja desapareceu quando os esqueletos surgiram.',
+      lines: {
+        default: 'Poções de vida, recém-chegadas. O resto da vila que se cuide.',
+        church: 'Se vai voltar à igreja, leve duas poções. Uma para você, outra para quem encontrar.',
+        catacombs: 'As catacumbas estão cheias de ossos. Ossos não pagam, mas os mortos às vezes deixam ouro.',
+        crypt: 'Dizem que o necromante não compra nada. Nem poção. Nem piedade.',
+        cryptCleared: 'Com o necromante fora do caminho, posso até baixar o preço... brincadeira.'
+      }
     });
     map.npcs.push({
       type: 'merchant', kind: 'smith', vendor: 'smith',
       name: 'Ferreiro', x: 11.6, y: 15.35,
       interact: { x: 11.5, y: 16.5 },
-      rumor: 'A igreja foi erguida sobre um cemitério antigo. As catacumbas estão cheias deles.'
+      rumor: 'A igreja foi erguida sobre um cemitério antigo. As catacumbas estão cheias deles.',
+      lines: {
+        default: 'Aço bom não mente. Se a lâmina falhar, o problema é o braço.',
+        church: 'Se os esqueletos voltarem, traga a espada que eu afio de graça. ... Brincadeira, nada é de graça.',
+        catacombs: 'Ouvi dizer que a cripta tem armaduras antigas. Mas o que está lá dentro não quer dividir.',
+        crypt: 'Se for enfrentar o necromante, venha com uma lâmina melhor. A sua atual vai rir de você.',
+        cryptCleared: 'Você voltou inteiro. Isso já é propaganda suficiente para a forja.'
+      }
     });
     map.npcs.push({
       type: 'merchant', kind: 'witch', vendor: 'witch',
       name: 'Bruxa', x: 11.6, y: 25.8,
       interact: { x: 11.5, y: 27.0 },
-      rumor: 'Sinto uma energia sombria na igreja. Há algo escondido atrás do altar.'
+      rumor: 'Sinto uma energia sombria na igreja. Há algo escondido atrás do altar.',
+      lines: {
+        default: 'Mana é como a maré. Se você não aprende a nadar, afoga.',
+        church: 'A igreja está limpa, mas a névoa que saiu de lá não se dissipou.',
+        catacombs: 'Sinto ossos se mexendo sob a igreja. Muitos. E um deles está... acordado.',
+        crypt: 'O necromante conhece magia antiga. Não gaste toda a mana em fogo.',
+        cryptCleared: 'A cripta silenciou. Mas magia assim não morre; apenas espera.'
+      }
     });
     map.npcs.push({
       type: 'merchant', kind: 'hunter', vendor: 'hunter',
       name: 'Caçador', x: 35.5, y: 21.0,
       interact: { x: 35.5, y: 22.0 },
-      rumor: 'Vi luzes estranhas na igreja à noite. Juraria que há uma passagem sob o altar.'
+      rumor: 'Vi luzes estranhas na igreja à noite. Juraria que há uma passagem sob o altar.',
+      lines: {
+        default: 'A floresta está quieta demais. Até os corvos foram embora.',
+        church: 'Você entrou na igreja e saiu. Os corvos já voltaram para as árvores.',
+        catacombs: 'Se descer, leve algo leve. Armadura pesada afunda em ossos.',
+        crypt: 'Dizem que o necromante não anda; ele aparece. Mantenha distância.',
+        cryptCleared: 'Nunca vi um necromante cair. Se você viu, eu quero ouvir essa história.'
+      }
     });
 
     // NPCs caminhantes da praça (longe da igreja)
     map.npcs.push({
       type: 'citizen', name: 'Vilão', x: 21.5, y: 21.5,
-      walk: true, patrol: [[20,21],[23,21],[23,23],[20,23]], speed: 0.45
+      walk: true, patrol: [[20,21],[23,21],[23,23],[20,23]], speed: 0.45,
+      lines: {
+        default: 'A vila anda estranha desde que os mortos começaram a sair da igreja.',
+        church: 'Você limpou a igreja? Então o sino vai voltar a tocar.',
+        catacombs: 'Ouvi dizer que as catacumbas estão silenciosas... mas o silêncio de lá é pior que o barulho.',
+        crypt: 'Aquela passagem no norte das catacumbas... dizem que o ar fica gelado perto dela.',
+        cryptCleared: 'O necromante caiu? Hoje a vila vai dormir sem rezar três vezes.'
+      }
     });
     map.npcs.push({
       type: 'citizen', name: 'Vilã', x: 23.5, y: 20.5,
-      walk: true, patrol: [[23,20],[26,20],[26,22],[23,22]], speed: 0.5
+      walk: true, patrol: [[23,20],[26,20],[26,22],[23,22]], speed: 0.5,
+      lines: {
+        default: 'Cuidado ao sair à noite. Nem todo esqueleto fica na igreja.',
+        church: 'O padre desapareceu, mas pelo menos os esqueletos pararam de rondar o altar.',
+        catacombs: 'Meu avô dizia que as catacumbas foram construídas para esconder algo pior.',
+        crypt: 'Se for descer mais fundo, leve poções. Muitas.',
+        cryptCleared: 'A luz voltou para a igreja. Até as flores do cemitério parecem menos cinzas.'
+      }
     });
     map.npcs.push({
       type: 'citizen', name: 'Mendigo', x: 19.5, y: 23.5,
-      walk: true, patrol: [[19,23],[17,23],[17,25],[19,25]], speed: 0.4
+      walk: true, patrol: [[19,23],[17,23],[17,25],[19,25]], speed: 0.4,
+      lines: {
+        default: 'Uma moeda, viajante? ... Não? Então leve ao menos um aviso: não confie no silêncio.',
+        church: 'Você tem cara de quem enfrentou os mortos. Consegue uma moeda para quem não tem tanta coragem?',
+        catacombs: 'Dizem que o necromante fala com os ossos. E que os ossos respondem.',
+        crypt: 'Não desça. ... Mas se descer, não olhe para trás quando ouvir seu nome.',
+        cryptCleared: 'O necromante morreu? Então essa moeda que eu guardava já não vale nada. Fique com ela.'
+      }
     });
 
     // árvores do perímetro
