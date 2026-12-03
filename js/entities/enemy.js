@@ -8,12 +8,12 @@
   // acompanha o jogador, então andares antigos ficam mais fáceis com
   // a evolução do personagem, sem risco de travar o progresso.
   const TIERS = {
-    1: { hp: 44, dmg: [5, 8], xp: 26, gold: [8, 14] },
-    2: { hp: 58, dmg: [7, 11], xp: 36, gold: [12, 20] },
-    3: { hp: 72, dmg: [9, 13], xp: 46, gold: [16, 26] },
-    4: { hp: 92, dmg: [11, 16], xp: 58, gold: [22, 34] },
-    5: { hp: 118, dmg: [14, 20], xp: 72, gold: [28, 42] },
-    6: { hp: 148, dmg: [16, 23], xp: 92, gold: [34, 50] }
+    1: { hp: 44, dmg: [5, 8], xp: 26, gold: [6, 10] },
+    2: { hp: 58, dmg: [7, 11], xp: 36, gold: [9, 15] },
+    3: { hp: 72, dmg: [9, 13], xp: 46, gold: [12, 20] },
+    4: { hp: 92, dmg: [11, 16], xp: 58, gold: [16, 26] },
+    5: { hp: 118, dmg: [14, 20], xp: 72, gold: [20, 32] },
+    6: { hp: 148, dmg: [16, 23], xp: 92, gold: [26, 40] }
   };
 
   const TYPE_NAMES = {
@@ -93,7 +93,7 @@
         this.blinkCooldown = 5;
         this.boneRainTimer = 7;
         this.xp = Math.round(this.xp * 3);
-        this.gold = [90, 130];
+        this.gold = [70, 100];
       }
 
       if (this.isDummy) {

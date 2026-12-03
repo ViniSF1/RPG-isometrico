@@ -5,14 +5,14 @@
     /* ---------------- consumíveis ---------------- */
     potion_hp: {
       id: 'potion_hp', name: 'Poção de Vida', type: 'consumable', icon: 'potionHp',
-      price: 25, stack: true, maxStack: 20, color: '#d7656a',
+      price: 30, stack: true, maxStack: 20, color: '#d7656a',
       desc: 'Um frasco de líquido vermelho e espesso.',
       use: { hp: 45 },
       stats: [{ label: 'Recupera', value: '+45 vida' }]
     },
     potion_mp: {
       id: 'potion_mp', name: 'Poção de Mana', type: 'consumable', icon: 'potionMp',
-      price: 20, stack: true, maxStack: 20, color: '#6ea3e2',
+      price: 25, stack: true, maxStack: 20, color: '#6ea3e2',
       desc: 'Um frasco azul que parece conter uma névoa fria.',
       use: { mana: 40 },
       stats: [{ label: 'Recupera', value: '+40 mana' }]
@@ -28,14 +28,14 @@
     },
     sword_iron: {
       id: 'sword_iron', name: 'Espada de Ferro', type: 'weapon', icon: 'sword',
-      price: 90, stack: false, class: 'warrior', color: '#c9b18d',
+      price: 140, stack: false, class: 'warrior', color: '#c9b18d',
       desc: 'Ferro batido com cuidado. Corta melhor que a antiga.',
       bonus: { damage: 5 },
       stats: [{ label: 'Dano', value: '+5' }]
     },
     sword_steel: {
       id: 'sword_steel', name: 'Espada de Aço', type: 'weapon', icon: 'sword',
-      price: 210, stack: false, class: 'warrior', color: '#d6c6a6',
+      price: 340, stack: false, class: 'warrior', color: '#d6c6a6',
       desc: 'Aço polido, pesado na mão certa.',
       bonus: { damage: 9 },
       stats: [{ label: 'Dano', value: '+9' }]
@@ -50,14 +50,14 @@
     },
     bow_hunter: {
       id: 'bow_hunter', name: 'Arco de Caça', type: 'weapon', icon: 'bow',
-      price: 90, stack: false, class: 'archer', color: '#a8c08a',
+      price: 140, stack: false, class: 'archer', color: '#a8c08a',
       desc: 'Um arco mais firme, feito para longas distâncias.',
       bonus: { damage: 5 },
       stats: [{ label: 'Dano', value: '+5' }]
     },
     bow_long: {
       id: 'bow_long', name: 'Arco Longo', type: 'weapon', icon: 'bow',
-      price: 210, stack: false, class: 'archer', color: '#c2d1a0',
+      price: 340, stack: false, class: 'archer', color: '#c2d1a0',
       desc: 'Alto e silencioso. Cada flecha parece pesar mais.',
       bonus: { damage: 9 },
       stats: [{ label: 'Dano', value: '+9' }]
@@ -72,14 +72,14 @@
     },
     staff_oak: {
       id: 'staff_oak', name: 'Cajado de Carvalho', type: 'weapon', icon: 'staff',
-      price: 90, stack: false, class: 'mage', color: '#a9b8d8',
+      price: 140, stack: false, class: 'mage', color: '#a9b8d8',
       desc: 'Madeira escura e pesada, com veios que brilham.',
       bonus: { damage: 5 },
       stats: [{ label: 'Dano', value: '+5' }]
     },
     staff_arcane: {
       id: 'staff_arcane', name: 'Cajado Arcano', type: 'weapon', icon: 'staff',
-      price: 210, stack: false, class: 'mage', color: '#c0b6ea',
+      price: 340, stack: false, class: 'mage', color: '#c0b6ea',
       desc: 'O cristal no topo pulsa quando há perigo por perto.',
       bonus: { damage: 9 },
       stats: [{ label: 'Dano', value: '+9' }]
@@ -88,21 +88,21 @@
     /* ---------------- armaduras ---------------- */
     armor_leather: {
       id: 'armor_leather', name: 'Armadura de Couro', type: 'armor', icon: 'armor',
-      price: 60, stack: false, class: null, color: '#b08d62',
+      price: 80, stack: false, class: null, color: '#b08d62',
       desc: 'Couro curtido, leve o bastante para não atrapalhar.',
       bonus: { armor: 2 },
       stats: [{ label: 'Armadura', value: '+2' }]
     },
     armor_chain: {
       id: 'armor_chain', name: 'Cota de Malha', type: 'armor', icon: 'armor',
-      price: 130, stack: false, class: null, color: '#a8adb8',
+      price: 200, stack: false, class: null, color: '#a8adb8',
       desc: 'Anéis de ferro entrelaçados. Pesada, mas confiável.',
       bonus: { armor: 5 },
       stats: [{ label: 'Armadura', value: '+5' }]
     },
     armor_plate: {
       id: 'armor_plate', name: 'Armadura de Placas', type: 'armor', icon: 'shield',
-      price: 260, stack: false, class: null, color: '#c3c9d2',
+      price: 420, stack: false, class: null, color: '#c3c9d2',
       desc: 'Poucos conseguem vestir isso e continuar andando.',
       bonus: { armor: 9 },
       stats: [{ label: 'Armadura', value: '+9' }]
