@@ -64,6 +64,12 @@
         shopSell: $('#shop-sell-list'),
         shopGold: $('#shop-gold'),
         shopTitle: $('#shop-title'),
+        dialog: $('#panel-dialog'),
+        dialogIcon: $('#dialog-icon'),
+        dialogName: $('#dialog-name'),
+        dialogText: $('#dialog-text'),
+        dialogShopBtn: $('#dialog-shop'),
+        dialogLeaveBtn: $('#dialog-leave'),
         death: $('#screen-death'),
         deathSub: $('#death-sub'),
         fade: $('#fade'),
@@ -185,6 +191,20 @@
       if (this.el.btnPauseHelp) this.el.btnPauseHelp.addEventListener('click', () => this.open('help'));
       if (this.el.btnRestart) this.el.btnRestart.addEventListener('click', () => window.location.reload());
 
+      // Caixa de diálogo: falar antes de abrir a loja.
+      if (this.el.dialogShopBtn) {
+        this.el.dialogShopBtn.addEventListener('click', () => {
+          this.finishTypewriter();
+          this.openShop(this.game.activeVendor);
+        });
+      }
+      if (this.el.dialogLeaveBtn) {
+        this.el.dialogLeaveBtn.addEventListener('click', () => this.closeAll());
+      }
+      if (this.el.dialogText) {
+        this.el.dialogText.addEventListener('click', () => this.finishTypewriter());
+      }
+
       document.querySelectorAll('[data-close]').forEach((btn) => {
         btn.addEventListener('click', () => this.closeAll());
       });
@@ -249,9 +269,11 @@
     },
 
     closeAll() {
+      this.stopTypewriter();
       this.openPanel = null;
       this.el.inventory.classList.add('hidden');
       this.el.shop.classList.add('hidden');
+      this.el.dialog.classList.add('hidden');
       this.el.help.classList.add('hidden');
       this.el.pause.classList.add('hidden');
       this.hideTooltip();
@@ -260,6 +282,56 @@
     toggleInventory() {
       if (this.openPanel === 'inventory') this.closeAll();
       else this.open('inventory');
+    },
+
+    /* ---------------- caixa de diálogo ---------------- */
+    openDialog(npc) {
+      if (!npc) return;
+      this.closeAll();
+      this.game.activeVendor = npc;
+      this.openPanel = 'dialog';
+      this.hideTooltip();
+      this.tooltipSuppressed = false;
+      this.el.dialog.classList.remove('hidden');
+
+      const vendor = RPG.Shop.vendorFor(npc.vendor);
+      this.el.dialogName.textContent = npc.name || vendor.name;
+      this.el.dialogIcon.innerHTML = Icons.html(vendor.glyph || 'scroll');
+
+      const playerName = this.game.player ? this.game.player.def.name : 'viajante';
+      const text = npc.rumor ||
+        vendor.greeting ||
+        `Bem-vindo, ${playerName}. O que deseja?`;
+      this.startTypewriter(text);
+      RPG.Audio.play('ui');
+    },
+
+    startTypewriter(text) {
+      this.stopTypewriter();
+      this.dialogFull = text;
+      this.dialogShown = 0;
+      this.el.dialogText.textContent = '';
+      this.el.dialog.classList.remove('done');
+      this.dialogTimer = setInterval(() => {
+        this.dialogShown++;
+        this.el.dialogText.textContent = text.slice(0, this.dialogShown);
+        if (this.dialogShown >= text.length) this.finishTypewriter();
+      }, 24);
+    },
+
+    stopTypewriter() {
+      if (this.dialogTimer) {
+        clearInterval(this.dialogTimer);
+        this.dialogTimer = null;
+      }
+    },
+
+    finishTypewriter() {
+      this.stopTypewriter();
+      if (this.dialogFull != null) {
+        this.el.dialogText.textContent = this.dialogFull;
+        this.el.dialog.classList.add('done');
+      }
     },
 
     openShop(npc) {

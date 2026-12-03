@@ -307,8 +307,6 @@
     requestShop(ref) {
       const npc = ref || this.map.npcs.find((n) => n.type === 'merchant');
       if (!npc) return;
-      // Ao clicar no vendedor, ele conta um boato sobre a igreja.
-      if (npc.rumor) npc.sayTimer = 9;
       const approach = npc.interact || { x: npc.x, y: npc.y };
       if (U.dist(this.player.x, this.player.y, approach.x, approach.y) < 1.55) {
         this.openShop(npc);
@@ -327,7 +325,7 @@
       this.player.target = null;
       this.player.pendingInteract = null;
       this.activeVendor = npc || this.map.npcs.find((n) => n.type === 'merchant') || null;
-      this.ui.openShop(this.activeVendor);
+      this.ui.openDialog(this.activeVendor);
     },
 
     interact(obj) {

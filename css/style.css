@@ -65,7 +65,7 @@ button { font-family: inherit; color: inherit; background: none; border: none; c
 
 #ui { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 #ui > * { pointer-events: none; }
-#ui > .window, #ui > .panel { pointer-events: auto; }
+#ui > .window, #ui > .panel, #ui > .dialog-box { pointer-events: auto; }
 
 /* ============================================================
    TIPOGRAFIA / BOTÕES GERAIS
@@ -340,6 +340,60 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
   to { transform: translate(-50%, -50%) scale(1); }
 }
 .window-small { width: min(430px, 92vw); }
+
+/* ---------- caixa de diálogo (estilo do jogo, posição tipo Undertale) ---------- */
+.dialog-box {
+  pointer-events: auto;
+  position: absolute; left: 50%; bottom: 4.5vh;
+  transform: translateX(-50%);
+  width: min(820px, 92vw);
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #191520 0%, #100d15 100%);
+  border: 1px solid #4a3e32;
+  box-shadow: 0 24px 70px rgba(0,0,0,.8), 0 0 0 1px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.04);
+  z-index: 32;
+  animation: dialogIn .22s ease-out;
+}
+.dialog-box::before {
+  content: ""; position: absolute; inset: 5px; border: 1px solid rgba(201,168,106,.1);
+  pointer-events: none;
+}
+@keyframes dialogIn {
+  from { transform: translate(-50%, 16px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+.dialog-frame { display: flex; align-items: flex-start; gap: 16px; position: relative; }
+.dialog-icon {
+  width: 52px; height: 52px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border: 1px solid #3a3140; background: rgba(0,0,0,.3);
+  color: var(--gold-bright);
+}
+.dialog-icon svg { width: 30px; height: 30px; }
+.dialog-main { flex: 1; min-width: 0; }
+.dialog-name {
+  font-family: var(--serif); font-size: 17px; letter-spacing: .08em;
+  color: var(--gold-bright); margin-bottom: 6px;
+}
+.dialog-text {
+  font-size: 13.5px; line-height: 1.55; color: #ded7c8;
+  min-height: 44px; cursor: pointer;
+}
+.dialog-text::after {
+  content: "▌"; color: var(--gold); margin-left: 1px;
+  animation: caretBlink 1s steps(1) infinite;
+}
+.dialog-box.done .dialog-text::after { display: none; }
+@keyframes caretBlink { 50% { opacity: 0; } }
+.dialog-actions { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; align-self: center; }
+.dialog-actions .btn-primary, .dialog-actions .btn-secondary {
+  padding: 9px 18px; font-size: 11px; white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .dialog-frame { flex-wrap: wrap; }
+  .dialog-actions { flex-direction: row; width: 100%; }
+  .dialog-actions button { flex: 1; }
+}
 
 /* ---------- pausa ---------- */
 .panel {
