@@ -117,6 +117,7 @@
       p.y = spawn.y;
       p.path = [];
       p.target = null;
+      p.queuedAttack = false;
       p.pendingInteract = null;
       p.chaseTimer = 0;
       p.moving = false;
@@ -639,6 +640,7 @@
       if (!enemy || enemy.dead || !this.canAcceptInput()) return;
       this.player.pendingInteract = null;
       this.player.target = enemy;
+      this.player.queuedAttack = true;
       this.player.chaseTimer = 0;
     },
 
@@ -1134,6 +1136,7 @@
       this.state = 'dead';
       this.player.path = [];
       this.player.target = null;
+      this.player.queuedAttack = false;
       this.player.pendingInteract = null;
       this.hover = null;
       this.ui.setHint(null);

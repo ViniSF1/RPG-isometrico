@@ -39,6 +39,7 @@
 
       this.path = [];
       this.target = null;
+      this.queuedAttack = false;
       this.pendingInteract = null;
       this.chaseTimer = 0;
 
@@ -258,12 +259,14 @@
 
     moveTo(map, wx, wy) {
       this.target = null;
+      this.queuedAttack = false;
       this.pendingInteract = null;
       return this.pathTo(map, Math.floor(wx), Math.floor(wy), { x: wx, y: wy });
     }
 
     goInteract(map, interact) {
       this.target = null;
+      this.queuedAttack = false;
       this.pendingInteract = interact;
       if (!this.pathTo(map, Math.floor(interact.approach.x), Math.floor(interact.approach.y), interact.approach)) {
         this.pendingInteract = null;
@@ -354,7 +357,7 @@
 
       this.path.length = 0;
       this.pendingInteract = null;
-      // o alvo é mantido: permite atacar enquanto se movimenta pelo teclado
+      // o alvo é mantido, mas o movimento manual cancela o ataque pendente
 
       let moved = false;
       const curPen = this.getOverlap(map, this.x, this.y);
@@ -440,49 +443,45 @@
         this.mp = Math.min(this.maxMp, this.mp + this.stats.manaRegen * dt);
       }
 
-      if (this.target && this.target.dead) this.target = null;
+      if (!this.target || this.target.dead) {
+        this.target = null;
+        this.queuedAttack = false;
+      }
 
       this.moving = false;
 
       const moveDir = game.input && game.canAcceptInput() ? game.input.getMovementVector() : null;
       if (moveDir) {
+        // Movimento manual cancela o ataque pendente.
+        this.queuedAttack = false;
         this.moveByDir(game.map, moveDir.x, moveDir.y, dt);
+      } else if (this.queuedAttack && this.target) {
+        // Ataque manual: um clique = um golpe. Persegue o alvo e golpeia
+        // assim que estiver ao alcance e o tempo de ataque recarregar.
+        const target = this.target;
+        const d = U.dist(this.x, this.y, target.x, target.y);
+        const inRange = d <= this.stats.range + target.radius;
+        const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, target.x, target.y);
+        this.face(target.x, target.y);
 
-        // atacar sem parar de se mover: mantém o alvo e dispara/golpeia quando estiver ao alcance
-        const movingTarget = this.target;
-        if (movingTarget && !movingTarget.dead) {
-          const d = U.dist(this.x, this.y, movingTarget.x, movingTarget.y);
-          const inRange = d <= this.stats.range + movingTarget.radius;
-          const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, movingTarget.x, movingTarget.y);
-          if (inRange && canSee) {
-            this.face(movingTarget.x, movingTarget.y);
-            if (this.attackCooldown <= 0) game.combat.playerAttack(this);
+        if (inRange && canSee) {
+          this.path.length = 0;
+          if (this.attackCooldown <= 0) {
+            game.combat.playerAttack(this);
+            this.queuedAttack = false;
           }
-        }
-      } else {
-        if (this.target) {
-          const target = this.target;
-          const d = U.dist(this.x, this.y, target.x, target.y);
-          const inRange = d <= this.stats.range + target.radius;
-          const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, target.x, target.y);
-          this.face(target.x, target.y);
-
-          if (inRange && canSee) {
-            this.path.length = 0;
-            if (this.attackCooldown <= 0) game.combat.playerAttack(this);
-          } else {
-            this.chaseTimer -= dt;
-            if (this.chaseTimer <= 0 || this.path.length === 0) {
-              this.chaseTimer = 0.38;
-              const path = RPG.Pathfinder.find(game.map, this.x, this.y, Math.floor(target.x), Math.floor(target.y));
-              if (path && path.length) this.setPath(path);
-              else this.path = [];
-            }
-            if (this.followPath(dt, game.map)) this.moving = true;
+        } else {
+          this.chaseTimer -= dt;
+          if (this.chaseTimer <= 0 || this.path.length === 0) {
+            this.chaseTimer = 0.38;
+            const path = RPG.Pathfinder.find(game.map, this.x, this.y, Math.floor(target.x), Math.floor(target.y));
+            if (path && path.length) this.setPath(path);
+            else this.path = [];
           }
-        } else if (this.path.length) {
           if (this.followPath(dt, game.map)) this.moving = true;
         }
+      } else if (this.path.length) {
+        if (this.followPath(dt, game.map)) this.moving = true;
       }
 
       if (this.pendingInteract) {
