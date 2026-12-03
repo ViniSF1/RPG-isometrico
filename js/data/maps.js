@@ -117,8 +117,8 @@
     });
     addBuilding(map, {
       type: 'witch', name: 'Cabana da Bruxa', x: 5, y: 24, w: 5, h: 4,
-      door: { tileX: 8, tileY: 28, face: 'sw', t: 0.6 },
-      interact: { x: 8.5, y: 28.5 }
+      door: { tileX: 11, tileY: 26, face: 'se', t: 0.55 },
+      interact: { x: 11.5, y: 27.0 }
     });
     addBuilding(map, {
       type: 'church', name: 'Igreja', x: 29, y: 4, w: 8, h: 6,
@@ -170,8 +170,8 @@
     });
     map.npcs.push({
       type: 'merchant', kind: 'witch', vendor: 'witch',
-      name: 'Bruxa', x: 9.0, y: 29.0,
-      interact: { x: 8.5, y: 28.5 }
+      name: 'Bruxa', x: 11.6, y: 25.8,
+      interact: { x: 11.5, y: 27.0 }
     });
     map.npcs.push({
       type: 'merchant', kind: 'hunter', vendor: 'hunter',
@@ -231,7 +231,7 @@
     map.lights.push({ x: 10.1, y: 6.3, r: 3.0, color: '#ffbd72', type: 'window', seed: 33 });
     map.lights.push({ x: 33.4, y: 9.4, r: 3.4, color: '#ffd38f', type: 'churchdoor', seed: 47 });
     map.lights.push({ x: 11.1, y: 15.6, r: 3.2, color: '#ff7a3c', type: 'forge', seed: 53 });
-    map.lights.push({ x: 9.7, y: 28.0, r: 3.1, color: '#a97ce0', type: 'witch', seed: 61 });
+    map.lights.push({ x: 10.8, y: 27.0, r: 3.1, color: '#a97ce0', type: 'witch', seed: 61 });
     map.lights.push({ x: 32.5, y: 21.5, r: 3.0, color: '#ff9f52', type: 'campfire', seed: 67 });
 
     // portais
