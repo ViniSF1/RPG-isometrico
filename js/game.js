@@ -120,6 +120,8 @@
       p.queuedAttack = false;
       p.pendingInteract = null;
       p.chaseTimer = 0;
+      p.dodgeTime = 0;
+      p.dodgeCooldown = 0;
       p.moving = false;
       p.facing = { x: 0, y: 1 };
 
@@ -655,6 +657,21 @@
       this.ui.updateHud(true);
     },
 
+    dodge() {
+      if (!this.canAcceptInput() || !this.player) return;
+      const p = this.player;
+      const move = this.input ? this.input.getMovementVector() : null;
+      const dx = move ? move.x : p.facing.x;
+      const dy = move ? move.y : p.facing.y;
+      const res = p.dodge(dx, dy);
+      if (!res.ok) return;
+      RPG.Audio.play('dodge');
+      this.spawnParticles(p.x, p.y, {
+        count: 9, color: '#cfc6b2', color2: '#8f8778',
+        speed: 1.9, life: 0.32, size: 2, z: 8, gravity: 26
+      });
+    },
+
     usePotion(id) {
       if (!this.canAcceptInput()) return;
       const res = this.player.usePotion(id);
@@ -1138,6 +1155,7 @@
       this.player.target = null;
       this.player.queuedAttack = false;
       this.player.pendingInteract = null;
+      this.player.dodgeTime = 0;
       this.hover = null;
       this.ui.setHint(null);
       this.ui.showDeath();
@@ -1154,6 +1172,8 @@
       p.statuses.curse = 0;
       p.statuses.slow = 0;
       p.curseTick = 0;
+      p.dodgeTime = 0;
+      p.dodgeCooldown = 0;
 
       // Roguelike: o ouro e o que está equipado ficam; o resto do inventário se perde.
       let lost = 0;

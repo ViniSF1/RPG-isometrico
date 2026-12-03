@@ -97,6 +97,10 @@
         case 'swing':
           this.noise(0.1, 0.1, 900, 'bandpass');
           break;
+        case 'dodge':
+          this.noise(0.16, 0.09, 1500, 'bandpass');
+          this.tone(300, 0.12, 'sine', 0.03, 620);
+          break;
         case 'arrow':
           this.noise(0.06, 0.08, 2400, 'highpass');
           this.tone(700, 0.05, 'triangle', 0.03, 300);

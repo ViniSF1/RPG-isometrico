@@ -44,7 +44,7 @@
     { id:'both', name:'Teclado + Mouse', icon:'both',
       desc:'Ande com o teclado e use o clique para atacar e interagir. Recomendado.' },
     { id:'keyboard', name:'Teclado', icon:'kb',
-      desc:'WASD ou setas para andar, E ou Espaço para interagir.' },
+      desc:'WASD ou setas para andar, E para interagir e Espaço para esquivar.' },
     { id:'mouse', name:'Mouse', icon:'ms',
       desc:'Clique no chão para andar, no inimigo para atacar e nos vendedores para interagir.' }
   ];

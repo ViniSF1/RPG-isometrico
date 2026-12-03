@@ -13,6 +13,11 @@
     { id: 'focus', name: 'Foco', desc: '+30 de mana e +1.2 de regeneração', color: '#8ab0ff', mana: 30, manaRegen: 1.2 }
   ];
 
+  // Esquiva: impulso curto, sem invencibilidade.
+  const DODGE_DURATION = 0.15;
+  const DODGE_SPEED = 10;
+  const DODGE_COOLDOWN = 0.9;
+
   class Player {
     constructor(classId) {
       this.classId = classId;
@@ -45,6 +50,9 @@
 
       this.attackCooldown = 0;
       this.skillCooldown = 0;
+      this.dodgeCooldown = 0;
+      this.dodgeTime = 0;
+      this.dodgeDir = { x: 0, y: 1 };
       this.attackAnim = 0;
       this.skillAnim = 0;
       this.hitFlash = 0;
@@ -275,6 +283,25 @@
       return true;
     }
 
+    // Esquiva: impulso rápido na direção do movimento (ou do olhar).
+    dodge(dx, dy) {
+      if (this.dead || this.dodgeCooldown > 0) return { ok: false };
+      let l = Math.hypot(dx, dy);
+      if (!l) {
+        dx = this.facing.x;
+        dy = this.facing.y;
+        l = Math.hypot(dx, dy);
+      }
+      if (!l) { dx = 0; dy = 1; l = 1; }
+      this.dodgeDir = { x: dx / l, y: dy / l };
+      this.dodgeTime = DODGE_DURATION;
+      this.dodgeCooldown = DODGE_COOLDOWN;
+      this.path.length = 0;
+      this.pendingInteract = null;
+      this.facing = { x: this.dodgeDir.x, y: this.dodgeDir.y };
+      return { ok: true };
+    }
+
     followPath(dt, map) {
       let remaining = this.moveSpeed() * dt;
       let moved = false;
@@ -349,9 +376,9 @@
       return this.getOverlap(map, x, y) <= 0.0001;
     }
 
-    moveByDir(map, dirX, dirY, dt) {
+    moveByDir(map, dirX, dirY, dt, speed) {
       if (this.dead) return;
-      const step = this.moveSpeed() * dt;
+      const step = (speed == null ? this.moveSpeed() : speed) * dt;
       const moveX = dirX * step;
       const moveY = dirY * step;
 
@@ -460,6 +487,7 @@
       this.animTime += dt;
       this.attackCooldown = Math.max(0, this.attackCooldown - dt);
       this.skillCooldown = Math.max(0, this.skillCooldown - dt);
+      this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
       this.attackAnim = Math.max(0, this.attackAnim - dt);
       this.skillAnim = Math.max(0, this.skillAnim - dt);
       this.hitFlash = Math.max(0, this.hitFlash - dt);
@@ -484,16 +512,23 @@
 
       this.moving = false;
 
-      const moveDir = game.input && game.canAcceptInput() ? game.input.getMovementVector() : null;
-      if (moveDir) {
-        // Dá para atacar enquanto anda: o clique pendente dispara
-        // assim que o alvo estiver ao alcance.
-        this.moveByDir(game.map, moveDir.x, moveDir.y, dt);
-        this.tryQueuedAttack(dt, game, false);
-      } else if (this.queuedAttack && this.target) {
-        this.tryQueuedAttack(dt, game, true);
-      } else if (this.path.length) {
-        if (this.followPath(dt, game.map)) this.moving = true;
+      if (this.dodgeTime > 0) {
+        // Esquiva: impulso curto, sem invencibilidade.
+        const stepDt = Math.min(dt, this.dodgeTime);
+        this.dodgeTime = Math.max(0, this.dodgeTime - stepDt);
+        this.moveByDir(game.map, this.dodgeDir.x, this.dodgeDir.y, stepDt, DODGE_SPEED);
+      } else {
+        const moveDir = game.input && game.canAcceptInput() ? game.input.getMovementVector() : null;
+        if (moveDir) {
+          // Dá para atacar enquanto anda: o clique pendente dispara
+          // assim que o alvo estiver ao alcance.
+          this.moveByDir(game.map, moveDir.x, moveDir.y, dt);
+          this.tryQueuedAttack(dt, game, false);
+        } else if (this.queuedAttack && this.target) {
+          this.tryQueuedAttack(dt, game, true);
+        } else if (this.path.length) {
+          if (this.followPath(dt, game.map)) this.moving = true;
+        }
       }
 
       if (this.pendingInteract) {

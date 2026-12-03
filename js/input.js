@@ -134,9 +134,16 @@
           }
           return;
         }
-        if (k === 'KeyE' || k === 'Space') {
+        if (k === 'KeyE') {
           if (playing && game.canAcceptInput()) {
             game.interactNearby();
+            e.preventDefault();
+          }
+          return;
+        }
+        if (k === 'Space') {
+          if (playing && game.canAcceptInput()) {
+            game.dodge();
             e.preventDefault();
           }
           return;

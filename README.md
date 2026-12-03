@@ -31,9 +31,10 @@ Protótipo jogável em JavaScript puro, inspirado em Diablo 1. Sem build, sem de
 | --- | --- |
 | WASD / setas | Mover |
 | Clique no chão | Mover até o ponto |
-| Clique no inimigo | Aproximar e atacar |
+| Clique no inimigo | Aproximar e atacar uma vez |
 | Clique no vendedor / altar / escada | Interagir |
-| E ou Espaço | Interagir com o que estiver perto |
+| E | Interagir com o que estiver perto |
+| Espaço | Esquiva rápida (sem invencibilidade) |
 | Q | Habilidade da classe |
 | 1 / 2 | Poção de vida / mana |
 | I | Inventário |
