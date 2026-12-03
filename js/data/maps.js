@@ -434,14 +434,115 @@
     return map;
   }
 
+  /* ============================================================
+     CRIPTA PROFUNDA (TERCEIRO ANDAR)
+     ============================================================ */
+  function crypt() {
+    const map = baseMap('crypt', 'Cripta Profunda — Nv 5–6', 48, 36, G.DARK);
+    map.darkness = 0.93;
+    map.playerLight = 4.6;
+    map.bg = '#020106';
+
+    paint(map, 1, 1, 46, 34, G.DARK);
+
+    // câmara principal
+    paint(map, 13, 7, 22, 20, G.STONE);
+    // corredor de entrada
+    paint(map, 22, 27, 4, 7, G.STONE);
+    // câmara do necromante (norte)
+    paint(map, 18, 2, 12, 6, G.STONE);
+    paint(map, 22, 6, 4, 2, G.STONE);
+    // câmaras laterais
+    paint(map, 3, 10, 9, 14, G.STONE);
+    paint(map, 36, 10, 9, 14, G.STONE);
+    // corredores laterais
+    paint(map, 11, 15, 3, 4, G.STONE);
+    paint(map, 34, 15, 3, 4, G.STONE);
+    // tapete central
+    paint(map, 23, 2, 2, 32, G.CARPET);
+
+    // paredes do perímetro
+    for (let x = 0; x < map.w; x++) {
+      for (let y = 0; y < map.h; y++) {
+        const border = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        if (!border) continue;
+        map.blocked[y * map.w + x] = 1;
+        map.walls.push({ x, y });
+      }
+    }
+
+    // colunas
+    [
+      [15, 9], [20, 9], [27, 9], [32, 9],
+      [15, 16], [20, 16], [27, 16], [32, 16],
+      [15, 23], [20, 23], [27, 23], [32, 23],
+      [4, 12], [9, 12], [4, 21], [9, 21],
+      [38, 12], [43, 12], [38, 21], [43, 21],
+      [19, 3], [28, 3]
+    ].forEach(([x, y]) => addProp(map, { type: 'column', x, y }));
+
+    // túmulos
+    [
+      [4, 14], [6, 14], [8, 14], [4, 18], [6, 18], [8, 18],
+      [38, 14], [40, 14], [42, 14], [38, 18], [40, 18], [42, 18],
+      [14, 8], [33, 8], [14, 25], [33, 25]
+    ].forEach(([x, y], i) => addProp(map, { type: 'tombstone', x, y, variant: i % 2 }));
+
+    // candelabros
+    [
+      [18, 5], [29, 5], [18, 7], [29, 7],
+      [13, 10], [34, 10], [13, 23], [34, 23]
+    ].forEach(([x, y]) => addProp(map, { type: 'candelabra', x, y }));
+
+    // braseiros
+    [[16, 8], [31, 8], [16, 24], [31, 24]].forEach(([x, y], i) => {
+      addProp(map, { type: 'campfire', x, y });
+      map.lights.push({ x: x + 0.5, y: y + 0.5, r: 3.4, color: '#ff9f52', type: 'campfire', seed: 700 + i * 13 });
+    });
+
+    // braseiros das câmaras laterais
+    [[6, 13], [6, 20], [41, 13], [41, 20]].forEach(([x, y], i) => {
+      addProp(map, { type: 'campfire', x, y });
+      map.lights.push({ x: x + 0.5, y: y + 0.5, r: 3.2, color: '#ff9f52', type: 'campfire', seed: 820 + i * 17 });
+    });
+    map.lights.push({ x: 24, y: 4.6, r: 4.2, color: '#9a6ae0', type: 'altar', seed: 901 });
+    map.lights.push({ x: 24, y: 33.0, r: 2.8, color: '#9fb8e8', type: 'exit', seed: 911 });
+
+    // inimigos — andar 3: níveis 5 e 6 (fixos)
+    map.enemies.push(
+      { type: 'necromancer', x: 23.5, y: 4.5, name: 'Necromante', level: 6 },
+      { type: 'skeleton', x: 23.5, y: 9.5, name: 'Guardião de Ossos', level: 6 },
+      { type: 'archer', x: 16.5, y: 12.5, name: 'Esqueleto Arqueiro', level: 5 },
+      { type: 'archer', x: 31.5, y: 12.5, name: 'Esqueleto Arqueiro', level: 5 },
+      { type: 'archer', x: 23.5, y: 20.5, name: 'Esqueleto Arqueiro', level: 5 },
+      { type: 'skeleton', x: 19.5, y: 18.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 28.5, y: 18.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 6.5, y: 16.5, name: 'Esqueleto', level: 5 },
+      { type: 'skeleton', x: 41.5, y: 16.5, name: 'Esqueleto', level: 5 }
+    );
+
+    // escada de volta às catacumbas
+    map.props.push({ type: 'stairs', x: 23, y: 33, w: 2, h: 1, blocking: false });
+    map.portals.push({
+      type: 'return_catacombs', x: 23, y: 33, w: 2, h: 1,
+      label: 'Voltar às catacumbas',
+      approach: { x: 24, y: 31.5 }
+    });
+
+    map.spawn = { x: 24, y: 30.5 };
+    return map;
+  }
+
   RPG.Maps = {
     town,
     church,
     catacombs,
+    crypt,
     create(id) {
       if (id === 'town') return town();
       if (id === 'church') return church();
       if (id === 'catacombs') return catacombs();
+      if (id === 'crypt') return crypt();
       return town();
     },
     GROUND: G

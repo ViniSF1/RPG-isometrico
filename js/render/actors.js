@@ -919,7 +919,7 @@
     }
   }
 
-  function drawSkeleton(ctx, cam, e, time) {
+  function drawSkeleton(ctx, cam, e, time, weapon) {
     const s = H.screen(e.x, e.y, cam);
     const flip = (e.facing.x - e.facing.y) < 0 ? -1 : 1;
     H.shadow(ctx, s.x, s.y, 14, 6, 0.32);
@@ -989,38 +989,77 @@
     ctx.lineTo(-9, -14);
     ctx.stroke();
 
-    // braço direito com espada
-    const armAng = -0.3 - wind * 1.9 + atk * 2.2;
-    ctx.save();
-    ctx.translate(7, -27);
-    ctx.rotate(armAng);
-    ctx.strokeStyle = bone;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(2, 9);
-    ctx.stroke();
-    ctx.translate(2, 9);
-    ctx.rotate(-0.5);
-    ctx.strokeStyle = '#8f6a4a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 17);
-    ctx.stroke();
-    ctx.strokeStyle = '#b7a88a';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -17);
-    ctx.stroke();
-    ctx.strokeStyle = '#5a4028';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-4, -1);
-    ctx.lineTo(4, -1);
-    ctx.stroke();
-    ctx.restore();
+    // braço direito: espada ou arco
+    if (weapon === 'bow') {
+      const draw = e.attackAnim > 0 ? Math.min(1, e.attackAnim / 0.5) : 0;
+      ctx.save();
+      ctx.translate(7, -27);
+      ctx.rotate(-0.15 - draw * 0.25);
+      ctx.strokeStyle = bone;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(4, 8);
+      ctx.stroke();
+      // arco
+      ctx.translate(5, 9);
+      ctx.rotate(-0.45);
+      ctx.strokeStyle = '#8a6238';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 13, -Math.PI * 0.55, Math.PI * 0.55);
+      ctx.stroke();
+      // corda
+      ctx.strokeStyle = 'rgba(235,225,195,.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(-Math.PI * 0.55) * 13, Math.sin(-Math.PI * 0.55) * 13);
+      ctx.lineTo(-2 - draw * 4, 0);
+      ctx.lineTo(Math.cos(Math.PI * 0.55) * 13, Math.sin(Math.PI * 0.55) * 13);
+      ctx.stroke();
+      // flecha encaixada
+      if (draw > 0.05) {
+        ctx.strokeStyle = '#d8c7a4';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(6, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      const armAng = -0.3 - wind * 1.9 + atk * 2.2;
+      ctx.save();
+      ctx.translate(7, -27);
+      ctx.rotate(armAng);
+      ctx.strokeStyle = bone;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(2, 9);
+      ctx.stroke();
+      ctx.translate(2, 9);
+      ctx.rotate(-0.5);
+      ctx.strokeStyle = '#8f6a4a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 17);
+      ctx.stroke();
+      ctx.strokeStyle = '#b7a88a';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -17);
+      ctx.stroke();
+      ctx.strokeStyle = '#5a4028';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-4, -1);
+      ctx.lineTo(4, -1);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // crânio
     ctx.fillStyle = bone;
@@ -1062,6 +1101,175 @@
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  /* ============================================================
+     NECROMANTE
+     ============================================================ */
+  function drawNecromancer(ctx, cam, e, time) {
+    const s = H.screen(e.x, e.y, cam);
+    const flip = (e.facing.x - e.facing.y) < 0 ? -1 : 1;
+    H.shadow(ctx, s.x, s.y, 16, 7, 0.36);
+    const bob = Math.sin(e.animTime * 2.1) * 1.8;
+    const wind = e.winding > 0 ? 1 - e.winding / 0.6 : 0;
+
+    ctx.save();
+    ctx.translate(s.x, s.y - bob);
+    ctx.scale(flip, 1);
+
+    // aura sombria
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const aura = 0.12 + Math.sin(time * 3 + e.x) * 0.04;
+    const ag = ctx.createRadialGradient(0, -22, 2, 0, -22, 36);
+    ag.addColorStop(0, `rgba(150,90,220,${aura})`);
+    ag.addColorStop(1, 'rgba(70,25,130,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath();
+    ctx.arc(0, -22, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // manto
+    ctx.fillStyle = '#2a1b3e';
+    ctx.beginPath();
+    ctx.moveTo(-10, -2);
+    ctx.lineTo(-7, -30);
+    ctx.quadraticCurveTo(0, -38, 7, -30);
+    ctx.lineTo(10, -2);
+    ctx.quadraticCurveTo(0, 4, -10, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#6b4a9a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // faixa interna
+    ctx.fillStyle = '#3a2555';
+    ctx.beginPath();
+    ctx.moveTo(-4, -4);
+    ctx.lineTo(-3, -28);
+    ctx.lineTo(3, -28);
+    ctx.lineTo(4, -4);
+    ctx.closePath();
+    ctx.fill();
+
+    // cinto
+    ctx.strokeStyle = '#8a6ab8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, -18);
+    ctx.lineTo(8, -18);
+    ctx.stroke();
+    ctx.fillStyle = '#c9a86a';
+    ctx.beginPath();
+    ctx.arc(0, -18, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // capuz
+    ctx.fillStyle = '#1e1330';
+    ctx.beginPath();
+    ctx.moveTo(-9, -30);
+    ctx.quadraticCurveTo(0, -46, 9, -30);
+    ctx.quadraticCurveTo(0, -25, -9, -30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#5a3f88';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // rosto vazio
+    ctx.fillStyle = '#07040c';
+    ctx.beginPath();
+    ctx.ellipse(0, -33, 5.6, 6.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // olhos brilhantes
+    const glow = 0.55 + Math.sin(time * 5) * 0.3;
+    ctx.fillStyle = `rgba(196,130,255,${glow})`;
+    ctx.beginPath();
+    ctx.arc(-2.3, -34, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(2.3, -34, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // braço esquerdo
+    ctx.strokeStyle = '#2a1b3e';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, -26);
+    ctx.lineTo(-12, -18);
+    ctx.lineTo(-10, -12);
+    ctx.stroke();
+
+    // braço direito + cajado
+    ctx.save();
+    ctx.translate(8, -25);
+    ctx.rotate(-0.1 + wind * 0.55);
+    ctx.strokeStyle = '#2a1b3e';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(5, 9);
+    ctx.stroke();
+    // cajado
+    ctx.strokeStyle = '#5a4630';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(8, 15);
+    ctx.lineTo(8, -22);
+    ctx.stroke();
+    // orbe
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const og = ctx.createRadialGradient(8, -25, 0, 8, -25, 11);
+    og.addColorStop(0, 'rgba(225,185,255,.95)');
+    og.addColorStop(0.45, 'rgba(150,90,230,.6)');
+    og.addColorStop(1, 'rgba(90,30,160,0)');
+    ctx.fillStyle = og;
+    ctx.beginPath();
+    ctx.arc(8, -25, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#d8b6ff';
+    ctx.beginPath();
+    ctx.arc(8, -25, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // runas flutuantes
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const a = time * 1.4 + i * (Math.PI * 2 / 3);
+      const rx = Math.cos(a) * 15;
+      const ry = -24 + Math.sin(a) * 6;
+      ctx.fillStyle = `rgba(180,110,255,${0.35 + Math.sin(a) * 0.15})`;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.restore();
+
+    if (e.hitFlash > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.7, e.hitFlash * 4);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y - 24 - bob, 14, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawEnemy(ctx, cam, e, time) {
+    if (e.type === 'archer') drawSkeleton(ctx, cam, e, time, 'bow');
+    else if (e.type === 'necromancer') drawNecromancer(ctx, cam, e, time);
+    else drawSkeleton(ctx, cam, e, time, 'sword');
   }
 
   function drawMerchant(ctx, cam, npc, player, time) {
@@ -1545,18 +1753,19 @@
       ctx.restore();
     } else {
       const isFire = pr.kind === 'fireball';
+      const isShadow = pr.kind === 'shadow';
       const r = isFire ? 8 : 5;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(s.x, y, 0, s.x, y, r * 2.6);
-      g.addColorStop(0, isFire ? 'rgba(255,235,170,.95)' : 'rgba(210,235,255,.95)');
-      g.addColorStop(0.4, isFire ? 'rgba(255,140,50,.55)' : 'rgba(90,150,255,.5)');
-      g.addColorStop(1, isFire ? 'rgba(255,90,20,0)' : 'rgba(50,90,220,0)');
+      g.addColorStop(0, isFire ? 'rgba(255,235,170,.95)' : isShadow ? 'rgba(232,196,255,.95)' : 'rgba(210,235,255,.95)');
+      g.addColorStop(0.4, isFire ? 'rgba(255,140,50,.55)' : isShadow ? 'rgba(150,80,230,.55)' : 'rgba(90,150,255,.5)');
+      g.addColorStop(1, isFire ? 'rgba(255,90,20,0)' : isShadow ? 'rgba(80,30,160,0)' : 'rgba(50,90,220,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(s.x, y, r * 2.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = isFire ? '#ffd27a' : '#cfe6ff';
+      ctx.fillStyle = isFire ? '#ffd27a' : isShadow ? '#e2c6ff' : '#cfe6ff';
       ctx.beginPath();
       ctx.arc(s.x, y, r * 0.55, 0, Math.PI * 2);
       ctx.fill();
@@ -1662,6 +1871,7 @@
     propDepth,
     drawPlayer,
     drawSkeleton,
+    drawEnemy,
     drawMerchant,
     drawVendor,
     drawProjectile,

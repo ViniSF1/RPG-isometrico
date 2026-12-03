@@ -134,7 +134,7 @@
         if (e.dead) continue;
         items.push({
           d: e.x + e.y + 0.05,
-          draw: () => Actors.drawSkeleton(ctx, view, e, time)
+          draw: () => Actors.drawEnemy(ctx, view, e, time)
         });
       }
 

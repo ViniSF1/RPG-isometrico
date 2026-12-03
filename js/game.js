@@ -35,6 +35,8 @@
     portalCooldown: 0,
     churchCleared: false,
     catacombsCleared: false,
+    cryptUnlocked: false,
+    cryptCleared: false,
     hasCrucifix: false,
     stairs: [],
     lootFullTimer: 0,
@@ -68,6 +70,13 @@
     start(classId) {
       if (this.state !== 'menu') return;
       if (!RPG.Classes[classId]) return;
+
+      this.churchCleared = false;
+      this.catacombsCleared = false;
+      this.cryptUnlocked = false;
+      this.cryptCleared = false;
+      this.hasCrucifix = false;
+      this.stairs = [];
 
       this.player = new RPG.Player(classId);
       this.loadMap('town', null);
@@ -110,6 +119,7 @@
       this.shakeTime = 0;
       this.portalCooldown = 0.6;
       this.catacombsCleared = false;
+      this.cryptCleared = false;
       // O crucifixo fica no inventário, então a passagem continua revelada
       // mesmo ao sair e voltar para a igreja.
       this.hasCrucifix = !!(p && p.inventory && p.countItem('crucifix') > 0);
@@ -118,6 +128,10 @@
       this.stairs = [];
       this.activeVendor = null;
       this.lootFullTimer = 0;
+
+      // A passagem para a cripta, uma vez aberta, permanece aberta
+      // mesmo que o jogador volte às catacumbas.
+      if (id === 'catacombs' && this.cryptUnlocked) this.openCryptPassage(true);
 
       this.camera.setMap(map);
       this.camera.snapTo(p.x, p.y);
@@ -152,7 +166,9 @@
         if (id === 'church') {
           this.ui.log(from === 'catacombs' ? 'Você voltou à igreja.' : 'Você entrou na igreja.', 'combat');
         } else if (id === 'catacombs') {
-          this.ui.log('Você desceu para as catacumbas.', 'combat');
+          this.ui.log(from === 'crypt' ? 'Você voltou às catacumbas.' : 'Você desceu para as catacumbas.', 'combat');
+        } else if (id === 'crypt') {
+          this.ui.log('Você desceu para a Cripta Profunda.', 'combat');
         } else {
           this.ui.log('Você voltou à vila.', 'good');
         }
@@ -170,6 +186,15 @@
         this.goTo('catacombs', null);
       } else if (portal.type === 'return_church') {
         this.goTo('church', { x: 10.5, y: 4.6 });
+      } else if (portal.type === 'crypt') {
+        if (!this.cryptUnlocked) {
+          this.ui.toast('A passagem está selada. Derrote os esqueletos das catacumbas.');
+          RPG.Audio.play('error');
+          return;
+        }
+        this.goTo('crypt', null);
+      } else if (portal.type === 'return_catacombs') {
+        this.goTo('catacombs', { x: 17, y: 5.0 });
       }
     },
 
@@ -267,6 +292,35 @@
       }];
       if (this.map.lights && !this.map.lights.some((l) => l.type === 'stairs')) {
         this.map.lights.push({ x: 10, y: 8.4, r: 3.6, color: '#8fb0ff', type: 'stairs', seed: 321 });
+      }
+    },
+
+    // Abre a passagem ao norte das catacumbas depois que todos os
+    // esqueletos do andar caem. A porta fica marcada no mapa e é
+    // reaberta automaticamente se o jogador voltar depois.
+    openCryptPassage(silent) {
+      if (!this.map || this.mapId !== 'catacombs') return;
+      const hasPortal = this.map.portals.some((p) => p.type === 'crypt');
+      if (!hasPortal) {
+        this.map.portals.push({
+          type: 'crypt',
+          x: 16, y: 2, w: 2, h: 1,
+          label: 'Descer para a Cripta Profunda',
+          approach: { x: 17, y: 4.6 }
+        });
+      }
+      const hasProp = this.map.props.some((p) => p.type === 'crypt_stairs');
+      if (!hasProp) {
+        this.map.props.push({ type: 'crypt_stairs', x: 16, y: 2, w: 2, h: 1, blocking: false });
+      }
+      if (this.map.lights && !this.map.lights.some((l) => l.type === 'crypt_gate')) {
+        this.map.lights.push({ x: 17, y: 2.6, r: 3.8, color: '#8f7ae0', type: 'crypt_gate', seed: 933 });
+      }
+      this.portalCooldown = Math.max(this.portalCooldown, 1.6);
+      if (!silent) {
+        this.ui.log('Uma passagem sombria se abriu ao norte das catacumbas.', 'good');
+        this.ui.toast('A Cripta Profunda se revelou ao norte.');
+        RPG.Audio.play('secret');
       }
     },
 
@@ -773,17 +827,19 @@
       this.addFloater(enemy.x, enemy.y, `+${enemy.xp} XP`, C.COLORS.xp, 12, 64);
 
       const gold = U.randInt(enemy.gold[0], enemy.gold[1]);
-      this.drops.push({
-        kind: 'gold',
-        amount: gold,
-        x: enemy.x,
-        y: enemy.y,
-        seed: Math.random() * 8,
-        age: 0,
-        delay: 0.28
-      });
+      if (gold > 0) {
+        this.drops.push({
+          kind: 'gold',
+          amount: gold,
+          x: enemy.x,
+          y: enemy.y,
+          seed: Math.random() * 8,
+          age: 0,
+          delay: 0.28
+        });
+      }
 
-      if (U.chance(0.42)) {
+      if (!enemy.summonedBy && U.chance(0.42)) {
         this.drops.push({
           kind: 'item',
           itemId: U.chance(0.6) ? 'potion_hp' : 'potion_mp',
@@ -840,8 +896,15 @@
       } else if (this.mapId === 'catacombs') {
         if (this.catacombsCleared) return;
         this.catacombsCleared = true;
+        this.cryptUnlocked = true;
         this.ui.log('Catacumbas limpas.', 'good');
         this.ui.toast('Catacumbas limpas.');
+        this.openCryptPassage(false);
+      } else if (this.mapId === 'crypt') {
+        if (this.cryptCleared) return;
+        this.cryptCleared = true;
+        this.ui.log('Cripta Profunda limpa: o Necromante foi derrotado.', 'good');
+        this.ui.toast('Cripta Profunda limpa.');
       }
     },
 
@@ -883,6 +946,8 @@
       // A dungeon recomeça do zero.
       this.churchCleared = false;
       this.catacombsCleared = false;
+      this.cryptUnlocked = false;
+      this.cryptCleared = false;
       this.hasCrucifix = false;
       this.stairs = [];
       this.activeVendor = null;

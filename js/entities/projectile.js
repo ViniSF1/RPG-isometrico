@@ -95,11 +95,11 @@
 
       this.angle = Math.atan2(this.vy, this.vx);
       this.trailTimer -= dt;
-      if (this.trailTimer <= 0 && (this.kind === 'fireball' || this.kind === 'bolt')) {
+      if (this.trailTimer <= 0 && (this.kind === 'fireball' || this.kind === 'bolt' || this.kind === 'shadow')) {
         this.trailTimer = 0.035;
         game.spawnParticles(this.x, this.y, {
           count: 1,
-          color: this.kind === 'fireball' ? '#ff9a4a' : '#7db6ff',
+          color: this.kind === 'fireball' ? '#ff9a4a' : this.kind === 'shadow' ? '#b07ae0' : '#7db6ff',
           speed: 0.25,
           life: 0.35,
           size: this.kind === 'fireball' ? 3.5 : 2.5,

@@ -66,7 +66,8 @@
             game.requestChurch();
           } else if (hover.type === 'exit') {
             game.requestExit();
-          } else if (hover.type === 'catacombs' || hover.type === 'return_church') {
+          } else if (hover.type === 'catacombs' || hover.type === 'return_church' ||
+                     hover.type === 'crypt' || hover.type === 'return_catacombs') {
             game.enterPortal(hover.ref);
           } else if (hover.type === 'loot') {
             game.requestLoot(hover.ref);
