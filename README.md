@@ -90,7 +90,7 @@ js/
 - Cada vendedor mostra apenas itens úteis para a classe escolhida.
 - A vila mede 40×34 tiles e as catacumbas 34×26 tiles.
 - Regras de morte (roguelike): mantêm-se ouro, nível/XP e equipamento; o inventário é esvaziado e o progresso da igreja/catacumbas reinicia.
-- O ataque básico é manual: cada clique no inimigo desfere um golpe (o herói se aproxima se estiver fora de alcance).
+- O ataque básico é manual: cada clique no inimigo desfere um golpe (o herói se aproxima se estiver fora de alcance) e é possível atacar sem parar de andar.
 - As habilidades custam mais mana.
 - Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5 e a cripta Nv 5–6. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
 - O jogo funciona offline e não usa `fetch`, módulos ES ou qualquer etapa de compilação.

@@ -357,7 +357,7 @@
 
       this.path.length = 0;
       this.pendingInteract = null;
-      // o alvo é mantido, mas o movimento manual cancela o ataque pendente
+      // o alvo é mantido: o ataque pendente dispara quando estiver ao alcance
 
       let moved = false;
       const curPen = this.getOverlap(map, this.x, this.y);
@@ -421,6 +421,40 @@
       }
     }
 
+    /* ---------------- ataque manual ---------------- */
+    // Um clique = um golpe. Com allowChase, persegue o alvo; sem allowChase
+    // (movimento manual), apenas dispara quando o alvo já está ao alcance.
+    tryQueuedAttack(dt, game, allowChase) {
+      if (!this.queuedAttack || !this.target) return false;
+      const target = this.target;
+      const d = U.dist(this.x, this.y, target.x, target.y);
+      const inRange = d <= this.stats.range + target.radius;
+      const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, target.x, target.y);
+      this.face(target.x, target.y);
+
+      if (inRange && canSee) {
+        this.path.length = 0;
+        if (this.attackCooldown <= 0) {
+          game.combat.playerAttack(this);
+          this.queuedAttack = false;
+          return true;
+        }
+        return false;
+      }
+
+      if (!allowChase) return false;
+
+      this.chaseTimer -= dt;
+      if (this.chaseTimer <= 0 || this.path.length === 0) {
+        this.chaseTimer = 0.38;
+        const path = RPG.Pathfinder.find(game.map, this.x, this.y, Math.floor(target.x), Math.floor(target.y));
+        if (path && path.length) this.setPath(path);
+        else this.path = [];
+      }
+      if (this.followPath(dt, game.map)) this.moving = true;
+      return false;
+    }
+
     /* ---------------- update ---------------- */
     update(dt, game) {
       this.animTime += dt;
@@ -452,34 +486,12 @@
 
       const moveDir = game.input && game.canAcceptInput() ? game.input.getMovementVector() : null;
       if (moveDir) {
-        // Movimento manual cancela o ataque pendente.
-        this.queuedAttack = false;
+        // Dá para atacar enquanto anda: o clique pendente dispara
+        // assim que o alvo estiver ao alcance.
         this.moveByDir(game.map, moveDir.x, moveDir.y, dt);
+        this.tryQueuedAttack(dt, game, false);
       } else if (this.queuedAttack && this.target) {
-        // Ataque manual: um clique = um golpe. Persegue o alvo e golpeia
-        // assim que estiver ao alcance e o tempo de ataque recarregar.
-        const target = this.target;
-        const d = U.dist(this.x, this.y, target.x, target.y);
-        const inRange = d <= this.stats.range + target.radius;
-        const canSee = RPG.Pathfinder.lineWalkable(game.map, this.x, this.y, target.x, target.y);
-        this.face(target.x, target.y);
-
-        if (inRange && canSee) {
-          this.path.length = 0;
-          if (this.attackCooldown <= 0) {
-            game.combat.playerAttack(this);
-            this.queuedAttack = false;
-          }
-        } else {
-          this.chaseTimer -= dt;
-          if (this.chaseTimer <= 0 || this.path.length === 0) {
-            this.chaseTimer = 0.38;
-            const path = RPG.Pathfinder.find(game.map, this.x, this.y, Math.floor(target.x), Math.floor(target.y));
-            if (path && path.length) this.setPath(path);
-            else this.path = [];
-          }
-          if (this.followPath(dt, game.map)) this.moving = true;
-        }
+        this.tryQueuedAttack(dt, game, true);
       } else if (this.path.length) {
         if (this.followPath(dt, game.map)) this.moving = true;
       }
