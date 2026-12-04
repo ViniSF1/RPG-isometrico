@@ -8,7 +8,7 @@
       title: 'Loja do Mercador',
       color: '#e2c68f',
       glyph: 'coin',
-      stock: ['potion_hp']  // Mercador vende apenas poção de vida
+      stock: ['potion_hp', 'potion_hp_greater', 'elixir_traveler']  // poções e elixir de viagem
     },
     smith: {
       id: 'smith',
@@ -16,7 +16,7 @@
       title: 'Forja do Ferreiro',
       color: '#e08a5a',
       glyph: 'hammer',
-      stock: ['sword_iron', 'sword_steel', 'armor_chain', 'armor_plate']
+      stock: ['sword_iron', 'sword_steel', 'sword_runic', 'sword_dragon', 'armor_chain', 'armor_plate', 'armor_mithril', 'armor_dragon']
     },
     witch: {
       id: 'witch',
@@ -25,7 +25,7 @@
       color: '#b58ae0',
       glyph: 'potion',
       // Bruxa: poções de mana + os cajados do mago (sem ela, o mago não tinha upgrade)
-      stock: ['potion_mp', 'staff_oak', 'staff_arcane']
+      stock: ['potion_mp', 'potion_mp_greater', 'staff_oak', 'staff_arcane', 'staff_crystal', 'staff_void']
     },
     hunter: {
       id: 'hunter',
@@ -33,7 +33,7 @@
       title: 'Acampamento do Caçador',
       color: '#8fc98a',
       glyph: 'bow',
-      stock: ['bow_hunter', 'bow_long', 'armor_leather']
+      stock: ['bow_hunter', 'bow_long', 'bow_composite', 'bow_storm', 'armor_leather']
     }
   };
 

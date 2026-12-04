@@ -697,7 +697,16 @@
     }
 
     usePotion(id) {
-      const idx = this.inventory.find(id);
+      const fallbacks = id === 'potion_hp'
+        ? ['potion_hp', 'potion_hp_greater', 'elixir_traveler']
+        : id === 'potion_mp'
+          ? ['potion_mp', 'potion_mp_greater', 'elixir_traveler']
+          : [id];
+      let idx = -1;
+      for (const potionId of fallbacks) {
+        idx = this.inventory.find(potionId);
+        if (idx >= 0) break;
+      }
       if (idx < 0) return { ok: false, msg: 'Você não tem essa poção.' };
       return this.useItemAt(idx);
     }

@@ -17,6 +17,27 @@
       use: { mana: 40 },
       stats: [{ label: 'Recupera', value: '+40 mana' }]
     },
+    potion_hp_greater: {
+      id: 'potion_hp_greater', name: 'Poção de Vida Maior', type: 'consumable', icon: 'potionHp',
+      price: 100, stack: true, maxStack: 20, color: '#ef6a70',
+      desc: 'Um frasco maior, com líquido vermelho que parece ferver.',
+      use: { hp: 120 },
+      stats: [{ label: 'Recupera', value: '+120 vida' }]
+    },
+    potion_mp_greater: {
+      id: 'potion_mp_greater', name: 'Poção de Mana Maior', type: 'consumable', icon: 'potionMp',
+      price: 90, stack: true, maxStack: 20, color: '#5b9cf0',
+      desc: 'Névoa azul condensada. Recupera muito mais mana.',
+      use: { mana: 100 },
+      stats: [{ label: 'Recupera', value: '+100 mana' }]
+    },
+    elixir_traveler: {
+      id: 'elixir_traveler', name: 'Elixir do Viajante', type: 'consumable', icon: 'potionHp',
+      price: 220, stack: true, maxStack: 10, color: '#d8b97b',
+      desc: 'Uma mistura rara de ervas e cristais. Restaura vida e mana.',
+      use: { hp: 100, mana: 90 },
+      stats: [{ label: 'Recupera', value: '+100 vida · +90 mana' }]
+    },
 
     /* ---------------- armas ---------------- */
     sword_worn: {
@@ -40,6 +61,20 @@
       bonus: { damage: 9 },
       stats: [{ label: 'Dano', value: '+9' }]
     },
+    sword_runic: {
+      id: 'sword_runic', name: 'Espada Rúnica', type: 'weapon', icon: 'sword',
+      price: 820, stack: false, class: 'warrior', color: '#a9c6e8',
+      desc: 'Runas azuis percorrem a lâmina e cortam como gelo.',
+      bonus: { damage: 14 },
+      stats: [{ label: 'Dano', value: '+14' }]
+    },
+    sword_dragon: {
+      id: 'sword_dragon', name: 'Espada do Dragão', type: 'weapon', icon: 'sword',
+      price: 1700, stack: false, class: 'warrior', color: '#e8a05a',
+      desc: 'Forjada com escamas de dragão. A guarda ainda parece quente.',
+      bonus: { damage: 22 },
+      stats: [{ label: 'Dano', value: '+22' }]
+    },
 
     bow_worn: {
       id: 'bow_worn', name: 'Arco Curto', type: 'weapon', icon: 'bow',
@@ -61,6 +96,20 @@
       desc: 'Alto e silencioso. Cada flecha parece pesar mais.',
       bonus: { damage: 9 },
       stats: [{ label: 'Dano', value: '+9' }]
+    },
+    bow_composite: {
+      id: 'bow_composite', name: 'Arco Composto', type: 'weapon', icon: 'bow',
+      price: 800, stack: false, class: 'archer', color: '#b7d18a',
+      desc: 'Madeira, osso e tendão. Dispara com força surpreendente.',
+      bonus: { damage: 14 },
+      stats: [{ label: 'Dano', value: '+14' }]
+    },
+    bow_storm: {
+      id: 'bow_storm', name: 'Arco da Tempestade', type: 'weapon', icon: 'bow',
+      price: 1650, stack: false, class: 'archer', color: '#8fd0e8',
+      desc: 'Quando a corda é puxada, o ar cheira a chuva.',
+      bonus: { damage: 22 },
+      stats: [{ label: 'Dano', value: '+22' }]
     },
 
     staff_worn: {
@@ -84,6 +133,20 @@
       bonus: { damage: 9 },
       stats: [{ label: 'Dano', value: '+9' }]
     },
+    staff_crystal: {
+      id: 'staff_crystal', name: 'Cajado de Cristal', type: 'weapon', icon: 'staff',
+      price: 820, stack: false, class: 'mage', color: '#9fd8ff',
+      desc: 'Um cristal puro no topo canaliza magia sem hesitar.',
+      bonus: { damage: 14 },
+      stats: [{ label: 'Dano', value: '+14' }]
+    },
+    staff_void: {
+      id: 'staff_void', name: 'Cajado do Vazio', type: 'weapon', icon: 'staff',
+      price: 1700, stack: false, class: 'mage', color: '#c8a0ff',
+      desc: 'A luz ao redor do cristal parece ser engolida pela madeira negra.',
+      bonus: { damage: 22 },
+      stats: [{ label: 'Dano', value: '+22' }]
+    },
 
     /* ---------------- armaduras ---------------- */
     armor_leather: {
@@ -106,6 +169,20 @@
       desc: 'Poucos conseguem vestir isso e continuar andando.',
       bonus: { armor: 9 },
       stats: [{ label: 'Armadura', value: '+9' }]
+    },
+    armor_mithril: {
+      id: 'armor_mithril', name: 'Armadura de Mithril', type: 'armor', icon: 'armor',
+      price: 850, stack: false, class: null, color: '#8fd4c8',
+      desc: 'Leve como seda, resistente como aço. Um trabalho de mestre.',
+      bonus: { armor: 14 },
+      stats: [{ label: 'Armadura', value: '+14' }]
+    },
+    armor_dragon: {
+      id: 'armor_dragon', name: 'Armadura de Escamas', type: 'armor', icon: 'shield',
+      price: 1750, stack: false, class: null, color: '#c96b4a',
+      desc: 'Escamas de dragão presas a uma base de aço escurecido.',
+      bonus: { armor: 21 },
+      stats: [{ label: 'Armadura', value: '+21' }]
     },
 
     /* ---------------- itens de missão ---------------- */

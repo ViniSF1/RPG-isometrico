@@ -726,8 +726,8 @@
       const xpT = `${Math.floor(p.xp)} / ${p.xpNext} XP`;
       if (force || xpT !== this.cache.xpT) { this.el.xpText.textContent = xpT; this.cache.xpT = xpT; }
 
-      const hpPot = p.countItem('potion_hp');
-      const mpPot = p.countItem('potion_mp');
+      const hpPot = p.countItem('potion_hp') + p.countItem('potion_hp_greater') + p.countItem('elixir_traveler');
+      const mpPot = p.countItem('potion_mp') + p.countItem('potion_mp_greater') + p.countItem('elixir_traveler');
       if (force || hpPot !== this.cache.hpPot) {
         this.el.hpCount.textContent = hpPot;
         this.el.hpCount.classList.toggle('zero', hpPot === 0);
