@@ -148,9 +148,9 @@
     // boneco de treino ao lado da forja
     map.enemies.push({ type: 'dummy', x: 13.4, y: 16.4, name: 'Boneco de Treino', level: 1 });
 
-    // santuário: paga ouro por uma bênção aleatória (só uma por vez)
-    addProp(map, { type: 'shrine', x: 28, y: 15 });
-    map.lights.push({ x: 28.5, y: 15.5, r: 2.6, color: '#9fd8ff', type: 'shrine', seed: 77 });
+    // santuário: paga ouro por uma bênção aleatória (só uma por vez), ao lado do poço
+    addProp(map, { type: 'shrine', x: 25, y: 21 });
+    map.lights.push({ x: 25.5, y: 21.5, r: 2.6, color: '#9fd8ff', type: 'shrine', seed: 77 });
 
     // lampiões
     addLamp(map, 17, 10);
