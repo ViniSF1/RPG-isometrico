@@ -493,7 +493,7 @@
     );
 
     // escada de volta à igreja
-    map.props.push({ type: 'stairs', x: 16, y: 23, w: 2, h: 1, blocking: false });
+    map.props.push({ type: 'stairwell', dir: 'up', x: 16, y: 22, w: 2, h: 3, blocking: false });
     map.portals.push({
       type: 'return_church', x: 16, y: 23, w: 2, h: 1,
       label: 'Voltar à igreja',
@@ -600,7 +600,7 @@
     );
 
     // escada de volta às catacumbas
-    map.props.push({ type: 'stairs', x: 23, y: 33, w: 2, h: 1, blocking: false });
+    map.props.push({ type: 'stairwell', dir: 'up', x: 23, y: 32, w: 2, h: 3, blocking: false });
     map.portals.push({
       type: 'return_catacombs', x: 23, y: 33, w: 2, h: 1,
       label: 'Voltar às catacumbas',
@@ -732,7 +732,7 @@
     );
 
     // escada de volta à cripta
-    map.props.push({ type: 'stairs', x: 20, y: 33, w: 2, h: 1, blocking: false });
+    map.props.push({ type: 'stairwell', dir: 'up', x: 20, y: 32, w: 2, h: 3, blocking: false });
     map.portals.push({
       type: 'return_crypt', x: 20, y: 33, w: 2, h: 1,
       label: 'Voltar à Cripta Profunda',

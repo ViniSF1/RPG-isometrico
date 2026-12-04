@@ -433,6 +433,276 @@
     H.flame(ctx, box.Rt.x - 14, box.Rt.y - 6, 0.55, time, 2);
   }
 
+  /* Escadaria de pedra embutida no piso.
+     dir: 'down' desce, degrau a degrau, em direção ao fundo;
+     dir: 'up' sobe em direção à luz do andar de cima. */
+  function drawStairwell(ctx, cam, p, time) {
+    const w = p.w || 2;
+    const h = p.h || 3;
+    const up = p.dir === 'up';
+    const x0 = p.x;
+    const y0 = p.y;
+    const rim = Math.min(0.16, w * 0.07, h * 0.045);
+    const n = up
+      ? Math.max(3, Math.min(6, Math.round(h * 1.35)))
+      : Math.max(4, Math.min(7, Math.round(h * 1.5)));
+    const stepH = up ? 6 : 5;
+    const innerN = y0 + rim;
+    const innerS = y0 + h - rim;
+    const span = (innerS - innerN) / n;
+    const C = (gx, gy) => H.cornerScreen(gx, gy, cam);
+    const raise = (pt, dz) => ({ x: pt.x, y: pt.y - dz });
+
+    const ON = C(x0, y0);
+    const OE = C(x0 + w, y0);
+    const OS = C(x0 + w, y0 + h);
+    const OW = C(x0, y0 + h);
+    const IN = C(x0 + rim, innerN);
+    const IE = C(x0 + w - rim, innerN);
+    const IS = C(x0 + w - rim, innerS);
+    const IW = C(x0 + rim, innerS);
+
+    H.shadow(ctx, (ON.x + OS.x) / 2, (ON.y + OS.y) / 2 + 10, w * 21, h * 7, 0.26);
+
+    if (up) {
+      // Escada que sobe para o andar superior
+      for (let k = n - 1; k >= 0; k--) {
+        const yS = innerS - k * span;
+        const yN = yS - span;
+        const z = (k + 1) * stepH;
+        const A = raise(C(x0 + rim, yN), z);
+        const B = raise(C(x0 + w - rim, yN), z);
+        const D = raise(C(x0 + w - rim, yS), z);
+        const E = raise(C(x0 + rim, yS), z);
+        const t = k / Math.max(1, n - 1);
+
+        // espelho virado para a frente
+        H.poly(ctx, [E, D, { x: D.x, y: D.y + stepH }, { x: E.x, y: E.y + stepH }],
+          H.shade('#3a3544', -t * 0.12), 'rgba(8,6,12,.7)', 1);
+
+        // piso do degrau
+        H.poly(ctx, [A, B, D, E], H.shade('#615b6c', 0.04 - t * 0.34), 'rgba(8,6,12,.6)', 1);
+
+        // quina iluminada
+        H.line(ctx, E, D, `rgba(255,226,170,${0.12 + t * 0.16})`, 1.2);
+      }
+
+      // Luz quente vinda de cima
+      const top = C(x0 + w / 2, innerN + span * 0.6);
+      const tgx = top.x;
+      const tgy = top.y - n * stepH - 4;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const tg = ctx.createRadialGradient(tgx, tgy, 0, tgx, tgy, 42);
+      tg.addColorStop(0, 'rgba(255,214,140,.14)');
+      tg.addColorStop(0.55, 'rgba(255,180,90,.05)');
+      tg.addColorStop(1, 'rgba(255,150,60,0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(tgx, tgy, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // Poço com degraus descendo para o fundo
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(IN.x, IN.y);
+      ctx.lineTo(IE.x, IE.y);
+      ctx.lineTo(IS.x, IS.y);
+      ctx.lineTo(IW.x, IW.y);
+      ctx.closePath();
+      ctx.clip();
+
+      H.poly(ctx, [IN, IE, IS, IW], '#07060b');
+
+      const wallD = n * stepH + 4;
+      // parede norte interna
+      const nWall = [IN, IE, { x: IE.x, y: IE.y + wallD }, { x: IN.x, y: IN.y + wallD }];
+      H.poly(ctx, nWall, '#332f3e');
+      const ng = ctx.createLinearGradient(0, IN.y, 0, IN.y + wallD);
+      ng.addColorStop(0, 'rgba(255,255,255,.07)');
+      ng.addColorStop(1, 'rgba(0,0,0,.6)');
+      H.poly(ctx, nWall, ng);
+      for (let i = 1; i < 4; i++) {
+        const t = i / 4;
+        H.line(ctx, H.lerpPt(IN, IE, t), H.lerpPt({ x: IN.x, y: IN.y + wallD }, { x: IE.x, y: IE.y + wallD }, t),
+          'rgba(0,0,0,.3)', 1);
+      }
+
+      // parede oeste interna
+      const wWall = [IN, IW, { x: IW.x, y: IW.y + wallD }, { x: IN.x, y: IN.y + wallD }];
+      H.poly(ctx, wWall, '#1f1c27');
+      const wg = ctx.createLinearGradient(IN.x, 0, IW.x, 0);
+      wg.addColorStop(0, 'rgba(0,0,0,.45)');
+      wg.addColorStop(1, 'rgba(255,255,255,.05)');
+      H.poly(ctx, wWall, wg);
+
+      // degraus
+      for (let k = n - 1; k >= 0; k--) {
+        const yS = innerS - k * span;
+        const yN = yS - span;
+        const z = -(k + 1) * stepH;
+        const A = raise(C(x0 + rim, yN), z);
+        const B = raise(C(x0 + w - rim, yN), z);
+        const D = raise(C(x0 + w - rim, yS), z);
+        const E = raise(C(x0 + rim, yS), z);
+        const t = k / Math.max(1, n - 1);
+
+        H.poly(ctx, [A, B, D, E], H.shade('#615b6c', 0.02 - t * 0.5), 'rgba(8,6,12,.7)', 1);
+        // quina frontal iluminada
+        H.line(ctx, E, D, `rgba(198,208,238,${0.22 - t * 0.16})`, 1.1);
+        // sombra na junção com o degrau de trás
+        H.line(ctx, A, B, `rgba(0,0,0,${0.3 + t * 0.28})`, 1.2);
+      }
+
+      ctx.restore();
+    }
+
+    // Muretas laterais
+    const wallH = 11;
+    H.poly(ctx, [ON, OW, raise(OW, wallH), raise(ON, wallH)], '#4c4756', 'rgba(0,0,0,.5)', 1);
+    H.poly(ctx, [OE, OS, raise(OS, wallH), raise(OE, wallH)], '#3b3744', 'rgba(0,0,0,.5)', 1);
+    H.line(ctx, raise(ON, wallH), raise(OW, wallH), 'rgba(220,200,160,.24)', 1);
+    H.line(ctx, raise(OE, wallH), raise(OS, wallH), 'rgba(220,200,160,.14)', 1);
+
+    // Aro de pedra
+    const ring = [
+      [ON, OE, IE, IN],
+      [OE, OS, IS, IE],
+      [OS, OW, IW, IS],
+      [OW, ON, IN, IW]
+    ];
+    for (const pts of ring) {
+      H.poly(ctx, pts, '#5a5564', 'rgba(14,12,20,.9)', 1.2);
+    }
+    H.poly(ctx, [IN, IE, IS, IW], null, 'rgba(226,206,166,.16)', 1);
+
+    // Quatro postes de pedra nos cantos
+    const posts = [
+      { x: x0, y: y0, ph: 21 },
+      { x: x0 + w, y: y0, ph: 21 },
+      { x: x0, y: y0 + h, ph: 17 },
+      { x: x0 + w, y: y0 + h, ph: 17 }
+    ].sort((a, b) => (a.x + a.y) - (b.x + b.y));
+
+    for (const po of posts) {
+      const hs = 0.11;
+      const T = C(po.x - hs, po.y - hs);
+      const R = C(po.x + hs, po.y - hs);
+      const Bp = C(po.x + hs, po.y + hs);
+      const L = C(po.x - hs, po.y + hs);
+      H.isoBox(ctx, [T, R, Bp, L], po.ph, {
+        left: '#514b5a', right: '#3a3543', top: '#6f6879'
+      }, 'rgba(10,8,14,.85)');
+      // capitel
+      const cs = hs * 1.55;
+      const cT = C(po.x - cs, po.y - cs);
+      const cR = C(po.x + cs, po.y - cs);
+      const cB = C(po.x + cs, po.y + cs);
+      const cL = C(po.x - cs, po.y + cs);
+      H.poly(ctx, [raise(cL, po.ph), raise(cB, po.ph), raise(cB, po.ph + 4), raise(cL, po.ph + 4)], '#5f586d', 'rgba(0,0,0,.5)', 1);
+      H.poly(ctx, [raise(cB, po.ph), raise(cR, po.ph), raise(cR, po.ph + 4), raise(cB, po.ph + 4)], '#474152', 'rgba(0,0,0,.5)', 1);
+      H.poly(ctx, [raise(cT, po.ph + 4), raise(cR, po.ph + 4), raise(cB, po.ph + 4), raise(cL, po.ph + 4)], '#7c748a', 'rgba(0,0,0,.4)', 1);
+      H.line(ctx, raise(cT, po.ph + 4), raise(cR, po.ph + 4), 'rgba(255,255,255,.1)', 1);
+    }
+
+    // Tocha apoiada na mureta oeste
+    const tb = H.lerpPt(raise(ON, wallH), raise(OW, wallH), 0.55);
+    const tx = tb.x;
+    const ty = tb.y - 6;
+    ctx.save();
+    ctx.strokeStyle = '#3a3038';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty + 6);
+    ctx.lineTo(tx, ty - 5);
+    ctx.stroke();
+    ctx.fillStyle = '#6b5a3a';
+    ctx.fillRect(tx - 3, ty - 7, 6, 4);
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const flameGlow = ctx.createRadialGradient(tx, ty - 8, 0, tx, ty - 8, 52);
+    flameGlow.addColorStop(0, 'rgba(255,184,96,.24)');
+    flameGlow.addColorStop(1, 'rgba(255,140,60,0)');
+    ctx.fillStyle = flameGlow;
+    ctx.beginPath();
+    ctx.arc(tx, ty - 8, 52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    H.flame(ctx, tx, ty - 9, 0.55, time, p.x * 3 + p.y);
+
+    // Brilho da direção: frio no fundo (descida) ou quente no topo (subida)
+    let gx;
+    let gy;
+    if (up) {
+      const gp = C(x0 + w / 2, innerN + span * 1.2);
+      gx = gp.x;
+      gy = gp.y - (n * stepH + 6);
+    } else {
+      const gp = C(x0 + w / 2, innerS - span * 1.8);
+      gx = gp.x;
+      gy = gp.y + n * stepH * 0.45;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const pulse = 0.1 + Math.sin(time * 2.4 + p.x) * 0.03;
+    const dg = ctx.createRadialGradient(gx, gy, 0, gx, gy, 52);
+    if (up) {
+      dg.addColorStop(0, `rgba(255,214,140,${pulse + 0.08})`);
+      dg.addColorStop(1, 'rgba(255,170,80,0)');
+    } else {
+      dg.addColorStop(0, `rgba(120,158,255,${pulse + 0.04})`);
+      dg.addColorStop(1, 'rgba(80,120,220,0)');
+    }
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.arc(gx, gy, 52, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      const ph = (time * 0.5 + i * 0.34) % 1;
+      const mx = gx + Math.sin(time * 1.4 + i * 2.2) * 14;
+      const my = up ? gy + 14 - ph * 24 : gy - 10 + ph * 26;
+      ctx.fillStyle = up
+        ? `rgba(255,226,170,${0.22 * (1 - ph)})`
+        : `rgba(170,202,255,${0.2 * (1 - ph)})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Seta indicando o sentido
+    const ap = C(x0 + w / 2, y0 + h + 0.16);
+    const ax = ap.x;
+    const ay = ap.y - 4;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const ag = ctx.createRadialGradient(ax, ay, 0, ax, ay, 18);
+    ag.addColorStop(0, up ? 'rgba(255,214,140,.22)' : 'rgba(160,196,255,.2)');
+    ag.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = up ? 'rgba(255,228,170,.9)' : 'rgba(190,214,255,.9)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (up) {
+      ctx.moveTo(ax - 7, ay + 4);
+      ctx.lineTo(ax, ay - 3);
+      ctx.lineTo(ax + 7, ay + 4);
+    } else {
+      ctx.moveTo(ax - 7, ay - 4);
+      ctx.lineTo(ax, ay + 3);
+      ctx.lineTo(ax + 7, ay - 4);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawCryptStairs(ctx, cam, p, time) {
     const cx = p.x + (p.w || 1) / 2;
     const cy = p.y + (p.h || 1) / 2;
@@ -755,6 +1025,7 @@
       case 'altar': drawAltar(ctx, cam, p, time); break;
       case 'candelabra': drawCandelabra(ctx, cam, p, time); break;
       case 'stairs': drawStairs(ctx, cam, p, time); break;
+      case 'stairwell': drawStairwell(ctx, cam, p, time); break;
       case 'crypt_stairs': drawCryptStairs(ctx, cam, p, time); break;
       case 'trap_arrow': drawTrapArrow(ctx, cam, p, time); break;
       case 'shrine': drawShrine(ctx, cam, p, time); break;

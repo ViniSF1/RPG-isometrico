@@ -322,9 +322,9 @@
     revealStairs() {
       if (!this.map || this.mapId !== 'church') return;
       this.stairs = [{
-        x: 9, y: 8, w: 2, h: 1,
+        x: 9, y: 6, w: 2, h: 4,
         label: 'Descer para as catacumbas',
-        approach: { x: 10, y: 9.4 }
+        approach: { x: 10, y: 10.6 }
       }];
       if (this.map.lights && !this.map.lights.some((l) => l.type === 'stairs')) {
         this.map.lights.push({ x: 10, y: 8.4, r: 3.6, color: '#8fb0ff', type: 'stairs', seed: 321 });
@@ -345,9 +345,9 @@
           approach: { x: 17, y: 4.6 }
         });
       }
-      const hasProp = this.map.props.some((p) => p.type === 'crypt_stairs');
+      const hasProp = this.map.props.some((p) => p.type === 'stairwell' && p.dir === 'down');
       if (!hasProp) {
-        this.map.props.push({ type: 'crypt_stairs', x: 16, y: 2, w: 2, h: 1, blocking: false });
+        this.map.props.push({ type: 'stairwell', dir: 'down', x: 16, y: 1, w: 2, h: 3, blocking: false });
       }
       if (this.map.lights && !this.map.lights.some((l) => l.type === 'crypt_gate')) {
         this.map.lights.push({ x: 17, y: 2.6, r: 3.8, color: '#8f7ae0', type: 'crypt_gate', seed: 933 });
@@ -372,9 +372,9 @@
           approach: { x: 24, y: 3.4 }
         });
       }
-      const hasProp = this.map.props.some((p) => p.type === 'crypt_stairs' && p.x === 23 && p.y === 2);
+      const hasProp = this.map.props.some((p) => p.type === 'stairwell' && p.x === 23 && p.y === 1);
       if (!hasProp) {
-        this.map.props.push({ type: 'crypt_stairs', x: 23, y: 2, w: 2, h: 1, blocking: false });
+        this.map.props.push({ type: 'stairwell', dir: 'down', x: 23, y: 1, w: 2, h: 3, blocking: false });
       }
       if (this.map.lights && !this.map.lights.some((l) => l.type === 'ossuary_gate')) {
         this.map.lights.push({ x: 24, y: 2.6, r: 3.8, color: '#7fd8d0', type: 'ossuary_gate', seed: 1401 });

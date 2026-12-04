@@ -350,11 +350,14 @@
       // escadas
       if (game.stairs && game.stairs.length) {
         for (const st of game.stairs) {
-          const cx = st.x + (st.w || 1) / 2;
-          const cy = st.y + (st.h || 1) / 2;
-          const s = game.camera.worldToScreen(cx, cy);
-          const d2 = (sx - s.x) ** 2 + (sy - s.y) ** 2;
-          if (d2 < 40 * 40) {
+          const sw = st.w || 1;
+          const sh = st.h || 1;
+          const nx = Math.max(st.x, Math.min(st.x + sw, w.x));
+          const ny = Math.max(st.y, Math.min(st.y + sh, w.y));
+          if (Math.hypot(w.x - nx, w.y - ny) <= 0.85) {
+            const cx = st.x + sw / 2;
+            const cy = st.y + sh / 2;
+            const s = game.camera.worldToScreen(cx, cy);
             return { type: 'next_floor', label: st.label, ref: st, x: s.x, y: s.y - 24 };
           }
         }

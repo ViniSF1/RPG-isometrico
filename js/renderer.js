@@ -82,11 +82,12 @@
           items.push({
             d: st.x + (st.w || 2) - 1 + st.y + (st.h || 1) - 1 + 0.2,
             draw: () => Actors.drawProp(ctx, view, {
-              type: 'crypt_stairs',
+              type: 'stairwell',
+              dir: 'down',
               x: st.x,
               y: st.y,
               w: st.w || 2,
-              h: st.h || 1
+              h: st.h || 3
             }, time)
           });
         }
