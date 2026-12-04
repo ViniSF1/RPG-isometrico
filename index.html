@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPG Isométrico — Base</title>
-  <link rel="stylesheet" href="css/style.css?v=26" />
-  <link rel="stylesheet" href="css/menu.css?v=26" />
+  <link rel="stylesheet" href="css/style.css?v=27" />
+  <link rel="stylesheet" href="css/menu.css?v=27" />
 </head>
 <body>
   <div id="app">
@@ -66,6 +66,7 @@
             <span><b>1</b> poção de vida</span>
             <span><b>2</b> poção de mana</span>
             <span><b>I</b> inventário</span>
+            <span><b>K</b> atributos</span>
             <span><b>Esc / P</b> pausar</span>
           </footer>
         </main>
@@ -86,6 +87,10 @@
             <span class="coin-icon" data-icon="coin"></span>
             <span id="gold-value">0</span>
           </div>
+          <button class="icon-btn" id="btn-attributes" title="Atributos (K)">
+            <span data-icon="xp"></span>
+            <span class="attr-badge hidden" id="attr-badge">0</span>
+          </button>
           <button class="icon-btn" id="btn-controls" title="Modo de Controle (WASD / Setas + Clique)">🎮</button>
           <button class="icon-btn" id="btn-pause" title="Pausar (Esc)">❚❚</button>
           <button class="icon-btn" id="btn-help" title="Controles e Ajuda (H)">?</button>
@@ -179,6 +184,23 @@
         </div>
       </section>
 
+      <!-- ================= ATRIBUTOS ================= -->
+      <section id="panel-attributes" class="window window-attr hidden">
+        <header class="window-head">
+          <h2>Atributos</h2>
+          <button class="close-btn" data-close="attributes">×</button>
+        </header>
+        <div class="attr-body">
+          <div class="attr-points">
+            <span>Pontos disponíveis</span>
+            <b id="attr-points">0</b>
+          </div>
+          <div id="attr-list" class="attr-list"></div>
+          <p id="attr-note" class="attr-note"></p>
+          <button id="attr-continue" class="btn-primary attr-continue" data-close="attributes">Continuar</button>
+        </div>
+      </section>
+
       <!-- ================= CAIXA DE DIÁLOGO ================= -->
       <section id="panel-dialog" class="dialog-box hidden">
         <div class="dialog-frame">
@@ -239,9 +261,10 @@
           <div class="help-row"><b>Andares</b><span>Igreja 1–2 · Catacumbas 4–5 · Cripta 5–6 · Ossuário 7–8</span></div>
           <div class="help-row"><b>1 / 2</b><span>Poções de vida e mana</span></div>
           <div class="help-row"><b>I</b><span>Abrir inventário</span></div>
+          <div class="help-row"><b>K</b><span>Abrir atributos e distribuir pontos</span></div>
           <div class="help-row"><b>Esc ou P</b><span>Pausar / fechar janelas</span></div>
           <div class="help-row"><b>M</b><span>Ligar ou desligar o som</span></div>
-          <p class="help-note">Cada vendedor tem itens da sua classe: ferreiro (guerreiro), bruxa (mago) e caçador (arqueiro). Na morte, você mantém o ouro e o equipamento; o resto do inventário se perde.</p>
+          <p class="help-note">Cada nível concede 1 ponto de atributo. INT melhora cajados e recarga da habilidade; DEX melhora arcos e recarga da esquiva; STR melhora o corpo a corpo e a vida máxima. Cada vendedor tem itens da sua classe: ferreiro (guerreiro), bruxa (mago) e caçador (arqueiro). Na morte, você mantém o ouro, o nível, os atributos e o equipamento; o resto do inventário se perde.</p>
         </div>
       </section>
 
@@ -250,7 +273,7 @@
         <div class="death-content">
           <p class="eyebrow">A escuridão venceu</p>
           <h1>VOCÊ MORREU</h1>
-          <p class="death-sub" id="death-sub">Mantém o ouro e o que está equipado. O resto do inventário se perde.</p>
+          <p class="death-sub" id="death-sub">Mantém o ouro, o nível, os atributos e o que está equipado. O resto do inventário se perde.</p>
           <button class="btn-primary" id="btn-respawn">Renascer na vila</button>
         </div>
       </section>
@@ -261,30 +284,30 @@
     </div>
   </div>
 
-  <script src="js/icons.js?v=26"></script>
-  <script src="js/config.js?v=26"></script>
-  <script src="js/utils.js?v=26"></script>
-  <script src="js/audio.js?v=26"></script>
-  <script src="js/iso.js?v=26"></script>
-  <script src="js/camera.js?v=26"></script>
-  <script src="js/pathfinding.js?v=26"></script>
-  <script src="js/data/classes.js?v=26"></script>
-  <script src="js/data/items.js?v=26"></script>
-  <script src="js/data/maps.js?v=26"></script>
-  <script src="js/entities/player.js?v=26"></script>
-  <script src="js/entities/enemy.js?v=26"></script>
-  <script src="js/entities/projectile.js?v=26"></script>
-  <script src="js/systems/inventory.js?v=26"></script>
-  <script src="js/systems/combat.js?v=26"></script>
-  <script src="js/systems/shop.js?v=26"></script>
-  <script src="js/input.js?v=26"></script>
-  <script src="js/render/helpers.js?v=26"></script>
-  <script src="js/render/world.js?v=26"></script>
-  <script src="js/render/actors.js?v=26"></script>
-  <script src="js/renderer.js?v=26"></script>
-  <script src="js/ui.js?v=26"></script>
-  <script src="js/game.js?v=26"></script>
-  <script src="js/menu.js?v=26"></script>
-  <script src="js/main.js?v=26"></script>
+  <script src="js/icons.js?v=27"></script>
+  <script src="js/config.js?v=27"></script>
+  <script src="js/utils.js?v=27"></script>
+  <script src="js/audio.js?v=27"></script>
+  <script src="js/iso.js?v=27"></script>
+  <script src="js/camera.js?v=27"></script>
+  <script src="js/pathfinding.js?v=27"></script>
+  <script src="js/data/classes.js?v=27"></script>
+  <script src="js/data/items.js?v=27"></script>
+  <script src="js/data/maps.js?v=27"></script>
+  <script src="js/entities/player.js?v=27"></script>
+  <script src="js/entities/enemy.js?v=27"></script>
+  <script src="js/entities/projectile.js?v=27"></script>
+  <script src="js/systems/inventory.js?v=27"></script>
+  <script src="js/systems/combat.js?v=27"></script>
+  <script src="js/systems/shop.js?v=27"></script>
+  <script src="js/input.js?v=27"></script>
+  <script src="js/render/helpers.js?v=27"></script>
+  <script src="js/render/world.js?v=27"></script>
+  <script src="js/render/actors.js?v=27"></script>
+  <script src="js/renderer.js?v=27"></script>
+  <script src="js/ui.js?v=27"></script>
+  <script src="js/game.js?v=27"></script>
+  <script src="js/menu.js?v=27"></script>
+  <script src="js/main.js?v=27"></script>
 </body>
 </html>

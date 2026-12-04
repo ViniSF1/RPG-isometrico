@@ -87,7 +87,7 @@
       if (player.mp < manaCost) return { ok: false, msg: 'Mana insuficiente.' };
 
       player.mp -= manaCost;
-      player.skillCooldown = skill.cooldown;
+      player.skillCooldown = player.stats.skillCooldown || skill.cooldown;
       player.skillAnim = 0.5;
       player.combatTimer = 4;
 

@@ -53,6 +53,7 @@
         zone: $('#zone-title'),
         help: $('#panel-help'),
         inventory: $('#panel-inventory'),
+        attributes: $('#panel-attributes'),
         shop: $('#panel-shop'),
         pause: $('#panel-pause'),
         invGrid: $('#inv-grid'),
@@ -60,6 +61,10 @@
         equipArmor: $('#equip-armor'),
         charSheet: $('#char-sheet'),
         invGold: $('#inv-gold'),
+        attrPoints: $('#attr-points'),
+        attrList: $('#attr-list'),
+        btnAttributes: $('#btn-attributes'),
+        attrBadge: $('#attr-badge'),
         shopBuy: $('#shop-buy-list'),
         shopSell: $('#shop-sell-list'),
         shopGold: $('#shop-gold'),
@@ -180,6 +185,9 @@
         });
       });
       $('#btn-inventory').addEventListener('click', () => this.toggleInventory());
+      if (this.el.btnAttributes) {
+        this.el.btnAttributes.addEventListener('click', () => this.toggleAttributes());
+      }
       this.el.skillBtn.addEventListener('click', () => {
         if (this.game.canAcceptInput()) this.game.castSkillAt(null);
       });
@@ -260,6 +268,9 @@
       if (name === 'inventory') {
         this.el.inventory.classList.remove('hidden');
         this.renderInventory();
+      } else if (name === 'attributes') {
+        this.el.attributes.classList.remove('hidden');
+        this.renderAttributes();
       } else if (name === 'shop') {
         this.el.shop.classList.remove('hidden');
         this.renderShop();
@@ -276,6 +287,7 @@
       this.stopTypewriter();
       this.openPanel = null;
       this.el.inventory.classList.add('hidden');
+      this.el.attributes.classList.add('hidden');
       this.el.shop.classList.add('hidden');
       this.el.dialog.classList.add('hidden');
       this.el.help.classList.add('hidden');
@@ -286,6 +298,11 @@
     toggleInventory() {
       if (this.openPanel === 'inventory') this.closeAll();
       else this.open('inventory');
+    },
+
+    toggleAttributes() {
+      if (this.openPanel === 'attributes') this.closeAll();
+      else this.open('attributes');
     },
 
     /* ---------------- caixa de diálogo ---------------- */
@@ -358,6 +375,7 @@
 
     refreshPanels() {
       if (this.openPanel === 'inventory') this.renderInventory();
+      else if (this.openPanel === 'attributes') this.renderAttributes();
       else if (this.openPanel === 'shop') this.renderShop();
     },
 
@@ -387,14 +405,95 @@
       this.renderEquip('armor', this.el.equipArmor);
 
       const st = p.stats;
+      const attrs = p.attributes || { int: 0, dex: 0, str: 0 };
       this.el.charSheet.innerHTML = `
         <div class="row"><span>Dano</span><b>${st.damageMin}–${st.damageMax}</b></div>
         <div class="row"><span>Armadura</span><b>${st.armor}</b></div>
         <div class="row"><span>Vida</span><b>${Math.ceil(p.hp)} / ${p.maxHp}</b></div>
         <div class="row"><span>Mana</span><b>${Math.ceil(p.mp)} / ${p.maxMp}</b></div>
         <div class="row"><span>Nível</span><b>${p.level}</b></div>
+        <div class="row"><span>Atributos</span><b>INT ${attrs.int} · DEX ${attrs.dex} · STR ${attrs.str}</b></div>
+        ${p.attrPoints > 0 ? `<button class="sheet-attr-btn" id="inv-attr-btn">Distribuir ${p.attrPoints} ponto(s) — K</button>` : ''}
       `;
       this.el.invGold.textContent = RPG.Utils.fmt(p.gold);
+      const attrBtn = $('#inv-attr-btn');
+      if (attrBtn) attrBtn.addEventListener('click', () => this.open('attributes'));
+    },
+
+    /* ---------------- atributos ---------------- */
+    renderAttributes() {
+      const p = this.game.player;
+      if (!p) return;
+      const list = RPG.Attributes.list;
+      const points = p.attrPoints || 0;
+      if (this.el.attrPoints) this.el.attrPoints.textContent = points;
+      if (!this.el.attrList) return;
+      this.el.attrList.innerHTML = '';
+
+      for (const attr of list) {
+        const value = p.attributes[attr.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'attr-card' + (attr.id === this.primaryAttribute() ? ' favored' : '');
+        card.style.setProperty('--attr-color', attr.color);
+
+        let effects;
+        if (attr.id === 'int') {
+          const dmg = p.attributeDamage('mage');
+          const cast = Math.round((1 - p.castCooldownMult()) * 100);
+          effects = `
+            <span class="attr-effect">${attr.damageLabel} <b>+${dmg}</b></span>
+            <span class="attr-effect">Recarga da habilidade <b>-${cast}%</b></span>
+          `;
+        } else if (attr.id === 'dex') {
+          const dmg = p.attributeDamage('archer');
+          const cd = p.dodgeCooldownMax();
+          effects = `
+            <span class="attr-effect">${attr.damageLabel} <b>+${dmg}</b></span>
+            <span class="attr-effect">Recarga da esquiva <b>${cd.toFixed(2)}s</b></span>
+          `;
+        } else {
+          const dmg = p.attributeDamage('warrior');
+          const hp = p.attributeHpBonus();
+          effects = `
+            <span class="attr-effect">${attr.damageLabel} <b>+${dmg}</b></span>
+            <span class="attr-effect">Vida máxima <b>+${hp}</b></span>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="attr-emblem">${Icons.html(attr.icon)}</div>
+          <div class="attr-info">
+            <div class="attr-title">
+              <b>${attr.name}</b><span class="attr-short">${attr.short}</span>
+              ${attr.id === this.primaryAttribute() ? '<span class="attr-fav">Afinidade</span>' : ''}
+            </div>
+            <p class="attr-desc">${attr.desc}</p>
+            <div class="attr-effects">${effects}</div>
+          </div>
+          <div class="attr-side">
+            <span class="attr-value">${value}</span>
+            <button class="attr-plus" data-attr="${attr.id}" ${points > 0 ? '' : 'disabled'}>+1</button>
+          </div>
+        `;
+        const btn = card.querySelector('.attr-plus');
+        btn.addEventListener('click', () => this.game.spendAttribute(attr.id));
+        this.el.attrList.appendChild(card);
+      }
+
+      const note = $('#attr-note');
+      if (note) {
+        note.textContent = points > 0
+          ? `Você tem ${points} ponto(s) para distribuir.`
+          : 'Todos os pontos foram distribuídos. Suba de nível para ganhar mais.';
+        note.classList.toggle('ready', points > 0);
+      }
+      const cont = $('#attr-continue');
+      if (cont) cont.textContent = points > 0 ? 'Depois' : 'Continuar';
+    },
+
+    primaryAttribute() {
+      const id = this.game.player && this.game.player.classId;
+      return id === 'mage' ? 'int' : id === 'archer' ? 'dex' : 'str';
     },
 
     renderEquip(slot, el) {
@@ -560,6 +659,16 @@
       const lvlT = `Nível ${p.level}`;
       if (force || lvlT !== this.cache.lvlT) { this.el.charLevel.textContent = lvlT; this.cache.lvlT = lvlT; }
 
+      const attrPts = p.attrPoints || 0;
+      if (force || attrPts !== this.cache.attrPts) {
+        if (this.el.attrBadge) {
+          this.el.attrBadge.textContent = attrPts;
+          this.el.attrBadge.classList.toggle('hidden', attrPts <= 0);
+        }
+        if (this.el.btnAttributes) this.el.btnAttributes.classList.toggle('has-points', attrPts > 0);
+        this.cache.attrPts = attrPts;
+      }
+
       const xpPct = Math.round((p.xp / p.xpNext) * 1000) / 10;
       if (force || xpPct !== this.cache.xpPct) {
         this.el.xpFill.style.width = Math.max(0, Math.min(100, xpPct)) + '%';
@@ -584,7 +693,7 @@
       const skill = p.def.skill;
       const cd = p.skillCooldown;
       if (cd > 0) {
-        const pct = (cd / skill.cooldown) * 100;
+        const pct = (cd / (p.stats.skillCooldown || skill.cooldown)) * 100;
         this.el.skillCd.style.setProperty('--cd', pct + '%');
         this.el.skillCdText.textContent = Math.ceil(cd);
         this.el.skillBtn.classList.remove('ready');
@@ -730,7 +839,7 @@
       this.closeAll();
       this.el.deathSub.textContent =
         `Você chegou ao nível ${this.game.player.level}. ` +
-        'Mantém o ouro e o que está equipado; os itens soltos no inventário se perdem.';
+        'Mantém o ouro, o nível, os atributos e o equipamento; os itens soltos no inventário se perdem.';
       this.el.death.classList.remove('hidden');
       this.el.hud.classList.add('hidden');
     },

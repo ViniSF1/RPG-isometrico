@@ -712,6 +712,23 @@
       this.ui.updateHud(true);
     },
 
+    spendAttribute(id) {
+      if (!this.player || !this.ui) return;
+      const res = this.player.addAttribute(id);
+      if (!res.ok) {
+        this.ui.toast(res.msg);
+        RPG.Audio.play('error');
+        return;
+      }
+      this.ui.renderAttributes();
+      this.ui.updateHud(true);
+      this.ui.log(res.msg, 'good');
+      RPG.Audio.play('ui');
+      if (res.gainedHp > 0) {
+        this.addFloater(this.player.x, this.player.y, `+${res.gainedHp} VIDA`, '#9dcf9f', 12, 60);
+      }
+    },
+
     dodge() {
       if (!this.canAcceptInput() || !this.player) return;
       const p = this.player;
@@ -1149,7 +1166,10 @@
 
       if (levels > 0) {
         this.ui.levelUp(p.level);
-        this.ui.log(`Subiu para o nível ${p.level}.`, 'good');
+        this.ui.log(
+          `Subiu para o nível ${p.level}. +${levels} ponto(s) de atributo — pressione K para distribuir.`,
+          'good'
+        );
         RPG.Audio.play('level');
         this.spawnParticles(p.x, p.y, {
           count: 26,
@@ -1162,6 +1182,12 @@
           gravity: -12,
           glow: true
         });
+        if (this.ui.openPanel === 'attributes') {
+          this.ui.renderAttributes();
+          this.ui.updateHud(true);
+        } else {
+          this.ui.open('attributes');
+        }
       }
 
       if (this.player.target === enemy) this.player.target = null;
@@ -1266,11 +1292,12 @@
       this.ui.fadeIn();
       this.ui.showZone(this.map.title);
       this.ui.log(
-        `Você renasceu na vila. Manteve ${p.gold} de ouro e os itens equipados` +
+        `Você renasceu na vila. Manteve ${p.gold} de ouro, o nível, os atributos e os itens equipados` +
         (lost ? `; ${lost} item(ns) do inventário foram perdidos.` : '.'),
         'loot'
       );
       this.ui.updateHud(true);
+      if (p.attrPoints > 0) this.ui.open('attributes');
     },
 
     /* ============================================================

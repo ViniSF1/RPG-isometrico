@@ -25,7 +25,8 @@ Protótipo jogável em JavaScript puro, inspirado em Diablo 1. Sem build, sem de
 6. As catacumbas têm quatro câmaras laterais, doze esqueletos e a escada de volta para a igreja.
 7. Ao limpar as catacumbas, a passagem para a **Cripta Profunda** se abre ao norte. Derrote o **Necromante** para revelar a escada do **Ossuário Profundo**.
 8. O Ossuário é o andar mais difícil: carniçais, espectros e cavaleiros de ossos, sem chefe.
-9. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
+9. Cada nível concede **1 ponto de atributo** para distribuir entre **INT**, **DEX** e **STR**.
+10. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP**, **atributos** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
 
 ## Controles
 
@@ -40,11 +41,20 @@ Protótipo jogável em JavaScript puro, inspirado em Diablo 1. Sem build, sem de
 | Q | Habilidade da classe |
 | 1 / 2 | Poção de vida / mana |
 | I | Inventário |
+| K | Atributos (distribuir pontos) |
 | Esc ou P | Pausar / fechar janelas |
 | C | Alternar modo de controle (teclado, mouse ou ambos) |
 | M | Ligar/desligar som |
 
 Habilidades: Golpe Giratório (Guerreiro), Bola de Fogo (Mago) e Salva de Flechas (Arqueiro).
+
+Atributos: a cada nível você recebe **1 ponto** para gastar em:
+
+- **INT (Inteligência):** aumenta o dano dos cajados e reduz a recarga da habilidade (velocidade de conjuração).
+- **DEX (Destreza):** aumenta o dano dos arcos e reduz a recarga da esquiva.
+- **STR (Força):** aumenta o dano corpo a corpo e a vida máxima.
+
+Os bônus são intencionalmente modestos para preservar o desafio. Todos os atributos também têm um efeito útil para qualquer classe (recarga da habilidade, recarga da esquiva ou vida máxima).
 
 ## Estrutura
 
@@ -66,7 +76,7 @@ js/
     items.js          armas, armaduras, poções e o crucifixo
     maps.js           vila ampliada, igreja e catacumbas
   entities/
-    player.js         movimento, combate, inventário e equipamento
+    player.js         movimento, combate, atributos, inventário e equipamento
     enemy.js          esqueletos e IA simples
     projectile.js     flechas e bolas de fogo
   systems/
@@ -78,7 +88,7 @@ js/
     world.js          chão, paredes e prédios (paletas por tipo)
     actors.js         personagens, vendedores, inimigos, props e escadas
   renderer.js         ordenação por profundidade e escuridão
-  ui.js               HUD, painéis, loja, inventário e morte
+  ui.js               HUD, painéis, atributos, loja, inventário e morte
   input.js            mouse, teclado e detecção de alvos
   game.js             estado do jogo, mapas, portais e progressão
   menu.js             menu inicial, seleção de classe e modo de controle
@@ -92,7 +102,7 @@ js/
 - O crucifixo é um item de missão e **não pode ser vendido**.
 - Cada vendedor mostra apenas itens úteis para a classe escolhida.
 - A vila mede 40×34 tiles, as catacumbas 34×26, a cripta 48×36 e o ossuário 46×36.
-- Regras de morte (roguelike): mantêm-se ouro, nível/XP e equipamento; o inventário é esvaziado e o progresso da igreja, catacumbas, cripta e ossuário reinicia.
+- Regras de morte (roguelike): mantêm-se ouro, nível/XP, atributos e equipamento; o inventário é esvaziado e o progresso da igreja, catacumbas, cripta e ossuário reinicia.
 - O ataque básico é manual: cada clique no inimigo desfere um golpe (o herói se aproxima se estiver fora de alcance) e é possível atacar sem parar de andar.
 - As habilidades custam mais mana.
 - Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5, a cripta Nv 5–6 e o ossuário Nv 7–8. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.

@@ -121,6 +121,13 @@
           }
           return;
         }
+        if (k === 'KeyK') {
+          if (playing) {
+            game.ui.toggleAttributes();
+            e.preventDefault();
+          }
+          return;
+        }
         if (k === 'KeyH') {
           if (playing) {
             game.ui.toggleHelp();

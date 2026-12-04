@@ -18,6 +18,37 @@
   const DODGE_SPEED = 10;
   const DODGE_COOLDOWN = 0.9;
 
+  // Atributos: +1 ponto por nível, com efeitos modestos para manter o desafio.
+  const ATTR_DAMAGE_PER_POINT = 0.5;
+  const ATTR_HP_PER_STR = 5;
+  const ATTR_CAST_PER_INT = 0.02;
+  const ATTR_CAST_MIN_MULT = 0.65;
+  const ATTR_DODGE_PER_DEX = 0.03;
+  const ATTR_DODGE_MIN = 0.35;
+
+  const ATTRIBUTE_LIST = [
+    {
+      id: 'int', name: 'Inteligência', short: 'INT', color: '#6a91d8', icon: 'staff',
+      desc: 'Aumenta o dano dos cajados e acelera a conjuração.',
+      damageLabel: 'Dano de cajado'
+    },
+    {
+      id: 'dex', name: 'Destreza', short: 'DEX', color: '#78b57c', icon: 'bow',
+      desc: 'Aumenta o dano dos arcos e reduz a recarga da esquiva.',
+      damageLabel: 'Dano de arco'
+    },
+    {
+      id: 'str', name: 'Força', short: 'STR', color: '#c96b4a', icon: 'sword',
+      desc: 'Aumenta o dano corpo a corpo e a vida máxima.',
+      damageLabel: 'Dano corpo a corpo'
+    }
+  ];
+
+  RPG.Attributes = {
+    list: ATTRIBUTE_LIST,
+    get(id) { return ATTRIBUTE_LIST.find((a) => a.id === id) || null; }
+  };
+
   class Player {
     constructor(classId) {
       this.classId = classId;
@@ -38,6 +69,10 @@
       this.mp = 0;
       this.maxMp = 0;
       this.stats = {};
+
+      // Progressão por atributos: os pontos ficam pendentes até o jogador escolher.
+      this.attributes = { int: 0, dex: 0, str: 0 };
+      this.attrPoints = 0;
 
       this.inventory = new RPG.Inventory(C.INVENTORY_SIZE);
       this.equipment = { weapon: null, armor: null };
@@ -89,19 +124,38 @@
       const bonusArmor = (armor && armor.bonus && armor.bonus.armor) || 0;
       const lvl = this.level - 1;
       const bless = this.blessing || {};
+      const weaponClass = (weapon && weapon.class) || this.classId;
 
-      this.maxHp = base.hp + lvl * 8 + (bless.hp || 0);
+      // O bônus de dano do atributo vale para a arma da classe correspondente.
+      const attrDmg = weaponClass === 'mage'
+        ? this.attributeDamage('mage')
+        : weaponClass === 'archer'
+          ? this.attributeDamage('archer')
+          : weaponClass === 'warrior'
+            ? this.attributeDamage('warrior')
+            : 0;
+      const strHp = this.attributeHpBonus();
+      const castMult = this.castCooldownMult();
+      // Cajados também conjuram mais rápido no ataque básico (efeito discreto).
+      const castAttackMult = weaponClass === 'mage'
+        ? Math.max(0.75, 1 - (this.attributes.int || 0) * 0.006)
+        : 1;
+
+      this.maxHp = base.hp + lvl * 8 + strHp + (bless.hp || 0);
       this.maxMp = base.mana + lvl * 4 + (bless.mana || 0);
 
       this.stats = {
-        damageMin: base.damage[0] + bonusDmg + lvl + (bless.damage || 0),
-        damageMax: base.damage[1] + bonusDmg + lvl + (bless.damage || 0),
+        damageMin: base.damage[0] + bonusDmg + lvl + attrDmg + (bless.damage || 0),
+        damageMax: base.damage[1] + bonusDmg + lvl + attrDmg + (bless.damage || 0),
         armor: base.armor + bonusArmor + (bless.armor || 0),
         range: base.range,
         speed: base.speed + (bless.speed || 0),
-        attackSpeed: base.attackSpeed,
+        attackSpeed: base.attackSpeed * castAttackMult,
         hpRegen: base.hpRegen + (bless.hpRegen || 0),
-        manaRegen: base.manaRegen + (bless.manaRegen || 0)
+        manaRegen: base.manaRegen + (bless.manaRegen || 0),
+        skillCooldown: this.def.skill.cooldown * castMult,
+        castMult,
+        dodgeCooldown: this.dodgeCooldownMax()
       };
 
       if (initial) {
@@ -111,6 +165,47 @@
         this.hp = Math.min(this.hp, this.maxHp);
         this.mp = Math.min(this.mp, this.maxMp);
       }
+    }
+
+    /* ---------------- atributos ---------------- */
+    attributeDamage(kind) {
+      const pts = kind === 'mage'
+        ? (this.attributes.int || 0)
+        : kind === 'archer'
+          ? (this.attributes.dex || 0)
+          : (this.attributes.str || 0);
+      return Math.round(pts * ATTR_DAMAGE_PER_POINT);
+    }
+
+    attributeHpBonus() {
+      return (this.attributes.str || 0) * ATTR_HP_PER_STR;
+    }
+
+    castCooldownMult() {
+      return Math.max(ATTR_CAST_MIN_MULT, 1 - (this.attributes.int || 0) * ATTR_CAST_PER_INT);
+    }
+
+    dodgeCooldownMax() {
+      return Math.max(ATTR_DODGE_MIN, DODGE_COOLDOWN - (this.attributes.dex || 0) * ATTR_DODGE_PER_DEX);
+    }
+
+    addAttribute(id) {
+      const def = RPG.Attributes.get(id);
+      if (!def) return { ok: false, msg: 'Atributo inválido.' };
+      if (this.attrPoints <= 0) return { ok: false, msg: 'Você não tem pontos de atributo.' };
+      const oldMaxHp = this.maxHp;
+      this.attributes[id] = (this.attributes[id] || 0) + 1;
+      this.attrPoints--;
+      this.recalcStats(false);
+      const gainedHp = Math.max(0, this.maxHp - oldMaxHp);
+      if (gainedHp > 0) this.hp = Math.min(this.maxHp, this.hp + gainedHp);
+      return {
+        ok: true,
+        attr: def,
+        value: this.attributes[id],
+        gainedHp,
+        msg: `${def.name} agora está em ${this.attributes[id]}.`
+      };
     }
 
     // Aplica uma bênção aleatória, substituindo a anterior (só uma por vez).
@@ -138,6 +233,7 @@
         this.xp -= this.xpNext;
         this.level++;
         this.xpNext = Math.round(this.xpNext * 1.55);
+        this.attrPoints++;
         levels++;
       }
       if (levels > 0) {
@@ -295,7 +391,7 @@
       if (!l) { dx = 0; dy = 1; l = 1; }
       this.dodgeDir = { x: dx / l, y: dy / l };
       this.dodgeTime = DODGE_DURATION;
-      this.dodgeCooldown = DODGE_COOLDOWN;
+      this.dodgeCooldown = this.dodgeCooldownMax();
       this.path.length = 0;
       this.pendingInteract = null;
       this.facing = { x: this.dodgeDir.x, y: this.dodgeDir.y };
