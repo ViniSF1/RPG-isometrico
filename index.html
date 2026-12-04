@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RPG Isométrico — Base</title>
-  <link rel="stylesheet" href="css/style.css?v=29" />
-  <link rel="stylesheet" href="css/menu.css?v=29" />
+  <link rel="stylesheet" href="css/style.css?v=30" />
+  <link rel="stylesheet" href="css/menu.css?v=30" />
 </head>
 <body>
   <div id="app">
@@ -74,11 +74,15 @@
 
       <!-- ================= HUD ================= -->
       <div id="hud" class="hidden">
+        <div class="hud-light life" id="hud-light-life"></div>
+        <div class="hud-light mana" id="hud-light-mana"></div>
+        <div class="hud-lowlife" id="hud-lowlife"></div>
+
         <div class="hud-top-left">
           <div class="portrait" id="char-portrait"><span data-icon="sword"></span></div>
           <div class="char-info">
             <span id="char-class" class="char-class">Guerreiro</span>
-            <span id="char-level" class="char-level">Nível 1</span>
+            <span class="char-tag">Herói da vila</span>
           </div>
         </div>
 
@@ -108,19 +112,25 @@
 
         <div id="status-effects" class="status-effects"></div>
 
+        <div class="hud-plate" aria-hidden="true"><div class="gem"></div></div>
+
         <div class="hud-bottom">
           <div class="orb-wrap">
-            <div class="orb hp-orb">
+            <div class="orb hp-orb" id="hp-orb">
               <div class="orb-fill" id="hp-fill"></div>
               <div class="orb-gloss"></div>
-              <div class="orb-text"><span id="hp-text">100/100</span><small>VIDA</small></div>
+              <div class="orb-text"><span id="hp-text">100/100</span><small>Vida</small></div>
             </div>
+            <div class="orb-frame" id="hp-frame" aria-hidden="true"></div>
           </div>
 
           <div class="action-bar">
+            <div class="lvl-badge" id="char-level">Nível 1</div>
+            <span id="xp-text" class="xp-text">0 / 60 XP</span>
             <div class="xp-wrap">
+              <span class="xp-diamond" aria-hidden="true"></span>
               <div class="xp-bar"><div id="xp-fill"></div></div>
-              <span id="xp-text">0 / 60 XP</span>
+              <span class="xp-diamond" aria-hidden="true"></span>
             </div>
             <div class="actions">
               <button class="action-btn skill-btn" id="btn-skill" title="Habilidade (Q)">
@@ -147,11 +157,12 @@
           </div>
 
           <div class="orb-wrap">
-            <div class="orb mp-orb">
+            <div class="orb mp-orb" id="mp-orb">
               <div class="orb-fill" id="mp-fill"></div>
               <div class="orb-gloss"></div>
-              <div class="orb-text"><span id="mp-text">30/30</span><small>MANA</small></div>
+              <div class="orb-text"><span id="mp-text">30/30</span><small>Mana</small></div>
             </div>
+            <div class="orb-frame" id="mp-frame" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -284,30 +295,30 @@
     </div>
   </div>
 
-  <script src="js/icons.js?v=29"></script>
-  <script src="js/config.js?v=29"></script>
-  <script src="js/utils.js?v=29"></script>
-  <script src="js/audio.js?v=29"></script>
-  <script src="js/iso.js?v=29"></script>
-  <script src="js/camera.js?v=29"></script>
-  <script src="js/pathfinding.js?v=29"></script>
-  <script src="js/data/classes.js?v=29"></script>
-  <script src="js/data/items.js?v=29"></script>
-  <script src="js/data/maps.js?v=29"></script>
-  <script src="js/entities/player.js?v=29"></script>
-  <script src="js/entities/enemy.js?v=29"></script>
-  <script src="js/entities/projectile.js?v=29"></script>
-  <script src="js/systems/inventory.js?v=29"></script>
-  <script src="js/systems/combat.js?v=29"></script>
-  <script src="js/systems/shop.js?v=29"></script>
-  <script src="js/input.js?v=29"></script>
-  <script src="js/render/helpers.js?v=29"></script>
-  <script src="js/render/world.js?v=29"></script>
-  <script src="js/render/actors.js?v=29"></script>
-  <script src="js/renderer.js?v=29"></script>
-  <script src="js/ui.js?v=29"></script>
-  <script src="js/game.js?v=29"></script>
-  <script src="js/menu.js?v=29"></script>
-  <script src="js/main.js?v=29"></script>
+  <script src="js/icons.js?v=30"></script>
+  <script src="js/config.js?v=30"></script>
+  <script src="js/utils.js?v=30"></script>
+  <script src="js/audio.js?v=30"></script>
+  <script src="js/iso.js?v=30"></script>
+  <script src="js/camera.js?v=30"></script>
+  <script src="js/pathfinding.js?v=30"></script>
+  <script src="js/data/classes.js?v=30"></script>
+  <script src="js/data/items.js?v=30"></script>
+  <script src="js/data/maps.js?v=30"></script>
+  <script src="js/entities/player.js?v=30"></script>
+  <script src="js/entities/enemy.js?v=30"></script>
+  <script src="js/entities/projectile.js?v=30"></script>
+  <script src="js/systems/inventory.js?v=30"></script>
+  <script src="js/systems/combat.js?v=30"></script>
+  <script src="js/systems/shop.js?v=30"></script>
+  <script src="js/input.js?v=30"></script>
+  <script src="js/render/helpers.js?v=30"></script>
+  <script src="js/render/world.js?v=30"></script>
+  <script src="js/render/actors.js?v=30"></script>
+  <script src="js/renderer.js?v=30"></script>
+  <script src="js/ui.js?v=30"></script>
+  <script src="js/game.js?v=30"></script>
+  <script src="js/menu.js?v=30"></script>
+  <script src="js/main.js?v=30"></script>
 </body>
 </html>

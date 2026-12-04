@@ -35,6 +35,11 @@
         portrait: $('#char-portrait'),
         charClass: $('#char-class'),
         charLevel: $('#char-level'),
+        hpOrb: $('#hp-orb'),
+        mpOrb: $('#mp-orb'),
+        hpFrame: $('#hp-frame'),
+        mpFrame: $('#mp-frame'),
+        lowlife: $('#hud-lowlife'),
         gold: $('#gold-value'),
         hpFill: $('#hp-fill'),
         hpText: $('#hp-text'),
@@ -98,6 +103,7 @@
       this.tooltipEl = this.el.tooltip;
 
       Icons.apply(document);
+      this.buildOrbFrames();
       if (this.el.cards) this.renderClassCards();
       this.bindButtons();
       this.bindTooltipMove();
@@ -625,6 +631,44 @@
       this.tooltipEl.classList.add('hidden');
     },
 
+    /* ---------------- molduras dos orbes ---------------- */
+    buildOrbFrames() {
+      const spikes = (id) => {
+        let out = '';
+        for (let i = 0; i < 12; i++) {
+          const a = i * 30;
+          const l = i % 2 ? 10 : 20;
+          out += `<polygon transform="rotate(${a})" points="-9,-88 0,${-90 - l} 9,-88" fill="url(#metal-${id})" stroke="#2a1d0e" stroke-width="1"/>`;
+        }
+        return out;
+      };
+      const frame = (id, gem1, gem2, glow) => `
+        <svg viewBox="-111 -111 222 222" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal-${id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f3d48b"/>
+              <stop offset=".45" stop-color="#8d6a36"/>
+              <stop offset="1" stop-color="#3a2810"/>
+            </linearGradient>
+            <radialGradient id="gem-${id}">
+              <stop offset="0" stop-color="${gem1}"/>
+              <stop offset="1" stop-color="${gem2}"/>
+            </radialGradient>
+          </defs>
+          ${spikes(id)}
+          <circle r="84" fill="none" stroke="url(#metal-${id})" stroke-width="12"/>
+          <circle r="90.5" fill="none" stroke="#1a1209" stroke-width="2"/>
+          <circle r="77.5" fill="none" stroke="#000" stroke-width="3" opacity=".7"/>
+          <circle r="84" fill="none" stroke="${glow}" stroke-width="1.5" stroke-dasharray="2 9" opacity=".8"/>
+          <g transform="translate(0,96)">
+            <rect x="-13" y="-13" width="26" height="26" transform="rotate(45)" fill="url(#metal-${id})" stroke="#1a1209"/>
+            <circle r="6" fill="url(#gem-${id})" stroke="#000"/>
+          </g>
+        </svg>`;
+      if (this.el.hpFrame) this.el.hpFrame.innerHTML = frame('hp', '#ff6a5a', '#6a0a10', '#ff8a6a');
+      if (this.el.mpFrame) this.el.mpFrame.innerHTML = frame('mp', '#8ac4ff', '#0b2a6a', '#8ac4ff');
+    },
+
     /* ---------------- HUD ---------------- */
     updateHud(force) {
       const p = this.game.player;
@@ -634,12 +678,17 @@
       const mpPct = Math.max(0, Math.min(100, (p.mp / p.maxMp) * 100));
       const hpR = Math.round(hpPct * 10) / 10;
       const mpR = Math.round(mpPct * 10) / 10;
+      const low = hpPct <= 25 && p.hp > 0;
       if (force || hpR !== this.cache.hpPct) {
         this.el.hpFill.style.height = hpR + '%';
+        this.el.hud.style.setProperty('--life-fill', (hpPct / 100).toFixed(3));
+        if (this.el.hpOrb) this.el.hpOrb.classList.toggle('low', low);
+        if (this.el.lowlife) this.el.lowlife.classList.toggle('on', low);
         this.cache.hpPct = hpR;
       }
       if (force || mpR !== this.cache.mpPct) {
         this.el.mpFill.style.height = mpR + '%';
+        this.el.hud.style.setProperty('--mana-fill', (mpPct / 100).toFixed(3));
         this.cache.mpPct = mpR;
       }
 
