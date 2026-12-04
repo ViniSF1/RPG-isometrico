@@ -1182,12 +1182,6 @@
           gravity: -12,
           glow: true
         });
-        if (this.ui.openPanel === 'attributes') {
-          this.ui.renderAttributes();
-          this.ui.updateHud(true);
-        } else {
-          this.ui.open('attributes');
-        }
       }
 
       if (this.player.target === enemy) this.player.target = null;
@@ -1293,11 +1287,11 @@
       this.ui.showZone(this.map.title);
       this.ui.log(
         `Você renasceu na vila. Manteve ${p.gold} de ouro, o nível, os atributos e os itens equipados` +
-        (lost ? `; ${lost} item(ns) do inventário foram perdidos.` : '.'),
+        (lost ? `; ${lost} item(ns) do inventário foram perdidos.` : '.') +
+        (p.attrPoints > 0 ? ` Você tem ${p.attrPoints} ponto(s) de atributo — pressione K.` : ''),
         'loot'
       );
       this.ui.updateHud(true);
-      if (p.attrPoints > 0) this.ui.open('attributes');
     },
 
     /* ============================================================

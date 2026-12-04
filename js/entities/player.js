@@ -238,8 +238,9 @@
       }
       if (levels > 0) {
         this.recalcStats(false);
-        this.hp = this.maxHp;
-        this.mp = this.maxMp;
+        // Subir de nível recupera apenas metade da vida e da mana máximas.
+        this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.5);
+        this.mp = Math.min(this.maxMp, this.mp + this.maxMp * 0.5);
       }
       return levels;
     }

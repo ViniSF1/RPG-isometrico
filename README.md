@@ -104,6 +104,7 @@ js/
 - A vila mede 40×34 tiles, as catacumbas 34×26, a cripta 48×36 e o ossuário 46×36.
 - Regras de morte (roguelike): mantêm-se ouro, nível/XP, atributos e equipamento; o inventário é esvaziado e o progresso da igreja, catacumbas, cripta e ossuário reinicia.
 - O ataque básico é manual: cada clique no inimigo desfere um golpe (o herói se aproxima se estiver fora de alcance) e é possível atacar sem parar de andar.
+- Ao subir de nível, o personagem recupera **50% da vida e da mana máximas** e ganha **1 ponto de atributo**. O painel de atributos não abre sozinho: use **K** quando quiser distribuir os pontos.
 - As habilidades custam mais mana.
 - Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5, a cripta Nv 5–6 e o ossuário Nv 7–8. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
 - O Ossuário introduz três inimigos: o **Carniçal** (rápido e frágil), o **Espectro** (conjurador que mantém distância) e o **Cavaleiro de Ossos** (lento e resistente).
