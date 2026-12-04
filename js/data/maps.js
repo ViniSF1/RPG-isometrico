@@ -175,7 +175,9 @@
         church: 'Se vai voltar à igreja, leve duas poções. Uma para você, outra para quem encontrar.',
         catacombs: 'As catacumbas estão cheias de ossos. Ossos não pagam, mas os mortos às vezes deixam ouro.',
         crypt: 'Dizem que o necromante não compra nada. Nem poção. Nem piedade.',
-        cryptCleared: 'Com o necromante fora do caminho, posso até baixar o preço... brincadeira.'
+        cryptCleared: 'Com o necromante fora do caminho, posso até baixar o preço... brincadeira.',
+        ossuary: 'Abaixo da cripta? Nem os mortos descem tão fundo. Leve tochas. E ouro.',
+        ossuaryCleared: 'Você voltou do ossuário. Vou fingir que não vi o que trouxe na bota.'
       }
     });
     map.npcs.push({
@@ -188,7 +190,9 @@
         church: 'Se os esqueletos voltarem, traga a espada que eu afio de graça. ... Brincadeira, nada é de graça.',
         catacombs: 'Ouvi dizer que a cripta tem armaduras antigas. Mas o que está lá dentro não quer dividir.',
         crypt: 'Se for enfrentar o necromante, venha com uma lâmina melhor. A sua atual vai rir de você.',
-        cryptCleared: 'Você voltou inteiro. Isso já é propaganda suficiente para a forja.'
+        cryptCleared: 'Você voltou inteiro. Isso já é propaganda suficiente para a forja.',
+        ossuary: 'Dizem que lá embaixo os ossos andam em armadura. Aço contra aço, então.',
+        ossuaryCleared: 'Se os ossos vestiam armadura, talvez eu consiga vender a sobra.'
       }
     });
     map.npcs.push({
@@ -201,7 +205,9 @@
         church: 'A igreja está limpa, mas a névoa que saiu de lá não se dissipou.',
         catacombs: 'Sinto ossos se mexendo sob a igreja. Muitos. E um deles está... acordado.',
         crypt: 'O necromante conhece magia antiga. Não gaste toda a mana em fogo.',
-        cryptCleared: 'A cripta silenciou. Mas magia assim não morre; apenas espera.'
+        cryptCleared: 'A cripta silenciou. Mas magia assim não morre; apenas espera.',
+        ossuary: 'Ossuário é onde a morte guarda o que não conseguiu enterrar. Vá preparado.',
+        ossuaryCleared: 'O silêncio que veio de lá é diferente. Mais fundo. Mais antigo.'
       }
     });
     map.npcs.push({
@@ -214,7 +220,9 @@
         church: 'Você entrou na igreja e saiu. Os corvos já voltaram para as árvores.',
         catacombs: 'Se descer, leve algo leve. Armadura pesada afunda em ossos.',
         crypt: 'Dizem que o necromante não anda; ele aparece. Mantenha distância.',
-        cryptCleared: 'Nunca vi um necromante cair. Se você viu, eu quero ouvir essa história.'
+        cryptCleared: 'Nunca vi um necromante cair. Se você viu, eu quero ouvir essa história.',
+        ossuary: 'Nenhum animal desce até lá. Só algo que não precisa respirar.',
+        ossuaryCleared: 'Você cheira a poeira de osso. Vai precisar de um banho e uma fogueira.'
       }
     });
 
@@ -227,7 +235,9 @@
         church: 'Você limpou a igreja? Então o sino vai voltar a tocar.',
         catacombs: 'Ouvi dizer que as catacumbas estão silenciosas... mas o silêncio de lá é pior que o barulho.',
         crypt: 'Aquela passagem no norte das catacumbas... dizem que o ar fica gelado perto dela.',
-        cryptCleared: 'O necromante caiu? Hoje a vila vai dormir sem rezar três vezes.'
+        cryptCleared: 'O necromante caiu? Hoje a vila vai dormir sem rezar três vezes.',
+        ossuary: 'Ossuário? Meu avô dizia que a escada só aparece para quem vence o guardião da cripta.',
+        ossuaryCleared: 'Então era verdade. E você voltou. A vila inteira devia estar rezando.'
       }
     });
     map.npcs.push({
@@ -238,7 +248,9 @@
         church: 'O padre desapareceu, mas pelo menos os esqueletos pararam de rondar o altar.',
         catacombs: 'Meu avô dizia que as catacumbas foram construídas para esconder algo pior.',
         crypt: 'Se for descer mais fundo, leve poções. Muitas.',
-        cryptCleared: 'A luz voltou para a igreja. Até as flores do cemitério parecem menos cinzas.'
+        cryptCleared: 'A luz voltou para a igreja. Até as flores do cemitério parecem menos cinzas.',
+        ossuary: 'Se descer mais, não leve nada que você queira de volta.',
+        ossuaryCleared: 'Agora entendo por que o necromante não saía da cripta. Ele tinha medo do que havia embaixo.'
       }
     });
     map.npcs.push({
@@ -249,7 +261,9 @@
         church: 'Você tem cara de quem enfrentou os mortos. Consegue uma moeda para quem não tem tanta coragem?',
         catacombs: 'Dizem que o necromante fala com os ossos. E que os ossos respondem.',
         crypt: 'Não desça. ... Mas se descer, não olhe para trás quando ouvir seu nome.',
-        cryptCleared: 'O necromante morreu? Então essa moeda que eu guardava já não vale nada. Fique com ela.'
+        cryptCleared: 'O necromante morreu? Então essa moeda que eu guardava já não vale nada. Fique com ela.',
+        ossuary: 'Uma moeda para o homem que desce onde os deuses não olham?',
+        ossuaryCleared: 'Fique com a moeda. Você comprou sua própria história.'
       }
     });
 
@@ -597,16 +611,150 @@
     return map;
   }
 
+  /* ============================================================
+     OSSUÁRIO PROFUNDO (QUARTO ANDAR)
+     ============================================================ */
+  function ossuary() {
+    const map = baseMap('ossuary', 'Ossuário Profundo — Nv 7–8', 46, 36, G.DARK);
+    map.darkness = 0.95;
+    map.playerLight = 4.8;
+    map.bg = '#020106';
+
+    paint(map, 1, 1, 44, 34, G.DARK);
+
+    // salão central
+    paint(map, 13, 9, 20, 17, G.STONE);
+    // corredor de entrada (sul)
+    paint(map, 20, 26, 4, 8, G.STONE);
+    // câmara norte
+    paint(map, 17, 2, 12, 6, G.STONE);
+    paint(map, 21, 8, 4, 1, G.STONE);
+    // alas ao norte
+    paint(map, 4, 3, 7, 6, G.STONE);
+    paint(map, 35, 3, 7, 6, G.STONE);
+    paint(map, 10, 8, 4, 2, G.STONE);
+    paint(map, 32, 8, 4, 2, G.STONE);
+    // câmaras laterais
+    paint(map, 3, 11, 8, 14, G.STONE);
+    paint(map, 35, 11, 8, 14, G.STONE);
+    paint(map, 11, 16, 2, 4, G.STONE);
+    paint(map, 33, 16, 2, 4, G.STONE);
+    // tapete central
+    paint(map, 21, 2, 2, 32, G.CARPET);
+
+    // paredes do perímetro
+    for (let x = 0; x < map.w; x++) {
+      for (let y = 0; y < map.h; y++) {
+        const border = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        if (!border) continue;
+        map.blocked[y * map.w + x] = 1;
+        map.walls.push({ x, y });
+      }
+    }
+
+    // colunas
+    [
+      [15, 11], [25, 11], [30, 11],
+      [15, 17], [30, 17],
+      [15, 23], [25, 23], [30, 23],
+      [17, 14], [28, 14], [17, 20], [28, 20],
+      [5, 13], [8, 13], [5, 22], [8, 22],
+      [37, 13], [40, 13], [37, 22], [40, 22],
+      [18, 3], [27, 3], [18, 6], [27, 6],
+      [6, 4], [9, 4], [36, 4], [39, 4]
+    ].forEach(([x, y]) => addProp(map, { type: 'column', x, y }));
+
+    // túmulos
+    [
+      [14, 12], [17, 12], [26, 12], [29, 12],
+      [14, 22], [17, 22], [26, 22], [29, 22],
+      [4, 16], [7, 16], [4, 20], [7, 20],
+      [36, 16], [39, 16], [36, 20], [39, 20],
+      [5, 5], [8, 5], [36, 5], [38, 5]
+    ].forEach(([x, y], i) => addProp(map, { type: 'tombstone', x, y, variant: i % 2 }));
+
+    // candelabros
+    [
+      [19, 7], [26, 7],
+      [15, 13], [30, 13], [15, 21], [30, 21],
+      [6, 12], [9, 12], [37, 12], [40, 12]
+    ].forEach(([x, y]) => addProp(map, { type: 'candelabra', x, y }));
+
+    // braseiros do salão
+    [[14, 10], [31, 10], [14, 24], [31, 24]].forEach(([x, y], i) => {
+      addProp(map, { type: 'campfire', x, y });
+      map.lights.push({ x: x + 0.5, y: y + 0.5, r: 3.4, color: '#ff9f52', type: 'campfire', seed: 1100 + i * 17 });
+    });
+
+    // tochas nas paredes
+    const torches = [
+      { x: 1.25, y: 5.5, side: 'w' }, { x: 1.25, y: 12.5, side: 'w' },
+      { x: 1.25, y: 21.5, side: 'w' }, { x: 1.25, y: 29.5, side: 'w' },
+      { x: 44.75, y: 5.5, side: 'e' }, { x: 44.75, y: 12.5, side: 'e' },
+      { x: 44.75, y: 21.5, side: 'e' }, { x: 44.75, y: 29.5, side: 'e' }
+    ];
+    torches.forEach((t, i) => {
+      map.lights.push({ x: t.x, y: t.y, r: 3.0, color: '#ff9f52', type: 'sconce', side: t.side, seed: 1200 + i * 23 });
+    });
+    map.lights.push({ x: 22, y: 8.6, r: 4.0, color: '#9a6ae0', type: 'altar', seed: 1301 });
+    map.lights.push({ x: 21, y: 33.4, r: 2.8, color: '#9fb8e8', type: 'exit', seed: 1311 });
+
+    // placas de flechas nos corredores
+    [[12, 17], [33, 17], [21, 26], [22, 26]].forEach(([x, y]) => {
+      addProp(map, { type: 'trap_arrow', x, y, blocking: false });
+    });
+
+    // inimigos — andar 4: níveis 7 e 8 (fixos, sem chefe)
+    map.enemies.push(
+      // câmara norte
+      { type: 'boneknight', x: 19.5, y: 4.5, name: 'Cavaleiro de Ossos', level: 8 },
+      { type: 'wraith', x: 25.5, y: 5.5, name: 'Espectro', level: 7 },
+      // salão central
+      { type: 'ghoul', x: 16.5, y: 12.5, name: 'Carniçal', level: 7 },
+      { type: 'ghoul', x: 28.5, y: 12.5, name: 'Carniçal', level: 7 },
+      { type: 'boneknight', x: 22.5, y: 15.5, name: 'Cavaleiro de Ossos', level: 8 },
+      { type: 'wraith', x: 16.5, y: 20.5, name: 'Espectro', level: 8 },
+      { type: 'wraith', x: 27.5, y: 20.5, name: 'Espectro', level: 7 },
+      { type: 'ghoul', x: 22.5, y: 22.5, name: 'Carniçal', level: 8 },
+      // ala oeste
+      { type: 'ghoul', x: 6.5, y: 14.5, name: 'Carniçal', level: 8 },
+      { type: 'wraith', x: 5.5, y: 18.5, name: 'Espectro', level: 7 },
+      { type: 'boneknight', x: 6.5, y: 21.5, name: 'Cavaleiro de Ossos', level: 8 },
+      // ala leste
+      { type: 'ghoul', x: 39.5, y: 14.5, name: 'Carniçal', level: 8 },
+      { type: 'wraith', x: 40.5, y: 18.5, name: 'Espectro', level: 7 },
+      { type: 'boneknight', x: 39.5, y: 21.5, name: 'Cavaleiro de Ossos', level: 8 },
+      // alas ao norte
+      { type: 'ghoul', x: 6.5, y: 5.5, name: 'Carniçal', level: 7 },
+      { type: 'wraith', x: 9.5, y: 6.5, name: 'Espectro', level: 8 },
+      { type: 'ghoul', x: 39.5, y: 5.5, name: 'Carniçal', level: 7 },
+      { type: 'wraith', x: 36.5, y: 6.5, name: 'Espectro', level: 8 }
+    );
+
+    // escada de volta à cripta
+    map.props.push({ type: 'stairs', x: 20, y: 33, w: 2, h: 1, blocking: false });
+    map.portals.push({
+      type: 'return_crypt', x: 20, y: 33, w: 2, h: 1,
+      label: 'Voltar à Cripta Profunda',
+      approach: { x: 21, y: 31.6 }
+    });
+
+    map.spawn = { x: 21, y: 30.6 };
+    return map;
+  }
+
   RPG.Maps = {
     town,
     church,
     catacombs,
     crypt,
+    ossuary,
     create(id) {
       if (id === 'town') return town();
       if (id === 'church') return church();
       if (id === 'catacombs') return catacombs();
       if (id === 'crypt') return crypt();
+      if (id === 'ossuary') return ossuary();
       return town();
     },
     GROUND: G

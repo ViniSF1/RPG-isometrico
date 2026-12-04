@@ -21,9 +21,11 @@ Protótipo jogável em JavaScript puro, inspirado em Diablo 1. Sem build, sem de
    - **Caçador** (clareira na floresta, sudeste): arcos para o Arqueiro.
 3. Entre na **igreja** e derrote os três esqueletos.
 4. Com a igreja limpa, clique no **altar** para pegar o crucifixo (ele aparece na mão do personagem).
-5. Uma escada se abre no **centro da nave**: des?a para as **catacumbas**.
-6. As catacumbas têm quatro câmaras laterais, oito esqueletos e a escada de volta para a igreja.
-7. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
+5. Uma escada se abre no **centro da nave**: desça para as **catacumbas**.
+6. As catacumbas têm quatro câmaras laterais, doze esqueletos e a escada de volta para a igreja.
+7. Ao limpar as catacumbas, a passagem para a **Cripta Profunda** se abre ao norte. Derrote o **Necromante** para revelar a escada do **Ossuário Profundo**.
+8. O Ossuário é o andar mais difícil: carniçais, espectros e cavaleiros de ossos, sem chefe.
+9. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
 
 ## Controles
 
@@ -89,9 +91,10 @@ js/
 - Ao pegar o crucifixo, a escadaria se abre no **centro da nave** da igreja.
 - O crucifixo é um item de missão e **não pode ser vendido**.
 - Cada vendedor mostra apenas itens úteis para a classe escolhida.
-- A vila mede 40×34 tiles e as catacumbas 34×26 tiles.
-- Regras de morte (roguelike): mantêm-se ouro, nível/XP e equipamento; o inventário é esvaziado e o progresso da igreja/catacumbas reinicia.
+- A vila mede 40×34 tiles, as catacumbas 34×26, a cripta 48×36 e o ossuário 46×36.
+- Regras de morte (roguelike): mantêm-se ouro, nível/XP e equipamento; o inventário é esvaziado e o progresso da igreja, catacumbas, cripta e ossuário reinicia.
 - O ataque básico é manual: cada clique no inimigo desfere um golpe (o herói se aproxima se estiver fora de alcance) e é possível atacar sem parar de andar.
 - As habilidades custam mais mana.
-- Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5 e a cripta Nv 5–6. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
+- Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5, a cripta Nv 5–6 e o ossuário Nv 7–8. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
+- O Ossuário introduz três inimigos: o **Carniçal** (rápido e frágil), o **Espectro** (conjurador que mantém distância) e o **Cavaleiro de Ossos** (lento e resistente).
 - O jogo funciona offline e não usa `fetch`, módulos ES ou qualquer etapa de compilação.

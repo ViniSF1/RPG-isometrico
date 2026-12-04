@@ -37,10 +37,13 @@
     catacombsCleared: false,
     cryptUnlocked: false,
     cryptCleared: false,
+    ossuaryCleared: false,
     defeatedChurch: false,
     defeatedCatacombs: false,
     defeatedCrypt: false,
+    defeatedOssuary: false,
     enteredCrypt: false,
+    enteredOssuary: false,
     hasCrucifix: false,
     stairs: [],
     lootFullTimer: 0,
@@ -80,10 +83,13 @@
       this.catacombsCleared = false;
       this.cryptUnlocked = false;
       this.cryptCleared = false;
+      this.ossuaryCleared = false;
       this.defeatedChurch = false;
       this.defeatedCatacombs = false;
       this.defeatedCrypt = false;
+      this.defeatedOssuary = false;
       this.enteredCrypt = false;
+      this.enteredOssuary = false;
       this.hasCrucifix = false;
       this.stairs = [];
 
@@ -132,6 +138,7 @@
       this.portalCooldown = 0.6;
       this.catacombsCleared = false;
       this.cryptCleared = false;
+      this.ossuaryCleared = false;
       // O crucifixo fica no inventário, então a passagem continua revelada
       // mesmo ao sair e voltar para a igreja.
       this.hasCrucifix = !!(p && p.inventory && p.countItem('crucifix') > 0);
@@ -142,10 +149,14 @@
       this.lootFullTimer = 0;
 
       if (id === 'crypt') this.enteredCrypt = true;
+      if (id === 'ossuary') this.enteredOssuary = true;
 
       // A passagem para a cripta, uma vez aberta, permanece aberta
       // mesmo que o jogador volte às catacumbas.
       if (id === 'catacombs' && this.cryptUnlocked) this.openCryptPassage(true);
+      // A escada do Ossuário permanece aberta durante a mesma vida,
+      // mesmo que o jogador volte à cripta.
+      if (id === 'crypt' && this.defeatedCrypt) this.openOssuaryStairs(true);
 
       this.camera.setMap(map);
       this.camera.snapTo(p.x, p.y);
@@ -182,7 +193,9 @@
         } else if (id === 'catacombs') {
           this.ui.log(from === 'crypt' ? 'Você voltou às catacumbas.' : 'Você desceu para as catacumbas.', 'combat');
         } else if (id === 'crypt') {
-          this.ui.log('Você desceu para a Cripta Profunda.', 'combat');
+          this.ui.log(from === 'ossuary' ? 'Você voltou à Cripta Profunda.' : 'Você desceu para a Cripta Profunda.', 'combat');
+        } else if (id === 'ossuary') {
+          this.ui.log('Você desceu ao Ossuário Profundo.', 'combat');
         } else {
           this.ui.log('Você voltou à vila.', 'good');
         }
@@ -209,6 +222,15 @@
         this.goTo('crypt', null);
       } else if (portal.type === 'return_catacombs') {
         this.goTo('catacombs', { x: 17, y: 5.0 });
+      } else if (portal.type === 'ossuary') {
+        if (!this.defeatedCrypt) {
+          this.ui.toast('A escada está selada. Derrote o Necromante.');
+          RPG.Audio.play('error');
+          return;
+        }
+        this.goTo('ossuary', null);
+      } else if (portal.type === 'return_crypt') {
+        this.goTo('crypt', { x: 24, y: 30.5 });
       }
     },
 
@@ -338,6 +360,37 @@
       }
     },
 
+    // Abre a escada do Ossuário atrás do Necromante quando a cripta é limpa.
+    openOssuaryStairs(silent) {
+      if (!this.map || this.mapId !== 'crypt' || !this.defeatedCrypt) return;
+      const hasPortal = this.map.portals.some((p) => p.type === 'ossuary');
+      if (!hasPortal) {
+        this.map.portals.push({
+          type: 'ossuary',
+          x: 23, y: 2, w: 2, h: 1,
+          label: 'Descer ao Ossuário Profundo',
+          approach: { x: 24, y: 3.4 }
+        });
+      }
+      const hasProp = this.map.props.some((p) => p.type === 'crypt_stairs' && p.x === 23 && p.y === 2);
+      if (!hasProp) {
+        this.map.props.push({ type: 'crypt_stairs', x: 23, y: 2, w: 2, h: 1, blocking: false });
+      }
+      if (this.map.lights && !this.map.lights.some((l) => l.type === 'ossuary_gate')) {
+        this.map.lights.push({ x: 24, y: 2.6, r: 3.8, color: '#7fd8d0', type: 'ossuary_gate', seed: 1401 });
+      }
+      this.portalCooldown = Math.max(this.portalCooldown, 1.6);
+      if (!silent) {
+        this.ui.log('Uma escadaria oculta se abre atrás do Necromante.', 'good');
+        this.ui.toast('O Ossuário Profundo se revelou.');
+        this.spawnParticles(24, 3, {
+          count: 24, color: '#9fe8e0', color2: '#5a8a8a',
+          speed: 2.2, life: 0.8, size: 2.6, z: 20, gravity: -14, glow: true
+        });
+        RPG.Audio.play('secret');
+      }
+    },
+
     requestAltarLocked() {
       this.ui.toast('Derrote os esqueletos primeiro.');
     },
@@ -398,6 +451,8 @@
 
     /* ---------------- conversa com moradores ---------------- */
     dialogueStage() {
+      if (this.defeatedOssuary) return 'ossuaryCleared';
+      if (this.enteredOssuary) return 'ossuary';
       if (this.defeatedCrypt) return 'cryptCleared';
       if (this.enteredCrypt) return 'crypt';
       if (this.cryptUnlocked) return 'catacombs';
@@ -877,7 +932,7 @@
     },
 
     /* ============================================================
-       ARMADILHAS DE CHÃO (CRIPTA)
+       ARMADILHAS DE CHÃO (CRIPTA / OSSUÁRIO)
        ============================================================ */
     updateTraps(dt) {
       if (!this.map || this.state !== 'playing' || !this.player || this.player.dead) return;
@@ -1135,6 +1190,13 @@
         this.defeatedCrypt = true;
         this.ui.log('Cripta Profunda limpa: o Necromante foi derrotado.', 'good');
         this.ui.toast('Cripta Profunda limpa.');
+        this.openOssuaryStairs(false);
+      } else if (this.mapId === 'ossuary') {
+        if (this.ossuaryCleared) return;
+        this.ossuaryCleared = true;
+        this.defeatedOssuary = true;
+        this.ui.log('Ossuário Profundo limpo: os mortos voltaram ao silêncio.', 'good');
+        this.ui.toast('Ossuário Profundo limpo.');
       }
     },
 
@@ -1187,10 +1249,13 @@
       this.catacombsCleared = false;
       this.cryptUnlocked = false;
       this.cryptCleared = false;
+      this.ossuaryCleared = false;
       this.defeatedChurch = false;
       this.defeatedCatacombs = false;
       this.defeatedCrypt = false;
+      this.defeatedOssuary = false;
       this.enteredCrypt = false;
+      this.enteredOssuary = false;
       this.hasCrucifix = false;
       this.stairs = [];
       this.activeVendor = null;

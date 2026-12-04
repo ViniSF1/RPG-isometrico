@@ -1028,20 +1028,23 @@
     }
   }
 
-  function drawSkeleton(ctx, cam, e, time, weapon) {
+  function drawSkeleton(ctx, cam, e, time, weapon, style) {
+    style = style || {};
+    const bone = style.bone || '#cfc6b2';
+    const dark = style.dark || '#8f8778';
+    const eye = style.eye || 'rgba(220,60,50,.8)';
+    const sc = style.scale || 1;
+
     const s = H.screen(e.x, e.y, cam);
     const flip = (e.facing.x - e.facing.y) < 0 ? -1 : 1;
-    H.shadow(ctx, s.x, s.y, 14, 6, 0.32);
+    H.shadow(ctx, s.x, s.y, 14 * sc, 6 * sc, 0.32);
     const bob = Math.sin(e.walkPhase * 2) * 1.4;
-    const wind = e.winding > 0 ? 1 - e.winding / 0.38 : 0;
+    const wind = e.winding > 0 ? 1 - e.winding / (e.windupTime || 0.38) : 0;
     const atk = e.attackAnim > 0 ? 1 - e.attackAnim / 0.4 : 0;
 
     ctx.save();
     ctx.translate(s.x, s.y - bob);
-    ctx.scale(flip, 1);
-
-    const bone = '#cfc6b2';
-    const dark = '#8f8778';
+    ctx.scale(flip * sc, sc);
 
     // pernas
     ctx.strokeStyle = bone;
@@ -1136,8 +1139,31 @@
         ctx.stroke();
       }
       ctx.restore();
+    } else if (weapon === 'claw') {
+      const armAng = -0.2 - wind * 1.6 + atk * 2.4;
+      ctx.save();
+      ctx.translate(7, -26);
+      ctx.rotate(armAng);
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(3, 10);
+      ctx.stroke();
+      ctx.translate(3, 10);
+      ctx.strokeStyle = bone;
+      ctx.lineWidth = 1.6;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 2, 0);
+        ctx.lineTo(i * 4 + 3, 7);
+        ctx.stroke();
+      }
+      ctx.restore();
     } else {
       const armAng = -0.3 - wind * 1.9 + atk * 2.2;
+      const bladeDown = style.bigBlade ? 24 : 17;
+      const bladeUp = style.bigBlade ? 25 : 17;
       ctx.save();
       ctx.translate(7, -27);
       ctx.rotate(armAng);
@@ -1153,21 +1179,51 @@
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, 17);
+      ctx.lineTo(0, bladeDown);
       ctx.stroke();
       ctx.strokeStyle = '#b7a88a';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = style.bigBlade ? 3.6 : 2.4;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, -17);
+      ctx.lineTo(0, -bladeUp);
       ctx.stroke();
       ctx.strokeStyle = '#5a4028';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(-4, -1);
-      ctx.lineTo(4, -1);
+      ctx.moveTo(style.bigBlade ? -6 : -4, -1);
+      ctx.lineTo(style.bigBlade ? 6 : 4, -1);
       ctx.stroke();
       ctx.restore();
+    }
+
+    if (style.armor) {
+      // peitoral e ombreiras
+      ctx.fillStyle = '#3d3c46';
+      ctx.beginPath();
+      ctx.moveTo(-8, -31);
+      ctx.lineTo(8, -31);
+      ctx.lineTo(7, -17);
+      ctx.lineTo(0, -13);
+      ctx.lineTo(-7, -17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#76737f';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.strokeStyle = '#8f8b98';
+      ctx.beginPath();
+      ctx.moveTo(0, -30);
+      ctx.lineTo(0, -15);
+      ctx.stroke();
+      ctx.fillStyle = '#4a4954';
+      ctx.beginPath();
+      ctx.ellipse(-7, -29, 4, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(7, -29, 4, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2f2e36';
+      ctx.fillRect(-7, -18, 14, 3);
     }
 
     // crânio
@@ -1183,7 +1239,7 @@
     ctx.beginPath();
     ctx.arc(2.8, -38, 1.9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(220,60,50,.8)';
+    ctx.fillStyle = eye;
     ctx.beginPath();
     ctx.arc(-2.8, -38, 0.9, 0, Math.PI * 2);
     ctx.fill();
@@ -1197,6 +1253,18 @@
       ctx.moveTo(i * 2, -31);
       ctx.lineTo(i * 2, -29);
       ctx.stroke();
+    }
+
+    if (style.armor) {
+      // elmo: calota e protetor nasal
+      ctx.fillStyle = '#3d3c46';
+      ctx.beginPath();
+      ctx.arc(0, -38, 8.4, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.fill();
+      ctx.fillStyle = '#4a4954';
+      ctx.fillRect(-8.5, -40, 17, 2.2);
+      ctx.fillStyle = '#5a5864';
+      ctx.fillRect(-1.2, -40, 2.4, 9);
     }
 
     ctx.restore();
@@ -1375,9 +1443,149 @@
     }
   }
 
+  /* ============================================================
+     ESPECTRO
+     ============================================================ */
+  function drawWraith(ctx, cam, e, time) {
+    const s = H.screen(e.x, e.y, cam);
+    const flip = (e.facing.x - e.facing.y) < 0 ? -1 : 1;
+    H.shadow(ctx, s.x, s.y, 15, 6, 0.22);
+    const bob = Math.sin(e.animTime * 2.4) * 2.2;
+    const wind = e.winding > 0 ? 1 - e.winding / (e.windupTime || 0.55) : 0;
+    const atk = e.attackAnim > 0 ? 1 - e.attackAnim / 0.5 : 0;
+
+    ctx.save();
+    ctx.translate(s.x, s.y - bob);
+    ctx.scale(flip, 1);
+
+    // aura etérea
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const aura = 0.10 + Math.sin(time * 3.2 + e.x) * 0.04;
+    const ag = ctx.createRadialGradient(0, -26, 2, 0, -26, 34);
+    ag.addColorStop(0, `rgba(110,220,220,${aura})`);
+    ag.addColorStop(1, 'rgba(30,90,95,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath();
+    ctx.arc(0, -26, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // manto esfarrapado
+    ctx.fillStyle = 'rgba(30,58,62,.92)';
+    ctx.beginPath();
+    ctx.moveTo(-11, -6);
+    ctx.quadraticCurveTo(-14, -22, -8, -34);
+    ctx.quadraticCurveTo(0, -40, 8, -34);
+    ctx.quadraticCurveTo(14, -22, 11, -6);
+    ctx.lineTo(7, 2);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(1, 3);
+    ctx.lineTo(-2, -4);
+    ctx.lineTo(-5, 3);
+    ctx.lineTo(-8, -3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(130,220,220,.35)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // faixa interna
+    ctx.fillStyle = 'rgba(18,38,42,.9)';
+    ctx.beginPath();
+    ctx.moveTo(-3, -8);
+    ctx.lineTo(-2, -30);
+    ctx.lineTo(2, -30);
+    ctx.lineTo(3, -8);
+    ctx.closePath();
+    ctx.fill();
+
+    // capuz
+    ctx.fillStyle = 'rgba(20,42,46,.96)';
+    ctx.beginPath();
+    ctx.moveTo(-10, -31);
+    ctx.quadraticCurveTo(0, -48, 10, -31);
+    ctx.quadraticCurveTo(0, -25, -10, -31);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,210,210,.4)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // rosto vazio
+    ctx.fillStyle = '#04090c';
+    ctx.beginPath();
+    ctx.ellipse(0, -34, 5.4, 6.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // olhos
+    const glow = 0.6 + Math.sin(time * 5.2) * 0.3;
+    ctx.fillStyle = `rgba(150,255,245,${glow})`;
+    ctx.beginPath();
+    ctx.arc(-2.2, -35, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(2.2, -35, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // braço esquerdo
+    ctx.strokeStyle = 'rgba(90,160,165,.75)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-8, -26);
+    ctx.lineTo(-14, -17 + wind * 3);
+    ctx.lineTo(-11, -10 + wind * 2);
+    ctx.stroke();
+
+    // mão direita canalizando a sombra
+    const armAng = -0.2 - wind * 1.2 + atk * 1.6;
+    ctx.save();
+    ctx.translate(8, -26);
+    ctx.rotate(armAng);
+    ctx.strokeStyle = 'rgba(90,160,165,.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(6, 10);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(160,255,245,${0.5 + wind * 0.4})`;
+    ctx.beginPath();
+    ctx.arc(6, 11, 2.6 + wind * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // fragmentos de alma
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const a = time * 1.2 + i * (Math.PI * 2 / 3);
+      ctx.fillStyle = `rgba(140,240,235,${0.25 + Math.sin(a) * 0.12})`;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 15, -22 + Math.sin(a * 1.3) * 10, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.restore();
+
+    if (e.hitFlash > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.7, e.hitFlash * 4);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y - 24 - bob, 14, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawEnemy(ctx, cam, e, time) {
     if (e.type === 'archer') drawSkeleton(ctx, cam, e, time, 'bow');
     else if (e.type === 'necromancer') drawNecromancer(ctx, cam, e, time);
+    else if (e.type === 'wraith') drawWraith(ctx, cam, e, time);
+    else if (e.type === 'ghoul') drawSkeleton(ctx, cam, e, time, 'claw', { bone: '#a9b892', dark: '#6f7d5f', eye: 'rgba(150,235,120,.9)', scale: 0.94 });
+    else if (e.type === 'boneknight') drawSkeleton(ctx, cam, e, time, 'sword', { bone: '#c2beb2', dark: '#8a857a', eye: 'rgba(255,110,80,.9)', scale: 1.14, armor: true, bigBlade: true });
     else if (e.type === 'dummy') drawDummy(ctx, cam, e, time);
     else drawSkeleton(ctx, cam, e, time, 'sword');
   }

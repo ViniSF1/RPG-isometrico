@@ -4,22 +4,27 @@
   const U = RPG.Utils;
 
   // Dificuldade fixa por andar: cada inimigo tem seu próprio nível.
-  // Igreja 1–2, catacumbas 4–5, cripta 5–6. O nível do inimigo não
-  // acompanha o jogador, então andares antigos ficam mais fáceis com
-  // a evolução do personagem, sem risco de travar o progresso.
+  // Igreja 1–2, catacumbas 4–5, cripta 5–6, ossuário 7–8. O nível do
+  // inimigo não acompanha o jogador, então andares antigos ficam mais
+  // fáceis com a evolução do personagem, sem risco de travar o progresso.
   const TIERS = {
     1: { hp: 44, dmg: [5, 8], xp: 26, gold: [6, 10] },
     2: { hp: 58, dmg: [7, 11], xp: 36, gold: [9, 15] },
     3: { hp: 72, dmg: [9, 13], xp: 46, gold: [12, 20] },
     4: { hp: 92, dmg: [11, 16], xp: 58, gold: [16, 26] },
     5: { hp: 118, dmg: [14, 20], xp: 72, gold: [20, 32] },
-    6: { hp: 148, dmg: [16, 23], xp: 92, gold: [26, 40] }
+    6: { hp: 148, dmg: [16, 23], xp: 92, gold: [26, 40] },
+    7: { hp: 178, dmg: [19, 27], xp: 114, gold: [32, 50] },
+    8: { hp: 212, dmg: [22, 31], xp: 138, gold: [40, 62] }
   };
 
   const TYPE_NAMES = {
     skeleton: 'Esqueleto',
     archer: 'Esqueleto Arqueiro',
-    necromancer: 'Necromante'
+    necromancer: 'Necromante',
+    ghoul: 'Carniçal',
+    wraith: 'Espectro',
+    boneknight: 'Cavaleiro de Ossos'
   };
 
   class Enemy {
@@ -28,7 +33,11 @@
       this.name = spawn.name || TYPE_NAMES[this.type] || 'Esqueleto';
       this.x = spawn.x;
       this.y = spawn.y;
-      this.radius = this.type === 'necromancer' ? 0.32 : 0.29;
+      this.radius = this.type === 'necromancer' ? 0.32
+        : this.type === 'boneknight' ? 0.34
+        : this.type === 'wraith' ? 0.30
+        : this.type === 'ghoul' ? 0.28
+        : 0.29;
 
       // nível próprio do inimigo, definido no mapa (não escala com o jogador)
       const lvl = Math.max(1, Math.min(9, Math.round(spawn.level || 1)));
@@ -94,6 +103,32 @@
         this.boneRainTimer = 7;
         this.xp = Math.round(this.xp * 3);
         this.gold = [70, 100];
+      } else if (this.type === 'ghoul') {
+        // Carniçal: rápido, frágil e agressivo.
+        this.maxHp = Math.round(this.maxHp * 0.82);
+        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 1.12)));
+        this.speed = 2.32 + lvl * 0.035;
+        this.range = 1.15;
+        this.attackSpeed = Math.max(0.82, 1.18 - lvl * 0.02);
+        this.aggroRadius = 8.4;
+      } else if (this.type === 'wraith') {
+        // Espectro: conjurador frágil que mantém distância e lança sombras.
+        this.maxHp = Math.round(this.maxHp * 0.72);
+        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 0.95)));
+        this.speed = 1.95 + lvl * 0.03;
+        this.range = 6.2;
+        this.preferredRange = 5.0;
+        this.attackSpeed = 2.35;
+        this.aggroRadius = 10.4;
+        this.ranged = true;
+      } else if (this.type === 'boneknight') {
+        // Cavaleiro de Ossos: lento, resistente e com golpes pesados.
+        this.maxHp = Math.round(this.maxHp * 1.6);
+        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 1.28)));
+        this.speed = 1.55 + lvl * 0.02;
+        this.range = 1.45;
+        this.attackSpeed = 1.6;
+        this.aggroRadius = 8.0;
       }
 
       if (this.isDummy) {
@@ -122,7 +157,12 @@
       this.repath = 0;
       this.attackCooldown = U.rand(0.2, 0.8);
       this.winding = 0;
-      this.windupTime = this.type === 'archer' ? 0.5 : this.type === 'necromancer' ? 0.6 : 0.38;
+      this.windupTime = this.type === 'archer' ? 0.5
+        : this.type === 'necromancer' ? 0.6
+        : this.type === 'boneknight' ? 0.52
+        : this.type === 'wraith' ? 0.55
+        : this.type === 'ghoul' ? 0.3
+        : 0.38;
       this.attackAnim = 0;
       this.hitFlash = 0;
       this.walkPhase = U.rand(0, 10);
@@ -229,6 +269,7 @@
 
       if (this.type === 'archer') this.updateArcher(dt, game, player, d, canSee);
       else if (this.type === 'necromancer') this.updateNecromancer(dt, game, player, d, canSee);
+      else if (this.type === 'wraith') this.updateWraith(dt, game, player, d, canSee);
       else this.updateMelee(dt, game, player, d, canSee);
     }
 
@@ -314,6 +355,51 @@
         life: 2.4
       }));
       RPG.Audio.play('arrow');
+    }
+
+    updateWraith(dt, game, player, d, canSee) {
+      // Como o arqueiro, fica parado mirando durante o wind-up.
+      if (this.winding > 0) {
+        this.winding -= dt;
+        this.face(player.x, player.y);
+        if (this.winding <= 0) this.castShadow(game, player);
+        return;
+      }
+
+      const tooClose = d < this.preferredRange - 1.0;
+      const inRange = d <= this.preferredRange + 1.4 && canSee;
+
+      if (tooClose) {
+        this.path.length = 0;
+        this.retreat(dt, game, player);
+      } else if (!inRange) {
+        this.moveToward(dt, game, player);
+      } else {
+        this.path.length = 0;
+        if (this.attackCooldown <= 0) {
+          this.winding = this.windupTime;
+          this.attackCooldown = this.attackSpeed;
+          this.attackAnim = 0.5;
+        }
+      }
+      this.face(player.x, player.y);
+    }
+
+    castShadow(game, player) {
+      game.projectiles.push(new RPG.Projectile({
+        x: this.x,
+        y: this.y,
+        target: player,
+        kind: 'shadow',
+        team: 'enemy',
+        speed: 6.2,
+        damage: U.randInt(this.damage[0], this.damage[1]),
+        z: 20,
+        radius: 0.19,
+        homing: 1.0,
+        life: 3.0
+      }));
+      RPG.Audio.play('bolt');
     }
 
     updateNecromancer(dt, game, player, d, canSee) {
