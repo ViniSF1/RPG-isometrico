@@ -88,9 +88,529 @@
       <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z"/>`)
   };
 
+  /* ============================================================
+     PIXEL ART — ícones 16×16 desenhados pixel a pixel.
+     Cada linha usa um caractere da paleta; "." é transparente.
+     ============================================================ */
+  function pixel(rows, palette, extra) {
+    const h = rows.length;
+    const w = rows[0].length;
+    if (rows.some((row) => row.length !== w)) {
+      console.warn('Ícone pixel art com linhas de larguras diferentes.', rows);
+    }
+    let body = '';
+    for (let y = 0; y < h; y++) {
+      const row = rows[y];
+      let x = 0;
+      while (x < w) {
+        const ch = row[x];
+        const color = palette[ch];
+        if (!color) { x++; continue; }
+        let run = 1;
+        while (x + run < w && row[x + run] === ch) run++;
+        body += `<rect x="${x}" y="${y}" width="${run}" height="1" fill="${color}"/>`;
+        x += run;
+      }
+    }
+    return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" ` +
+      `preserveAspectRatio="xMidYMid meet" ${extra || ''}>${body}</svg>`;
+  }
+
+  const K = '#221a1c';
+
+  /* ---------------- espadas ---------------- */
+  const swordWorn = pixel([
+    '................',
+    '................',
+    '.......kk.......',
+    '......kLLk......',
+    '......kLLk......',
+    '......kLLk......',
+    '.....kkRLkk.....',
+    '......kLlk......',
+    '......kLlk......',
+    '...kkGGGGGGkk...',
+    '......kHHk......',
+    '......kHHk......',
+    '.....kPPPPk.....',
+    '................',
+    '................',
+    '................'
+  ], { k: K, L: '#a8845f', l: '#6f5138', R: '#8a5a3a', G: '#7a6a4e', H: '#5b4632', P: '#8a7350' });
+
+  const swordIron = pixel([
+    '................',
+    '.......kk.......',
+    '......kLLk......',
+    '......kLLk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '...kkGGGGGGkk...',
+    '......kHHk......',
+    '......kHHk......',
+    '.....kPPPPk.....',
+    '................',
+    '................',
+    '................'
+  ], { k: K, L: '#c9ccd4', l: '#8f95a2', G: '#8b7a5a', H: '#4c3a2c', P: '#a98d5c' });
+
+  const swordSteel = pixel([
+    '................',
+    '.......kk.......',
+    '......kLLk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '......kLlk......',
+    '...kkGGGGGGkk...',
+    '......kHHk......',
+    '......kHHk......',
+    '.....kPPPPk.....',
+    '................',
+    '................'
+  ], { k: K, L: '#e8eef6', l: '#a8b4c6', G: '#d8b25a', H: '#5a3f2a', P: '#e0c070' });
+
+  const swordRunic = pixel([
+    '................',
+    '.......kk.......',
+    '......kLLk......',
+    '......kLrk......',
+    '......kLrk......',
+    '......kLlk......',
+    '......kLrk......',
+    '......kLrk......',
+    '......kLlk......',
+    '......kLrk......',
+    '...kkGGGGGGkk...',
+    '......kHHk......',
+    '......kHHk......',
+    '.....kPPPPk.....',
+    '................',
+    '................'
+  ], { k: K, L: '#7fa8d8', l: '#4f74a8', r: '#a8f0ff', G: '#b8c8e0', H: '#3a3f5a', P: '#6fd8ff' });
+
+  const swordDragon = pixel([
+    '................',
+    '.......k........',
+    '......kLk.......',
+    '.....kLLk.......',
+    '......kLlk......',
+    '.....kLLlk......',
+    '......kLlk......',
+    '.....kLLlk......',
+    '......kLlk......',
+    '...kkGGGGGGkk...',
+    '......kHHk......',
+    '......kHHk......',
+    '.....kPRPk......',
+    '................',
+    '................',
+    '................'
+  ], { k: K, L: '#f08a3a', l: '#b8402a', G: '#e0b050', H: '#4a2418', P: '#e8c060', R: '#ff5a3a' });
+
+  /* ---------------- arcos ---------------- */
+  const bowBase = (arrow) => [
+    '................',
+    '................',
+    '..SbBBb.........',
+    '..S.bBBb........',
+    '..S..bBBb.......',
+    '..S...bBBb......',
+    '..S....bBBb.....',
+    arrow ? '..fAAAAAAAAAAAHH' : '..S....bBBb.....',
+    '..S....bBBb.....',
+    '..S...bBBb......',
+    '..S..bBBb.......',
+    '..S.bBBb........',
+    '..SbBBb.........',
+    '................',
+    '................',
+    '................'
+  ];
+
+  const bowLongRows = (arrow) => [
+    '................',
+    '..SbBBb.........',
+    '..S.bBBb........',
+    '..S..bBBb.......',
+    '..S...bBBb......',
+    '..S....bBBb.....',
+    arrow ? '..fAAAAAAAAAAAHH' : '..S....bBBb.....',
+    '..S....bBBb.....',
+    '..S....bBBb.....',
+    '..S...bBBb......',
+    '..S..bBBb.......',
+    '..S.bBBb........',
+    '..SbBBb.........',
+    '................',
+    '................',
+    '................'
+  ];
+
+  const bowWorn = pixel(bowBase(true), {
+    S: '#d8c9a8', b: '#3a2a1c', B: '#8a6438', f: '#a85a3a', A: '#c8b080', H: '#e0d0a8'
+  });
+
+  const bowHunter = pixel(bowBase(true), {
+    S: '#e0d6b8', b: '#2e3a1c', B: '#8aa85a', f: '#b4503c', A: '#d8c090', H: '#f0e0b8'
+  });
+
+  const bowLong = pixel(bowLongRows(true), {
+    S: '#e8dfc0', b: '#3a2e1a', B: '#b08a4a', f: '#b4503c', A: '#d8c090', H: '#f0e0b8'
+  });
+
+  const bowComposite = pixel(bowLongRows(true).map((row) => row
+    .replace(/SbBBb/g, 'SbWWb')
+    .replace(/bBBb/g, 'bBCb')
+  ), {
+    S: '#f0e8d0', b: '#3a2a1a', B: '#8a6a3a', C: '#d8b878', W: '#e8dcc0',
+    f: '#b4503c', A: '#d8c090', H: '#fff0c8'
+  });
+
+  const bowStorm = pixel([
+    '..........L.....',
+    '.........LL.....',
+    '........LL......',
+    '..SbBBb.........',
+    '..S.bBBb........',
+    '..S..bBBb.......',
+    '..S...bBBb......',
+    '..fAAAAAAAAAAAHH',
+    '..S....bBBb.....',
+    '..S...bBBb......',
+    '..S..bBBb.......',
+    '..S.bBBb........',
+    '..SbBBb.........',
+    '................',
+    '................',
+    '................'
+  ], {
+    S: '#cfe8ff', b: '#1e3a6a', B: '#4a8ad8', L: '#a8e8ff',
+    f: '#e8f4ff', A: '#e8f4ff', H: '#8fe8ff'
+  });
+
+  /* ---------------- cajados ---------------- */
+  const staffWorn = pixel([
+    '................',
+    '.........ooo....',
+    '........oOOOo...',
+    '........oOOOo...',
+    '.........ooo....',
+    '........kk......',
+    '.......kk.......',
+    '......kk........',
+    '.....k.k........',
+    '....kk..........',
+    '...kk...........',
+    '..kk............',
+    '.kk.............',
+    'kk..............',
+    '................',
+    '................'
+  ], { o: '#5a4a6a', O: '#8a7a9a', k: '#4a3a2a' });
+
+  const staffOak = pixel([
+    '................',
+    '.........ooo....',
+    '........oOOOo...',
+    '........oOOOo...',
+    '.........ooo....',
+    '........kk......',
+    '.......kk.......',
+    '......kk........',
+    '.....kLk........',
+    '....kk..........',
+    '...kk...........',
+    '..kk............',
+    '.kk.............',
+    'kk..............',
+    '................',
+    '................'
+  ], { o: '#2e5a2a', O: '#8fd06a', L: '#b8f08a', k: '#4a3a22' });
+
+  const staffArcane = pixel([
+    '................',
+    '.........ooo....',
+    '........oOOOo...',
+    '........oOOOo...',
+    '.........ooo....',
+    '........kk......',
+    '.......kk.......',
+    '......kGk.......',
+    '.....kk.........',
+    '....kk..........',
+    '...kk...........',
+    '..kk............',
+    '.kk.............',
+    'kk..............',
+    '................',
+    '................'
+  ], { o: '#4a2a7a', O: '#b58ae0', G: '#d8b25a', k: '#3a2a4a' });
+
+  const staffCrystal = pixel([
+    '................',
+    '..........k.....',
+    '.........kCk....',
+    '........kCCCk...',
+    '.......kCCCCCk..',
+    '........kCCCk...',
+    '.........kCk....',
+    '..........k.....',
+    '........kk......',
+    '.......kk.......',
+    '......kk........',
+    '.....kk.........',
+    '....kk..........',
+    '...kk...........',
+    '..kk............',
+    '.kk.............'
+  ], { k: '#3a4a5a', C: '#9fd8ff', c: '#d8f4ff' });
+
+  const staffVoid = pixel([
+    '................',
+    '........oooo....',
+    '.......oOOOOo...',
+    '.......oOOOOo...',
+    '........oooo....',
+    '........kk......',
+    '.......kk.......',
+    '......kk........',
+    '.....kRk........',
+    '....kk..........',
+    '...kk...........',
+    '..kk............',
+    '.kk.............',
+    'kk..............',
+    '................',
+    '................'
+  ], { o: '#4a2a6a', O: '#8a4ac8', R: '#d8b0ff', k: '#3a2a4a' });
+
+  /* ---------------- armaduras ---------------- */
+  const armorLeather = pixel([
+    '................',
+    '..kkk....kkk....',
+    '.kAAk....kAAk...',
+    '.kAAk....kAAk...',
+    '.kAAAkkkkAAAk...',
+    '..kAAAAAAAAAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAASSSSSSAAk..',
+    '..kAASGGGGSSAk..',
+    '..kAASSSSSSAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAAAAAAAAAAk..',
+    '...kAAAAAAAAk...',
+    '....kkkkkkkk....',
+    '................'
+  ], { k: K, A: '#a8763e', S: '#5a3a1c', G: '#d8b25a' });
+
+  const armorChain = pixel([
+    '................',
+    '..kkk....kkk....',
+    '.kAAk....kAAk...',
+    '.kAAk....kAAk...',
+    '.kAAAkkkkAAAk...',
+    '..kAAAAAAAAAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAaAaAaAaAAk..',
+    '...kAAAAAAAAk...',
+    '....kkkkkkkk....',
+    '................'
+  ], { k: K, A: '#8f96a4', a: '#626a78' });
+
+  const armorPlate = pixel([
+    '................',
+    '..kkk....kkk....',
+    '.kAAk....kAAk...',
+    '.kAAk....kAAk...',
+    '.kAAAkkkkAAAk...',
+    '..kAAHHHHHHAAk..',
+    '..kAHHHHHHHHAk..',
+    '..kAHHHHHHHHAk..',
+    '..kAAHHHHHHAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAAGGGGGGAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAAAAAAAAAAk..',
+    '...kAAAAAAAAk...',
+    '....kkkkkkkk....',
+    '................'
+  ], { k: K, A: '#c3c9d2', H: '#eef4ff', G: '#d8b25a' });
+
+  const armorMithril = pixel([
+    '................',
+    '..kkk....kkk....',
+    '.kAAk....kAAk...',
+    '.kAAk....kAAk...',
+    '.kAAAkkkkAAAk...',
+    '..kAAHHHHHHAAk..',
+    '..kAHHHHHHHHAk..',
+    '..kAHHGGGGHHAk..',
+    '..kAAHGGGGHAAk..',
+    '..kAAAHHHHAAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAAAAAAAAAAk..',
+    '...kAAAAAAAAk...',
+    '....kkkkkkkk....',
+    '................'
+  ], { k: K, A: '#8fc8c0', H: '#d8fff8', G: '#f0e0a0' });
+
+  const armorDragon = pixel([
+    '................',
+    '..kkk....kkk....',
+    '.kAAk....kAAk...',
+    '.kAAk....kAAk...',
+    '.kAAAkkkkAAAk...',
+    '..kAAAAAAAAAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAAAAAAAAAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAAGGGGGGAAk..',
+    '..kAaAaAaAaAAk..',
+    '..kAAAAAAAAAAk..',
+    '...kAAAAAAAAk...',
+    '....kkkkkkkk....',
+    '................'
+  ], { k: K, A: '#c96b4a', a: '#8a3a28', G: '#e0b050' });
+
+  /* ---------------- poções ---------------- */
+  const potionBody = (liquid, extraRows) => {
+    const rows = [
+      '................',
+      '......kkkk......',
+      '......kCCk......',
+      '......kCCk......',
+      '.....kGGGGk.....',
+      '....kGGGGGGk....',
+      '...kGGGGGGGGk...',
+      '...kGGGGGGGGk...',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '....kGLLLLGk....',
+      '.....kGGGGk.....',
+      '......kkkk......',
+      '................'
+    ];
+    if (extraRows) extraRows(rows);
+    return rows;
+  };
+
+  // Frasco maior: silhueta mais alta e gargalo com anel dourado.
+  const potionBodyGreater = (extraRows) => {
+    const rows = [
+      '................',
+      '......kkkk......',
+      '......kCCk......',
+      '.....kGCCGk.....',
+      '.....kGGGGk.....',
+      '....kGGGGGGk....',
+      '...kGGGGGGGGk...',
+      '...kGGGGGGGGSk..',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '...kGLLLLLLGk...',
+      '....kGLLLLGk....',
+      '.....kGGGGk.....',
+      '......kkkk......'
+    ];
+    if (extraRows) extraRows(rows);
+    return rows;
+  };
+
+  const potionHp = pixel(potionBody(), {
+    k: K, C: '#8a5a32', G: '#cfd8e0', L: '#d7656a'
+  });
+
+  const potionHpGreater = pixel(potionBodyGreater(), {
+    k: K, C: '#8a5a32', G: '#cfd8e0', L: '#ef6a70', S: '#fff2c0'
+  });
+
+  const potionMp = pixel(potionBody(), {
+    k: K, C: '#8a5a32', G: '#cfd8e0', L: '#6ea3e2'
+  });
+
+  const potionMpGreater = pixel(potionBodyGreater(), {
+    k: K, C: '#8a5a32', G: '#cfd8e0', L: '#5b9cf0', S: '#d8f0ff'
+  });
+
+  const elixirTraveler = pixel(potionBodyGreater((r) => {
+    r[8] = '...kGLLggLLGk...';
+    r[9] = '...kGLLggLLGk...';
+    r[10] = '...kGLLLLLLGk...';
+    r[11] = '...kGLLggLLGk...';
+  }), { k: K, C: '#8a5a32', G: '#cfd8e0', L: '#d8b97b', g: '#8fd06a', S: '#fff2c0' });
+
+  /* ---------------- relíquia ---------------- */
+  const crucifix = pixel([
+    '................',
+    '.......kk.......',
+    '......kGGk......',
+    '......kGGk......',
+    '......kGGk......',
+    '..kkkkkGGkkkkk..',
+    '..kGGGGGGGGGGk..',
+    '..kGGGGGGGGGGk..',
+    '..kkkkkGGkkkkk..',
+    '......kGGk......',
+    '......kGGk......',
+    '......kGGk......',
+    '......kGGk......',
+    '......kGGk......',
+    '.......kk.......',
+    '................'
+  ], { k: '#7a5a1a', G: '#f0cf70' });
+
+  Object.assign(I, {
+    sword_worn: swordWorn,
+    sword_iron: swordIron,
+    sword_steel: swordSteel,
+    sword_runic: swordRunic,
+    sword_dragon: swordDragon,
+    bow_worn: bowWorn,
+    bow_hunter: bowHunter,
+    bow_long: bowLong,
+    bow_composite: bowComposite,
+    bow_storm: bowStorm,
+    staff_worn: staffWorn,
+    staff_oak: staffOak,
+    staff_arcane: staffArcane,
+    staff_crystal: staffCrystal,
+    staff_void: staffVoid,
+    armor_leather: armorLeather,
+    armor_chain: armorChain,
+    armor_plate: armorPlate,
+    armor_mithril: armorMithril,
+    armor_dragon: armorDragon,
+    potion_hp: potionHp,
+    potion_hp_greater: potionHpGreater,
+    potion_mp: potionMp,
+    potion_mp_greater: potionMpGreater,
+    elixir_traveler: elixirTraveler,
+    crucifix: crucifix
+  });
+
   RPG.Icons = {
     get(name) { return I[name] || I.scroll; },
     html(name) { return I[name] || I.scroll; },
+    has(name) { return !!I[name]; },
     apply(root) {
       const scope = root || document;
       scope.querySelectorAll('[data-icon]').forEach((el) => {

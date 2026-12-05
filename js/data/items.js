@@ -194,6 +194,11 @@
     }
   };
 
+  // Cada item usa o ícone pixel art específico quando existe um com o mesmo id.
+  for (const id of Object.keys(defs)) {
+    if (RPG.Icons && RPG.Icons.has && RPG.Icons.has(id)) defs[id].icon = id;
+  }
+
   RPG.Items = {
     defs,
     get(id) { return defs[id] || null; },
