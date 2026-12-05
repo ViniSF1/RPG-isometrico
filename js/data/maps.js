@@ -179,7 +179,11 @@
         ossuary: 'Abaixo da cripta? Nem os mortos descem tão fundo. Leve tochas. E ouro.',
         ossuaryCleared: 'Você voltou do ossuário. Vou fingir que não vi o que trouxe na bota.',
         throne: 'Dizem que abaixo do ossuário há um trono feito de ossos. E que o rei ainda está sentado nele.',
-        throneCleared: 'Então o Rei Lich caiu. Vou guardar uma poção de graça... mentira, mas que história.'
+        throneCleared: 'Então o Rei Lich caiu. Mas a fenda que se abriu embaixo do trono... não gostei do cheiro.',
+        bonevale: 'Vale dos Ossos? Dizem que a poeira de lá gruda na alma.',
+        bonevaleCleared: 'O vale silenciou? Então o que resta é o abismo. Reze para não precisar de mim.',
+        abyss: 'O Coração do Abismo... nem os mortos falam desse lugar.',
+        abyssCleared: 'A Morte caiu? Então hoje eu fecho a loja e bebo até esquecer esse nome.'
       }
     });
     map.npcs.push({
@@ -196,7 +200,11 @@
         ossuary: 'Dizem que lá embaixo os ossos andam em armadura. Aço contra aço, então.',
         ossuaryCleared: 'Se os ossos vestiam armadura, talvez eu consiga vender a sobra.',
         throne: 'Um rei de ossos? Aço não serve contra coroa. Leve uma lâmina que brilhe no escuro.',
-        throneCleared: 'Você voltou do trono. A forja vai cantar essa história por décadas.'
+        throneCleared: 'O Rei Lich caiu. Mas a forja sentiu um tremor vindo de mais fundo.',
+        bonevale: 'Vale dos Ossos: se a lâmina voltar cega, não é culpa do aço.',
+        bonevaleCleared: 'Você limpou o vale? Então guarde a lâmina para o que está no abismo.',
+        abyss: 'Nada que eu forje corta a Morte. Mas você pode tentar.',
+        abyssCleared: 'A Morte na bigorna? Essa eu queria ter visto.'
       }
     });
     map.npcs.push({
@@ -213,7 +221,11 @@
         ossuary: 'Ossuário é onde a morte guarda o que não conseguiu enterrar. Vá preparado.',
         ossuaryCleared: 'O silêncio que veio de lá é diferente. Mais fundo. Mais antigo.',
         throne: 'O Rei Lich não é um morto comum. Ele come mana. Guarde a sua para a hora certa.',
-        throneCleared: 'A magia dele se desfez. O silêncio agora é só silêncio. Durma, viajante.'
+        throneCleared: 'A coroa se desfez. Mas o abismo... o abismo ainda chama.',
+        bonevale: 'O vale é onde os ossos cantam. Não escute a canção.',
+        bonevaleCleared: 'A canção parou. Agora só resta o coração.',
+        abyss: 'A Morte não come mana. Ela come nomes. Guarde o seu.',
+        abyssCleared: 'O abismo dorme. Que ninguém o acorde de novo.'
       }
     });
     map.npcs.push({
@@ -230,7 +242,11 @@
         ossuary: 'Nenhum animal desce até lá. Só algo que não precisa respirar.',
         ossuaryCleared: 'Você cheira a poeira de osso. Vai precisar de um banho e uma fogueira.',
         throne: 'Nenhum bicho chega perto do trono. Nem corvo. Nem sombra.',
-        throneCleared: 'Você saiu de onde nem a morte volta. Eu não apostaria contra você de novo.'
+        throneCleared: 'O Rei Lich caiu? Os corvos voltaram... mas não pousaram no vale.',
+        bonevale: 'Nenhum bicho entra no vale. Só os que já morreram.',
+        bonevaleCleared: 'Você voltou do vale com os olhos diferentes. O abismo faz isso.',
+        abyss: 'Não há pegada que leve ao abismo. Só uma que volta.',
+        abyssCleared: 'A Morte caiu. Até a floresta vai demorar a acreditar.'
       }
     });
 
@@ -247,7 +263,11 @@
         ossuary: 'Ossuário? Meu avô dizia que a escada só aparece para quem vence o guardião da cripta.',
         ossuaryCleared: 'Então era verdade. E você voltou. A vila inteira devia estar rezando.',
         throne: 'Ossuário, trono... a vila inteira devia estar rezando. Eu só tenho uma vela.',
-        throneCleared: 'O Rei Lich caiu? Então hoje a vila inteira vai beber. Até o mendigo.'
+        throneCleared: 'O Rei Lich caiu? A vila vai beber... mas o chão tremeu de novo.',
+        bonevale: 'Vale dos Ossos... minha avó dizia que lá o vento chama pelo seu nome.',
+        bonevaleCleared: 'O vento parou. Então o abismo é real.',
+        abyss: 'Coração do Abismo? Eu nem sei rezar o suficiente para isso.',
+        abyssCleared: 'A Morte morreu. A vila inteira vai cantar isso por gerações.'
       }
     });
     map.npcs.push({
@@ -262,7 +282,11 @@
         ossuary: 'Se descer mais, não leve nada que você queira de volta.',
         ossuaryCleared: 'Agora entendo por que o necromante não saía da cripta. Ele tinha medo do que havia embaixo.',
         throne: 'Se descer até o trono, não leve nada que você queira de volta. Nem o próprio nome.',
-        throneCleared: 'A luz voltou de vez. Até o sino da igreja parece mais leve.'
+        throneCleared: 'A luz voltou ao trono? Então por que o sino ainda toca sozinho?',
+        bonevale: 'Se descer ao vale, não responda quando ouvirem seu nome.',
+        bonevaleCleared: 'Você voltou do vale. Mas o abismo ainda está lá.',
+        abyss: 'Não leve nada para o abismo. Nem esperança.',
+        abyssCleared: 'A Morte caiu. Até as flores do cemitério vão florescer de novo.'
       }
     });
     map.npcs.push({
@@ -277,7 +301,11 @@
         ossuary: 'Uma moeda para o homem que desce onde os deuses não olham?',
         ossuaryCleared: 'Fique com a moeda. Você comprou sua própria história.',
         throne: 'Uma moeda para quem vai enfrentar um rei? ... Eu guardo a minha. Boa sorte.',
-        throneCleared: 'Fique com todas as moedas. Você voltou de um lugar que não devia existir.'
+        throneCleared: 'O rei caiu e você voltou. Mas ainda tem uma moeda no seu bolso?',
+        bonevale: 'Uma moeda para o vale? Lá o ouro não brilha.',
+        bonevaleCleared: 'Fique com a moeda. Você vai precisar mais do que eu.',
+        abyss: 'Uma moeda para quem desce ao abismo? Eu guardo a minha. Sempre guardei.',
+        abyssCleared: 'Você voltou do abismo. Então não preciso mais guardar nada.'
       }
     });
 
@@ -910,6 +938,262 @@
     return map;
   }
 
+  /* ============================================================
+     VALE DOS OSSOS (SEXTO ANDAR / SEM CHEFE)
+     ============================================================ */
+  function bonevale() {
+    const map = baseMap('bonevale', 'Vale dos Ossos — Nv 11–12', 56, 42, G.DARK);
+    map.darkness = 0.94;
+    map.playerLight = 5.2;
+    map.bg = '#030407';
+
+    paint(map, 1, 1, 54, 40, G.DARK);
+
+    // vale principal
+    paint(map, 5, 5, 46, 32, G.DIRT);
+    // calçada de pedra do sul ao norte
+    paint(map, 25, 4, 6, 34, G.STONE);
+    // plataformas laterais
+    paint(map, 3, 10, 8, 10, G.STONE);
+    paint(map, 45, 10, 8, 10, G.STONE);
+    paint(map, 3, 24, 8, 10, G.STONE);
+    paint(map, 45, 24, 8, 10, G.STONE);
+    // plataforma do portal norte
+    paint(map, 20, 2, 16, 6, G.STONE);
+    // entrada sul
+    paint(map, 24, 36, 8, 4, G.STONE);
+
+    // paredes do perímetro
+    for (let x = 0; x < map.w; x++) {
+      for (let y = 0; y < map.h; y++) {
+        const border = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        if (!border) continue;
+        map.blocked[y * map.w + x] = 1;
+        map.walls.push({ x, y });
+      }
+    }
+
+    // colunas
+    [
+      [22, 8], [33, 8], [22, 14], [33, 14], [22, 20], [33, 20],
+      [22, 26], [33, 26], [22, 32], [33, 32],
+      [5, 12], [9, 12], [5, 18], [9, 18],
+      [46, 12], [50, 12], [46, 18], [50, 18],
+      [5, 26], [9, 26], [46, 26], [50, 26],
+      [24, 4], [31, 4]
+    ].forEach(([x, y]) => addProp(map, { type: 'column', x, y }));
+
+    // túmulos
+    [
+      [6, 7], [10, 7], [14, 7], [40, 7], [44, 7], [48, 7],
+      [6, 15], [10, 15], [46, 15], [50, 15],
+      [6, 27], [10, 27], [46, 27], [50, 27],
+      [18, 35], [38, 35], [24, 10], [31, 10],
+      [14, 20], [41, 20]
+    ].forEach(([x, y], i) => addProp(map, { type: 'tombstone', x, y, variant: i % 2 }));
+
+    // candelabros
+    [
+      [24, 6], [31, 6], [24, 18], [31, 18], [24, 30], [31, 30],
+      [7, 14], [48, 14], [7, 28], [48, 28]
+    ].forEach(([x, y]) => addProp(map, { type: 'candelabra', x, y }));
+
+    // braseiros
+    [[12, 10], [43, 10], [12, 31], [43, 31], [26, 12], [29, 12], [26, 24], [29, 24]].forEach(([x, y], i) => {
+      addProp(map, { type: 'campfire', x, y });
+      map.lights.push({ x: x + 0.5, y: y + 0.5, r: 3.6, color: '#ff9f52', type: 'campfire', seed: 2100 + i * 17 });
+    });
+
+    // tochas nas paredes
+    const torches = [
+      { x: 1.25, y: 6.5, side: 'w' }, { x: 1.25, y: 15.5, side: 'w' },
+      { x: 1.25, y: 24.5, side: 'w' }, { x: 1.25, y: 33.5, side: 'w' },
+      { x: 54.75, y: 6.5, side: 'e' }, { x: 54.75, y: 15.5, side: 'e' },
+      { x: 54.75, y: 24.5, side: 'e' }, { x: 54.75, y: 33.5, side: 'e' }
+    ];
+    torches.forEach((t, i) => {
+      map.lights.push({ x: t.x, y: t.y, r: 3.0, color: '#ff9f52', type: 'sconce', side: t.side, seed: 2200 + i * 23 });
+    });
+
+    // santuário de preparação perto da entrada
+    addProp(map, { type: 'shrine', x: 21, y: 35 });
+    map.lights.push({ x: 21.5, y: 35.5, r: 2.8, color: '#9fd8ff', type: 'shrine', seed: 2301 });
+
+    // placas de flechas
+    [
+      [26, 9], [29, 9], [26, 17], [29, 17],
+      [26, 25], [29, 25], [26, 33], [29, 33]
+    ].forEach(([x, y]) => addProp(map, { type: 'trap_arrow', x, y, blocking: false }));
+
+    // inimigos — andar 6: níveis 11 e 12 (sem chefe)
+    map.enemies.push(
+      // plataforma norte
+      { type: 'boneknight', x: 21.5, y: 4.5, name: 'Cavaleiro de Ossos', level: 12 },
+      { type: 'wraith', x: 28.5, y: 4.5, name: 'Espectro', level: 12 },
+      { type: 'boneknight', x: 34.5, y: 4.5, name: 'Cavaleiro de Ossos', level: 12 },
+      { type: 'ghoul', x: 26.5, y: 6.5, name: 'Carniçal', level: 11 },
+      // calçada central
+      { type: 'ghoul', x: 27.5, y: 10.5, name: 'Carniçal', level: 11 },
+      { type: 'wraith', x: 28.5, y: 16.5, name: 'Espectro', level: 12 },
+      { type: 'ghoul', x: 26.5, y: 22.5, name: 'Carniçal', level: 11 },
+      { type: 'wraith', x: 29.5, y: 28.5, name: 'Espectro', level: 12 },
+      { type: 'boneknight', x: 27.5, y: 34.5, name: 'Cavaleiro de Ossos', level: 12 },
+      // ala oeste
+      { type: 'ghoul', x: 6.5, y: 12.5, name: 'Carniçal', level: 11 },
+      { type: 'wraith', x: 9.5, y: 17.5, name: 'Espectro', level: 12 },
+      { type: 'boneknight', x: 6.5, y: 26.5, name: 'Cavaleiro de Ossos', level: 12 },
+      { type: 'ghoul', x: 9.5, y: 30.5, name: 'Carniçal', level: 11 },
+      // ala leste
+      { type: 'ghoul', x: 48.5, y: 12.5, name: 'Carniçal', level: 11 },
+      { type: 'wraith', x: 45.5, y: 17.5, name: 'Espectro', level: 12 },
+      { type: 'boneknight', x: 48.5, y: 26.5, name: 'Cavaleiro de Ossos', level: 12 },
+      { type: 'ghoul', x: 45.5, y: 30.5, name: 'Carniçal', level: 11 },
+      // extremos norte
+      { type: 'wraith', x: 12.5, y: 6.5, name: 'Espectro', level: 12 },
+      { type: 'ghoul', x: 43.5, y: 6.5, name: 'Carniçal', level: 11 },
+      { type: 'boneknight', x: 14.5, y: 30.5, name: 'Cavaleiro de Ossos', level: 12 },
+      { type: 'wraith', x: 41.5, y: 30.5, name: 'Espectro', level: 12 },
+      // meio do vale
+      { type: 'boneknight', x: 18.5, y: 20.5, name: 'Cavaleiro de Ossos', level: 12 },
+      { type: 'wraith', x: 37.5, y: 20.5, name: 'Espectro', level: 12 },
+      { type: 'ghoul', x: 28.5, y: 30.5, name: 'Carniçal', level: 11 }
+    );
+
+    // escada de volta ao trono
+    map.props.push({ type: 'stairwell', dir: 'up', x: 27, y: 38, w: 2, h: 3, blocking: false });
+    map.portals.push({
+      type: 'return_throne', x: 27, y: 39, w: 2, h: 1,
+      label: 'Voltar ao Trono de Ossos',
+      approach: { x: 28, y: 37.6 }
+    });
+
+    map.spawn = { x: 28, y: 36.5 };
+    return map;
+  }
+
+  /* ============================================================
+     CORAÇÃO DO ABISMO (SÉTIMO ANDAR / CHEFE FINAL)
+     ============================================================ */
+  function abyss() {
+    const map = baseMap('abyss', 'Coração do Abismo — Nv 13–14', 48, 40, G.DARK);
+    map.darkness = 0.97;
+    map.playerLight = 5.5;
+    map.bg = '#010203';
+
+    paint(map, 1, 1, 46, 38, G.DARK);
+
+    // corredor de entrada (sul)
+    paint(map, 21, 28, 6, 10, G.STONE);
+    // arena central
+    paint(map, 10, 10, 28, 18, G.STONE);
+    // plataforma do chefe (norte)
+    paint(map, 16, 2, 16, 8, G.STONE);
+    // alas laterais
+    paint(map, 3, 12, 7, 12, G.STONE);
+    paint(map, 38, 12, 7, 12, G.STONE);
+    paint(map, 3, 26, 7, 6, G.STONE);
+    paint(map, 38, 26, 7, 6, G.STONE);
+    // alcova do santuário
+    paint(map, 17, 31, 7, 4, G.STONE);
+    // tapete central
+    paint(map, 23, 2, 2, 34, G.CARPET);
+
+    // paredes do perímetro
+    for (let x = 0; x < map.w; x++) {
+      for (let y = 0; y < map.h; y++) {
+        const border = x === 0 || y === 0 || x === map.w - 1 || y === map.h - 1;
+        if (!border) continue;
+        map.blocked[y * map.w + x] = 1;
+        map.walls.push({ x, y });
+      }
+    }
+
+    // poço de almas atrás do chefe
+    addProp(map, { type: 'soulpit', x: 21, y: 2, w: 6, h: 2, blocking: false });
+    map.lights.push({ x: 24, y: 3, r: 5.2, color: '#8fe8b0', type: 'soulpit', seed: 2401 });
+
+    // colunas
+    [
+      [12, 12], [35, 12], [12, 18], [35, 18], [12, 24], [35, 24],
+      [18, 10], [29, 10], [18, 26], [29, 26],
+      [20, 4], [27, 4], [6, 14], [6, 22], [41, 14], [41, 22]
+    ].forEach(([x, y]) => addProp(map, { type: 'column', x, y }));
+
+    // túmulos
+    [
+      [4, 14], [6, 14], [4, 20], [6, 20],
+      [41, 14], [43, 14], [41, 20], [43, 20],
+      [4, 28], [6, 28], [41, 28], [43, 28],
+      [14, 9], [33, 9], [14, 27], [33, 27]
+    ].forEach(([x, y], i) => addProp(map, { type: 'tombstone', x, y, variant: i % 2 }));
+
+    // candelabros
+    [
+      [18, 7], [29, 7], [18, 15], [29, 15],
+      [18, 23], [29, 23], [8, 17], [39, 17]
+    ].forEach(([x, y]) => addProp(map, { type: 'candelabra', x, y }));
+
+    // braseiros
+    [[12, 9], [35, 9], [12, 27], [35, 27], [22, 12], [25, 12], [22, 22], [25, 22]].forEach(([x, y], i) => {
+      addProp(map, { type: 'campfire', x, y });
+      map.lights.push({ x: x + 0.5, y: y + 0.5, r: 3.8, color: '#ff9f52', type: 'campfire', seed: 2500 + i * 19 });
+    });
+
+    // tochas nas paredes
+    const torches = [
+      { x: 1.25, y: 7.5, side: 'w' }, { x: 1.25, y: 16.5, side: 'w' },
+      { x: 1.25, y: 25.5, side: 'w' }, { x: 1.25, y: 34.5, side: 'w' },
+      { x: 46.75, y: 7.5, side: 'e' }, { x: 46.75, y: 16.5, side: 'e' },
+      { x: 46.75, y: 25.5, side: 'e' }, { x: 46.75, y: 34.5, side: 'e' }
+    ];
+    torches.forEach((t, i) => {
+      map.lights.push({ x: t.x, y: t.y, r: 3.2, color: '#8fe8b0', type: 'sconce', side: t.side, seed: 2600 + i * 23 });
+    });
+
+    // santuário antes do chefe
+    addProp(map, { type: 'shrine', x: 19, y: 33 });
+    map.lights.push({ x: 19.5, y: 33.5, r: 2.8, color: '#9fd8ff', type: 'shrine', seed: 2701 });
+
+    // placas de flechas
+    [
+      [22, 30], [25, 30], [22, 14], [25, 14],
+      [16, 20], [31, 20]
+    ].forEach(([x, y]) => addProp(map, { type: 'trap_arrow', x, y, blocking: false }));
+
+    // inimigos — andar 7: níveis 13 e 14 + chefe final
+    map.enemies.push(
+      // câmara do chefe
+      { type: 'death', x: 24.5, y: 5.5, name: 'A Morte', level: 14 },
+      { type: 'boneknight', x: 20.5, y: 5.5, name: 'Guarda do Abismo', level: 13 },
+      { type: 'boneknight', x: 28.5, y: 5.5, name: 'Guarda do Abismo', level: 13 },
+      // entrada da arena
+      { type: 'wraith', x: 17.5, y: 9.5, name: 'Espectro', level: 14 },
+      { type: 'wraith', x: 31.5, y: 9.5, name: 'Espectro', level: 14 },
+      // arena central
+      { type: 'ghoul', x: 14.5, y: 14.5, name: 'Carniçal', level: 13 },
+      { type: 'ghoul', x: 33.5, y: 14.5, name: 'Carniçal', level: 13 },
+      { type: 'wraith', x: 14.5, y: 22.5, name: 'Espectro', level: 14 },
+      { type: 'wraith', x: 33.5, y: 22.5, name: 'Espectro', level: 14 },
+      // fundo da arena
+      { type: 'boneknight', x: 18.5, y: 25.5, name: 'Cavaleiro de Ossos', level: 13 },
+      { type: 'boneknight', x: 29.5, y: 25.5, name: 'Cavaleiro de Ossos', level: 13 },
+      // alas laterais
+      { type: 'ghoul', x: 10.5, y: 18.5, name: 'Carniçal', level: 14 },
+      { type: 'ghoul', x: 37.5, y: 18.5, name: 'Carniçal', level: 14 }
+    );
+
+    // escada de volta ao vale
+    map.props.push({ type: 'stairwell', dir: 'up', x: 23, y: 36, w: 2, h: 3, blocking: false });
+    map.portals.push({
+      type: 'return_bonevale', x: 23, y: 37, w: 2, h: 1,
+      label: 'Voltar ao Vale dos Ossos',
+      approach: { x: 24, y: 35.4 }
+    });
+
+    map.spawn = { x: 24, y: 34.5 };
+    return map;
+  }
+
   RPG.Maps = {
     town,
     church,
@@ -917,6 +1201,8 @@
     crypt,
     ossuary,
     throne,
+    bonevale,
+    abyss,
     create(id) {
       if (id === 'town') return town();
       if (id === 'church') return church();
@@ -924,6 +1210,8 @@
       if (id === 'crypt') return crypt();
       if (id === 'ossuary') return ossuary();
       if (id === 'throne') return throne();
+      if (id === 'bonevale') return bonevale();
+      if (id === 'abyss') return abyss();
       return town();
     },
     GROUND: G

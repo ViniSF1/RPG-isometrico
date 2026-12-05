@@ -72,7 +72,10 @@
             game.requestExit();
           } else if (hover.type === 'catacombs' || hover.type === 'return_church' ||
                      hover.type === 'crypt' || hover.type === 'return_catacombs' ||
-                     hover.type === 'ossuary' || hover.type === 'return_crypt') {
+                     hover.type === 'ossuary' || hover.type === 'return_crypt' ||
+                     hover.type === 'throne' || hover.type === 'return_ossuary' ||
+                     hover.type === 'bonevale' || hover.type === 'return_throne' ||
+                     hover.type === 'abyss' || hover.type === 'return_bonevale') {
             game.enterPortal(hover.ref);
           } else if (hover.type === 'loot') {
             game.requestLoot(hover.ref);

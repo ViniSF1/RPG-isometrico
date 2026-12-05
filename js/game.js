@@ -39,14 +39,20 @@
     cryptCleared: false,
     ossuaryCleared: false,
     throneCleared: false,
+    bonevaleCleared: false,
+    abyssCleared: false,
     defeatedChurch: false,
     defeatedCatacombs: false,
     defeatedCrypt: false,
     defeatedOssuary: false,
     defeatedThrone: false,
+    defeatedBonevale: false,
+    defeatedAbyss: false,
     enteredCrypt: false,
     enteredOssuary: false,
     enteredThrone: false,
+    enteredBonevale: false,
+    enteredAbyss: false,
     hasCrucifix: false,
     stairs: [],
     lootFullTimer: 0,
@@ -88,14 +94,20 @@
       this.cryptCleared = false;
       this.ossuaryCleared = false;
       this.throneCleared = false;
+      this.bonevaleCleared = false;
+      this.abyssCleared = false;
       this.defeatedChurch = false;
       this.defeatedCatacombs = false;
       this.defeatedCrypt = false;
       this.defeatedOssuary = false;
       this.defeatedThrone = false;
+      this.defeatedBonevale = false;
+      this.defeatedAbyss = false;
       this.enteredCrypt = false;
       this.enteredOssuary = false;
       this.enteredThrone = false;
+      this.enteredBonevale = false;
+      this.enteredAbyss = false;
       this.hasCrucifix = false;
       this.stairs = [];
 
@@ -123,7 +135,9 @@
         (id === 'catacombs' && this.defeatedCatacombs) ||
         (id === 'crypt' && this.defeatedCrypt) ||
         (id === 'ossuary' && this.defeatedOssuary) ||
-        (id === 'throne' && this.defeatedThrone);
+        (id === 'throne' && this.defeatedThrone) ||
+        (id === 'bonevale' && this.defeatedBonevale) ||
+        (id === 'abyss' && this.defeatedAbyss);
       this.enemies = (map.enemies || []).map((spawn) => new RPG.Enemy(
         clearedFloor ? Object.assign({}, spawn, { rewardMult: 0.35 }) : spawn
       ));
@@ -156,6 +170,8 @@
       this.cryptCleared = false;
       this.ossuaryCleared = false;
       this.throneCleared = false;
+      this.bonevaleCleared = false;
+      this.abyssCleared = false;
       // O crucifixo fica no inventário, então a passagem continua revelada
       // mesmo ao sair e voltar para a igreja.
       this.hasCrucifix = !!(p && p.inventory && p.countItem('crucifix') > 0);
@@ -168,6 +184,8 @@
       if (id === 'crypt') this.enteredCrypt = true;
       if (id === 'ossuary') this.enteredOssuary = true;
       if (id === 'throne') this.enteredThrone = true;
+      if (id === 'bonevale') this.enteredBonevale = true;
+      if (id === 'abyss') this.enteredAbyss = true;
 
       // A passagem para a cripta, uma vez aberta, permanece aberta
       // mesmo que o jogador volte às catacumbas.
@@ -177,6 +195,9 @@
       if (id === 'crypt' && this.defeatedCrypt) this.openOssuaryStairs(true);
       // O trono permanece acessível depois que o ossuário é limpo.
       if (id === 'ossuary' && this.defeatedOssuary) this.openThroneStairs(true);
+      // O vale se abre depois que o Rei Lich cai, e o abismo depois do vale.
+      if (id === 'throne' && this.defeatedThrone) this.openBonevaleStairs(true);
+      if (id === 'bonevale' && this.defeatedBonevale) this.openAbyssStairs(true);
 
       this.camera.setMap(map);
       this.camera.snapTo(p.x, p.y);
@@ -217,7 +238,11 @@
         } else if (id === 'ossuary') {
           this.ui.log(from === 'throne' ? 'Você voltou ao Ossuário Profundo.' : 'Você desceu ao Ossuário Profundo.', 'combat');
         } else if (id === 'throne') {
-          this.ui.log('Você desceu ao Trono de Ossos. O ar está pesado.', 'combat');
+          this.ui.log(from === 'bonevale' ? 'Você voltou ao Trono de Ossos.' : 'Você desceu ao Trono de Ossos. O ar está pesado.', 'combat');
+        } else if (id === 'bonevale') {
+          this.ui.log(from === 'abyss' ? 'Você voltou ao Vale dos Ossos.' : 'Você desceu ao Vale dos Ossos. O vento carrega poeira de túmulo.', 'combat');
+        } else if (id === 'abyss') {
+          this.ui.log(from === 'bonevale' ? 'Você desceu ao Coração do Abismo. Algo antigo respira aqui.' : 'Você entrou no Coração do Abismo.', 'combat');
         } else {
           this.ui.log('Você voltou à vila.', 'good');
         }
@@ -262,6 +287,24 @@
         this.goTo('throne', null);
       } else if (portal.type === 'return_ossuary') {
         this.goTo('ossuary', { x: 22, y: 5.0 });
+      } else if (portal.type === 'bonevale') {
+        if (!this.defeatedThrone) {
+          this.ui.toast('A passagem está selada. Derrote o Rei Lich.');
+          RPG.Audio.play('error');
+          return;
+        }
+        this.goTo('bonevale', null);
+      } else if (portal.type === 'return_throne') {
+        this.goTo('throne', { x: 26, y: 6.0 });
+      } else if (portal.type === 'abyss') {
+        if (!this.defeatedBonevale) {
+          this.ui.toast('O abismo está selado. Limpe o Vale dos Ossos.');
+          RPG.Audio.play('error');
+          return;
+        }
+        this.goTo('abyss', null);
+      } else if (portal.type === 'return_bonevale') {
+        this.goTo('bonevale', { x: 28, y: 5.0 });
       }
     },
 
@@ -453,6 +496,68 @@
       }
     },
 
+    // Abre a passagem do Vale dos Ossos quando o Rei Lich cai.
+    openBonevaleStairs(silent) {
+      if (!this.map || this.mapId !== 'throne' || !this.defeatedThrone) return;
+      const hasPortal = this.map.portals.some((p) => p.type === 'bonevale');
+      if (!hasPortal) {
+        this.map.portals.push({
+          type: 'bonevale',
+          x: 29, y: 2, w: 2, h: 1,
+          label: 'Descer ao Vale dos Ossos',
+          approach: { x: 30, y: 3.6 }
+        });
+      }
+      const hasProp = this.map.props.some((p) => p.type === 'stairwell' && p.x === 29 && p.y === 1);
+      if (!hasProp) {
+        this.map.props.push({ type: 'stairwell', dir: 'down', x: 29, y: 1, w: 2, h: 2, blocking: false });
+      }
+      if (this.map.lights && !this.map.lights.some((l) => l.type === 'bonevale_gate')) {
+        this.map.lights.push({ x: 30, y: 2.5, r: 4.0, color: '#9fe8b0', type: 'bonevale_gate', seed: 2001 });
+      }
+      this.portalCooldown = Math.max(this.portalCooldown, 1.6);
+      if (!silent) {
+        this.ui.log('O trono afunda: uma fenda esverdeada se abre sob os ossos.', 'good');
+        this.ui.toast('O Vale dos Ossos se revelou.');
+        this.spawnParticles(26, 4, {
+          count: 26, color: '#9fe8b0', color2: '#3a6a4a',
+          speed: 2.2, life: 0.8, size: 2.6, z: 20, gravity: -14, glow: true
+        });
+        RPG.Audio.play('secret');
+      }
+    },
+
+    // Abre o Coração do Abismo quando o Vale dos Ossos é limpo.
+    openAbyssStairs(silent) {
+      if (!this.map || this.mapId !== 'bonevale' || !this.defeatedBonevale) return;
+      const hasPortal = this.map.portals.some((p) => p.type === 'abyss');
+      if (!hasPortal) {
+        this.map.portals.push({
+          type: 'abyss',
+          x: 27, y: 2, w: 2, h: 1,
+          label: 'Descer ao Coração do Abismo',
+          approach: { x: 28, y: 4.4 }
+        });
+      }
+      const hasProp = this.map.props.some((p) => p.type === 'stairwell' && p.x === 27 && p.y === 1);
+      if (!hasProp) {
+        this.map.props.push({ type: 'stairwell', dir: 'down', x: 27, y: 1, w: 2, h: 2, blocking: false });
+      }
+      if (this.map.lights && !this.map.lights.some((l) => l.type === 'abyss_gate')) {
+        this.map.lights.push({ x: 28, y: 2.5, r: 4.2, color: '#7fe8a0', type: 'abyss_gate', seed: 2101 });
+      }
+      this.portalCooldown = Math.max(this.portalCooldown, 1.6);
+      if (!silent) {
+        this.ui.log('O vale silencia: uma boca de pedra se abre ao norte.', 'good');
+        this.ui.toast('O Coração do Abismo se revelou.');
+        this.spawnParticles(28, 3, {
+          count: 30, color: '#7fe8a0', color2: '#1a3a2a',
+          speed: 2.4, life: 0.9, size: 2.8, z: 22, gravity: -16, glow: true
+        });
+        RPG.Audio.play('secret');
+      }
+    },
+
     requestAltarLocked() {
       this.ui.toast('Derrote os esqueletos primeiro.');
     },
@@ -513,6 +618,10 @@
 
     /* ---------------- conversa com moradores ---------------- */
     dialogueStage() {
+      if (this.defeatedAbyss) return 'abyssCleared';
+      if (this.enteredAbyss) return 'abyss';
+      if (this.defeatedBonevale) return 'bonevaleCleared';
+      if (this.enteredBonevale) return 'bonevale';
       if (this.defeatedThrone) return 'throneCleared';
       if (this.enteredThrone) return 'throne';
       if (this.defeatedOssuary) return 'ossuaryCleared';
@@ -1214,6 +1323,19 @@
         });
       }
 
+      // Troféu único do chefe final.
+      if (enemy.type === 'death') {
+        this.drops.push({
+          kind: 'item',
+          itemId: 'relic_death',
+          x: enemy.x + 0.3,
+          y: enemy.y + 0.2,
+          seed: Math.random() * 8,
+          age: 0,
+          delay: 0.5
+        });
+      }
+
       this.spawnParticles(enemy.x, enemy.y, {
         count: 16,
         color: '#cfc6b2',
@@ -1286,11 +1408,30 @@
         if (this.throneCleared) return;
         this.throneCleared = true;
         this.defeatedThrone = true;
-        this.ui.log('Trono de Ossos limpo: o Rei Lich foi derrotado. A dungeon foi conquistada!', 'good');
-        this.ui.toast('O Rei Lich caiu. Você venceu o Trono de Ossos!');
+        this.ui.log('Trono de Ossos limpo: o Rei Lich foi derrotado. Algo ainda respira mais fundo.', 'good');
+        this.ui.toast('O Rei Lich caiu. O trono afunda.');
+        this.openBonevaleStairs(false);
         this.spawnParticles(this.player.x, this.player.y, {
           count: 40, color: '#ffd08a', color2: '#fff0c8',
           speed: 3.0, life: 1.1, size: 3, z: 26, gravity: -18, glow: true
+        });
+        RPG.Audio.play('level');
+      } else if (this.mapId === 'bonevale') {
+        if (this.bonevaleCleared) return;
+        this.bonevaleCleared = true;
+        this.defeatedBonevale = true;
+        this.ui.log('Vale dos Ossos limpo: a poeira baixou e o caminho ao abismo se abriu.', 'good');
+        this.ui.toast('Vale dos Ossos limpo.');
+        this.openAbyssStairs(false);
+      } else if (this.mapId === 'abyss') {
+        if (this.abyssCleared) return;
+        this.abyssCleared = true;
+        this.defeatedAbyss = true;
+        this.ui.log('A Morte foi derrotada. O Coração do Abismo parou de bater. A dungeon foi conquistada!', 'good');
+        this.ui.toast('A Morte caiu. Você venceu a dungeon!');
+        this.spawnParticles(this.player.x, this.player.y, {
+          count: 56, color: '#c8e8c0', color2: '#fff0c8',
+          speed: 3.4, life: 1.3, size: 3.2, z: 28, gravity: -20, glow: true
         });
         RPG.Audio.play('level');
       }
@@ -1347,14 +1488,20 @@
       this.cryptCleared = false;
       this.ossuaryCleared = false;
       this.throneCleared = false;
+      this.bonevaleCleared = false;
+      this.abyssCleared = false;
       this.defeatedChurch = false;
       this.defeatedCatacombs = false;
       this.defeatedCrypt = false;
       this.defeatedOssuary = false;
       this.defeatedThrone = false;
+      this.defeatedBonevale = false;
+      this.defeatedAbyss = false;
       this.enteredCrypt = false;
       this.enteredOssuary = false;
       this.enteredThrone = false;
+      this.enteredBonevale = false;
+      this.enteredAbyss = false;
       this.hasCrucifix = false;
       this.stairs = [];
       this.activeVendor = null;

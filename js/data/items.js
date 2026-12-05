@@ -191,6 +191,12 @@
       price: 0, stack: false, class: null, color: '#f0cf70',
       desc: 'Uma relíquia de ouro puro guardada no altar da igreja. Pulsa com energia abençoada e revelou a passagem secreta para as catacumbas.',
       stats: [{ label: 'Tipo', value: 'Relíquia Sagrada' }]
+    },
+    relic_death: {
+      id: 'relic_death', name: 'Coroa da Morte', type: 'quest', icon: 'skull',
+      price: 0, stack: false, class: null, color: '#9fe8b0',
+      desc: 'A coroa que restou quando A Morte caiu. Um troféu que ninguém na vila vai querer tocar.',
+      stats: [{ label: 'Tipo', value: 'Troféu do Abismo' }]
     }
   };
 

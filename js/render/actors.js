@@ -1121,6 +1121,54 @@
     ctx.restore();
   }
 
+  /* Poço de almas: vórtice esverdeado atrás do chefe final. */
+  function drawSoulpit(ctx, cam, p, time) {
+    const cx = p.x + (p.w || 1) / 2;
+    const cy = p.y + (p.h || 1) / 2;
+    const s = H.screen(cx, cy, cam);
+    const rx = 26 * (p.w || 1) / 2 + 12;
+    const ry = 13 * (p.h || 1) / 2 + 8;
+
+    ctx.save();
+    ctx.translate(s.x, s.y);
+
+    // borda de pedra
+    ctx.fillStyle = '#1b2420';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx + 6, ry + 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3a4a40';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // vórtice
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const a = time * (0.8 + i * 0.25) + i * 2.1;
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      g.addColorStop(0, `rgba(190,255,210,${0.32 - i * 0.07})`);
+      g.addColorStop(0.5, `rgba(90,220,140,${0.20 - i * 0.05})`);
+      g.addColorStop(1, 'rgba(20,80,50,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * 5, Math.sin(a) * 2.5, rx - i * 5, ry - i * 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // faíscas subindo
+    for (let i = 0; i < 5; i++) {
+      const a = time * 1.3 + i * 1.9;
+      const rr = 0.4 + (i % 3) * 0.22;
+      const px = Math.cos(a) * rx * rr;
+      const py = Math.sin(a) * ry * rr - ((time * 18 + i * 13) % 26);
+      ctx.fillStyle = `rgba(160,255,190,${0.5 + Math.sin(a * 2) * 0.25})`;
+      ctx.beginPath();
+      ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawProp(ctx, cam, p, time) {
     switch (p.type) {
       case 'tree': {
@@ -1141,6 +1189,7 @@
       case 'pew': drawPew(ctx, cam, p); break;
       case 'altar': drawAltar(ctx, cam, p, time); break;
       case 'throne': drawThrone(ctx, cam, p, time); break;
+      case 'soulpit': drawSoulpit(ctx, cam, p, time); break;
       case 'candelabra': drawCandelabra(ctx, cam, p, time); break;
       case 'stairs': drawStairs(ctx, cam, p, time); break;
       case 'stairwell': drawStairwell(ctx, cam, p, time); break;
@@ -2289,7 +2338,7 @@
     ctx.lineTo(-10, -12);
     ctx.stroke();
 
-    // braço direito + cajado
+    // braço direito + arma
     ctx.save();
     ctx.translate(8, -25);
     ctx.rotate(-0.1 + wind * 0.55);
@@ -2299,29 +2348,49 @@
     ctx.moveTo(0, 0);
     ctx.lineTo(5, 9);
     ctx.stroke();
-    // cajado
-    ctx.strokeStyle = '#5a4630';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(8, 15);
-    ctx.lineTo(8, -22);
-    ctx.stroke();
-    // orbe
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const og = ctx.createRadialGradient(8, -25, 0, 8, -25, 11);
-    og.addColorStop(0, `rgba(${orbRgb},.95)`);
-    og.addColorStop(0.45, `rgba(${orbMid},.6)`);
-    og.addColorStop(1, `rgba(${orbOuter},0)`);
-    ctx.fillStyle = og;
-    ctx.beginPath();
-    ctx.arc(8, -25, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = orbCore;
-    ctx.beginPath();
-    ctx.arc(8, -25, 3, 0, Math.PI * 2);
-    ctx.fill();
+    if (style.scythe) {
+      // foice da Morte
+      ctx.strokeStyle = '#4a3a2a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(8, 18);
+      ctx.lineTo(8, -26);
+      ctx.stroke();
+      ctx.fillStyle = '#b8c8b8';
+      ctx.beginPath();
+      ctx.moveTo(8, -26);
+      ctx.quadraticCurveTo(22, -35, 31, -25);
+      ctx.quadraticCurveTo(22, -29, 10, -22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#e8fff0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else {
+      // cajado
+      ctx.strokeStyle = '#5a4630';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(8, 15);
+      ctx.lineTo(8, -22);
+      ctx.stroke();
+      // orbe
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const og = ctx.createRadialGradient(8, -25, 0, 8, -25, 11);
+      og.addColorStop(0, `rgba(${orbRgb},.95)`);
+      og.addColorStop(0.45, `rgba(${orbMid},.6)`);
+      og.addColorStop(1, `rgba(${orbOuter},0)`);
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.arc(8, -25, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = orbCore;
+      ctx.beginPath();
+      ctx.arc(8, -25, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
 
     // runas flutuantes
@@ -2517,6 +2586,11 @@
       cloak: '#4a1418', trim: '#c9a24a', inner: '#6a1e1e', hood: '#2a0a0c',
       aura: '255,120,70', orb: '255,220,150', orbMid: '255,150,70',
       orbOuter: '180,50,20', orbCore: '#ffe8b0', crown: true
+    });
+    else if (e.type === 'death') drawNecromancer(ctx, cam, e, time, {
+      cloak: '#1c2a22', trim: '#8fb89a', inner: '#26382c', hood: '#101a14',
+      aura: '150,235,180', orb: '210,255,220', orbMid: '120,220,150',
+      orbOuter: '40,120,70', orbCore: '#e8fff0', scythe: true
     });
     else if (e.type === 'wraith') drawWraith(ctx, cam, e, time);
     else if (e.type === 'ghoul') drawSkeleton(ctx, cam, e, time, 'claw', { bone: '#a9b892', dark: '#6f7d5f', eye: 'rgba(150,235,120,.9)', scale: 0.94 });

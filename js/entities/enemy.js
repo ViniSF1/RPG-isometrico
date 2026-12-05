@@ -4,11 +4,11 @@
   const U = RPG.Utils;
 
   // Dificuldade fixa por andar: cada inimigo tem seu próprio nível.
-  // Igreja 1–2, catacumbas 4–5, cripta 5–6, ossuário 7–8 e trono 9–10.
-  // O nível do inimigo não acompanha o jogador, então andares antigos ficam
-  // mais fáceis com a evolução do personagem, sem risco de travar o progresso.
+  // Igreja 1–2, catacumbas 4–5, cripta 5–6, ossuário 7–8, trono 9–10,
+  // vale 11–12 e abismo 13–14. O nível do inimigo não acompanha o jogador,
+  // então andares antigos ficam mais fáceis com a evolução do personagem.
   // O ouro foi apertado de propósito: a arma penúltima exige limpar o
-  // ossuário, e a última só fica confortável depois do trono.
+  // ossuário, e a última só fica confortável depois do trono ou do vale.
   const TIERS = {
     1: { hp: 44, dmg: [5, 8], xp: 26, gold: [5, 8] },
     2: { hp: 58, dmg: [7, 11], xp: 36, gold: [7, 11] },
@@ -19,7 +19,11 @@
     7: { hp: 178, dmg: [19, 27], xp: 114, gold: [22, 34] },
     8: { hp: 212, dmg: [22, 31], xp: 138, gold: [26, 40] },
     9: { hp: 252, dmg: [26, 36], xp: 166, gold: [34, 50] },
-    10: { hp: 296, dmg: [30, 42], xp: 196, gold: [40, 60] }
+    10: { hp: 296, dmg: [30, 42], xp: 196, gold: [40, 60] },
+    11: { hp: 340, dmg: [34, 48], xp: 226, gold: [46, 68] },
+    12: { hp: 392, dmg: [38, 54], xp: 260, gold: [52, 78] },
+    13: { hp: 448, dmg: [42, 60], xp: 298, gold: [60, 88] },
+    14: { hp: 508, dmg: [46, 66], xp: 340, gold: [68, 100] }
   };
 
   const TYPE_NAMES = {
@@ -27,6 +31,7 @@
     archer: 'Esqueleto Arqueiro',
     necromancer: 'Necromante',
     lichking: 'Rei Lich',
+    death: 'A Morte',
     ghoul: 'Carniçal',
     wraith: 'Espectro',
     boneknight: 'Cavaleiro de Ossos'
@@ -38,7 +43,8 @@
       this.name = spawn.name || TYPE_NAMES[this.type] || 'Esqueleto';
       this.x = spawn.x;
       this.y = spawn.y;
-      this.radius = this.type === 'lichking' ? 0.38
+      this.radius = this.type === 'death' ? 0.42
+        : this.type === 'lichking' ? 0.38
         : this.type === 'necromancer' ? 0.32
         : this.type === 'boneknight' ? 0.34
         : this.type === 'wraith' ? 0.30
@@ -46,7 +52,7 @@
         : 0.29;
 
       // nível próprio do inimigo, definido no mapa (não escala com o jogador)
-      const lvl = Math.max(1, Math.min(10, Math.round(spawn.level || 1)));
+      const lvl = Math.max(1, Math.min(14, Math.round(spawn.level || 1)));
       const tier = TIERS[lvl] || {
         hp: 18 + lvl * 14,
         dmg: [4 + lvl * 2, 6 + Math.round(lvl * 2.4)],
@@ -93,25 +99,25 @@
         this.attackSpeed = Math.max(1.25, 2.05 - lvl * 0.05);
         this.aggroRadius = 9.2;
         this.ranged = true;
-      } else if (this.type === 'necromancer' || this.type === 'lichking') {
-        // Chefes: o Necromante fecha a cripta; o Rei Lich fecha o jogo.
-        const finalBoss = this.type === 'lichking';
-        this.maxHp = Math.round(this.maxHp * (finalBoss ? 2.7 : 2.3));
-        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * (finalBoss ? 1.2 : 1.15))));
+      } else if (this.type === 'necromancer' || this.type === 'lichking' || this.type === 'death') {
+        // Chefes: Necromante (cripta), Rei Lich (trono) e A Morte (abismo).
+        const rank = this.type === 'death' ? 3 : this.type === 'lichking' ? 2 : 1;
+        this.maxHp = Math.round(this.maxHp * [0, 2.3, 2.7, 3.2][rank]);
+        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * [0, 1.15, 1.2, 1.3][rank])));
         this.speed = 1.65 + lvl * 0.02;
-        this.range = 6.4;
-        this.preferredRange = 5.4;
-        this.attackSpeed = finalBoss ? 1.95 : 2.15;
-        this.aggroRadius = 11;
+        this.range = rank === 3 ? 6.8 : 6.4;
+        this.preferredRange = rank === 3 ? 5.8 : 5.4;
+        this.attackSpeed = [0, 2.15, 1.95, 1.75][rank];
+        this.aggroRadius = rank === 3 ? 12 : 11;
         this.ranged = true;
         this.isBoss = true;
-        this.summonCap = finalBoss ? 3 : 2;
-        this.summonCooldown = finalBoss ? 8 : 10;
+        this.summonCap = [0, 2, 3, 4][rank];
+        this.summonCooldown = [0, 10, 8, 6][rank];
         this.summonTimer = 3.5;
-        this.blinkCooldown = finalBoss ? 4 : 5;
-        this.boneRainTimer = finalBoss ? 5 : 7;
-        this.xp = Math.round(this.xp * (finalBoss ? 3.6 : 3));
-        this.gold = finalBoss ? [140, 200] : [55, 80];
+        this.blinkCooldown = [0, 5, 4, 3.5][rank];
+        this.boneRainTimer = [0, 7, 5, 4.5][rank];
+        this.xp = Math.round(this.xp * [0, 3, 3.6, 4.2][rank]);
+        this.gold = rank === 3 ? [260, 360] : rank === 2 ? [140, 200] : [55, 80];
       } else if (this.type === 'ghoul') {
         // Carniçal: rápido, frágil e agressivo.
         this.maxHp = Math.round(this.maxHp * 0.82);
@@ -178,6 +184,7 @@
       this.windupTime = this.type === 'archer' ? 0.5
         : this.type === 'necromancer' ? 0.6
         : this.type === 'lichking' ? 0.55
+        : this.type === 'death' ? 0.5
         : this.type === 'boneknight' ? 0.52
         : this.type === 'wraith' ? 0.55
         : this.type === 'ghoul' ? 0.3
@@ -287,7 +294,7 @@
       if (!this.aggro) return;
 
       if (this.type === 'archer') this.updateArcher(dt, game, player, d, canSee);
-      else if (this.type === 'necromancer' || this.type === 'lichking') this.updateNecromancer(dt, game, player, d, canSee);
+      else if (this.type === 'necromancer' || this.type === 'lichking' || this.type === 'death') this.updateNecromancer(dt, game, player, d, canSee);
       else if (this.type === 'wraith') this.updateWraith(dt, game, player, d, canSee);
       else this.updateMelee(dt, game, player, d, canSee);
     }
@@ -487,16 +494,18 @@
       this.summonTimer = Math.min(this.summonTimer, 1.2);
       this.boneRainTimer = Math.min(this.boneRainTimer, phase === 3 ? 1.6 : 2.4);
       this.blinkCooldown = Math.min(this.blinkCooldown, 1.0);
-      const bossName = this.type === 'lichking' ? 'O Rei Lich' : 'O Necromante';
+      const bossName = this.type === 'death' ? 'A Morte' : this.type === 'lichking' ? 'O Rei Lich' : 'O Necromante';
       game.ui.log(
         phase === 2
-          ? `${bossName} ergue a mão: o chão treme!`
+          ? (this.type === 'death' ? `${bossName} ergue a foice: o abismo treme!` : `${bossName} ergue a mão: o chão treme!`)
           : `${bossName} entra em fúria!`,
         'bad'
       );
       game.ui.toast(phase === 2 ? `${bossName} desperta seu poder.` : `${bossName} está enfurecido!`);
       game.spawnParticles(this.x, this.y, {
-        count: 32, color: '#c48aff', color2: '#5a2f8a',
+        count: 32,
+        color: this.type === 'death' ? '#c8e8c0' : '#c48aff',
+        color2: this.type === 'death' ? '#3a6a4a' : '#5a2f8a',
         speed: 3.1, life: 0.9, size: 3, z: 24, gravity: -16, glow: true
       });
       game.shake(5.5, 0.32);
@@ -543,7 +552,7 @@
 
     castBoneRain(game, player) {
       const base = this.phase === 3 ? [30, 38] : [24, 31];
-      const mult = this.type === 'lichking' ? 1.25 : 1;
+      const mult = this.type === 'death' ? 1.35 : this.type === 'lichking' ? 1.25 : 1;
       game.effects.push({
         type: 'bone_rain',
         x: player.x,
@@ -553,7 +562,7 @@
         maxLife: 1.15,
         damage: base.map((v) => Math.round(v * mult)),
         slow: 3,
-        color: '#b07ae0',
+        color: this.type === 'death' ? '#c8e8c0' : '#b07ae0',
         impacted: false
       });
       RPG.Audio.play('secret');
@@ -599,14 +608,18 @@
         spawned++;
 
         game.spawnParticles(x, y, {
-          count: 10, color: '#b07ae0', color2: '#6a3aa8',
+          count: 10,
+          color: this.type === 'death' ? '#9fe8b0' : '#b07ae0',
+          color2: this.type === 'death' ? '#3a6a4a' : '#6a3aa8',
           speed: 1.6, life: 0.5, size: 2.4, z: 16, gravity: -20, glow: true
         });
       }
 
       if (spawned) {
         game.spawnParticles(this.x, this.y, {
-          count: 18, color: '#b07ae0', color2: '#5a2f8a',
+          count: 18,
+          color: this.type === 'death' ? '#9fe8b0' : '#b07ae0',
+          color2: this.type === 'death' ? '#1a3a2a' : '#5a2f8a',
           speed: 2.1, life: 0.7, size: 2.8, z: 20, gravity: -24, glow: true
         });
         game.ui.log(`${this.name} ergue esqueletos arqueiros!`, 'combat');
