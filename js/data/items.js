@@ -49,7 +49,7 @@
     },
     sword_iron: {
       id: 'sword_iron', name: 'Espada de Ferro', type: 'weapon', icon: 'sword',
-      price: 140, stack: false, class: 'warrior', color: '#c9b18d',
+      price: 120, stack: false, class: 'warrior', color: '#c9b18d',
       desc: 'Ferro batido com cuidado. Corta melhor que a antiga.',
       bonus: { damage: 5 },
       stats: [{ label: 'Dano', value: '+5' }]
@@ -63,14 +63,14 @@
     },
     sword_runic: {
       id: 'sword_runic', name: 'Espada Rúnica', type: 'weapon', icon: 'sword',
-      price: 820, stack: false, class: 'warrior', color: '#a9c6e8',
+      price: 950, stack: false, class: 'warrior', color: '#a9c6e8',
       desc: 'Runas azuis percorrem a lâmina e cortam como gelo.',
       bonus: { damage: 14 },
       stats: [{ label: 'Dano', value: '+14' }]
     },
     sword_dragon: {
       id: 'sword_dragon', name: 'Espada do Dragão', type: 'weapon', icon: 'sword',
-      price: 1700, stack: false, class: 'warrior', color: '#e8a05a',
+      price: 2100, stack: false, class: 'warrior', color: '#e8a05a',
       desc: 'Forjada com escamas de dragão. A guarda ainda parece quente.',
       bonus: { damage: 22 },
       stats: [{ label: 'Dano', value: '+22' }]
@@ -85,7 +85,7 @@
     },
     bow_hunter: {
       id: 'bow_hunter', name: 'Arco de Caça', type: 'weapon', icon: 'bow',
-      price: 140, stack: false, class: 'archer', color: '#a8c08a',
+      price: 120, stack: false, class: 'archer', color: '#a8c08a',
       desc: 'Um arco mais firme, feito para longas distâncias.',
       bonus: { damage: 5 },
       stats: [{ label: 'Dano', value: '+5' }]
@@ -99,14 +99,14 @@
     },
     bow_composite: {
       id: 'bow_composite', name: 'Arco Composto', type: 'weapon', icon: 'bow',
-      price: 800, stack: false, class: 'archer', color: '#b7d18a',
+      price: 950, stack: false, class: 'archer', color: '#b7d18a',
       desc: 'Madeira, osso e tendão. Dispara com força surpreendente.',
       bonus: { damage: 14 },
       stats: [{ label: 'Dano', value: '+14' }]
     },
     bow_storm: {
       id: 'bow_storm', name: 'Arco da Tempestade', type: 'weapon', icon: 'bow',
-      price: 1650, stack: false, class: 'archer', color: '#8fd0e8',
+      price: 2100, stack: false, class: 'archer', color: '#8fd0e8',
       desc: 'Quando a corda é puxada, o ar cheira a chuva.',
       bonus: { damage: 22 },
       stats: [{ label: 'Dano', value: '+22' }]
@@ -121,7 +121,7 @@
     },
     staff_oak: {
       id: 'staff_oak', name: 'Cajado de Carvalho', type: 'weapon', icon: 'staff',
-      price: 140, stack: false, class: 'mage', color: '#a9b8d8',
+      price: 120, stack: false, class: 'mage', color: '#a9b8d8',
       desc: 'Madeira escura e pesada, com veios que brilham.',
       bonus: { damage: 5 },
       stats: [{ label: 'Dano', value: '+5' }]
@@ -135,14 +135,14 @@
     },
     staff_crystal: {
       id: 'staff_crystal', name: 'Cajado de Cristal', type: 'weapon', icon: 'staff',
-      price: 820, stack: false, class: 'mage', color: '#9fd8ff',
+      price: 950, stack: false, class: 'mage', color: '#9fd8ff',
       desc: 'Um cristal puro no topo canaliza magia sem hesitar.',
       bonus: { damage: 14 },
       stats: [{ label: 'Dano', value: '+14' }]
     },
     staff_void: {
       id: 'staff_void', name: 'Cajado do Vazio', type: 'weapon', icon: 'staff',
-      price: 1700, stack: false, class: 'mage', color: '#c8a0ff',
+      price: 2100, stack: false, class: 'mage', color: '#c8a0ff',
       desc: 'A luz ao redor do cristal parece ser engolida pela madeira negra.',
       bonus: { damage: 22 },
       stats: [{ label: 'Dano', value: '+22' }]

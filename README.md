@@ -24,9 +24,10 @@ Protótipo jogável em JavaScript puro, inspirado em Diablo 1. Sem build, sem de
 5. Uma escada se abre no **centro da nave**: desça para as **catacumbas**.
 6. As catacumbas têm quatro câmaras laterais, doze esqueletos e a escada de volta para a igreja.
 7. Ao limpar as catacumbas, a passagem para a **Cripta Profunda** se abre ao norte. Derrote o **Necromante** para revelar a escada do **Ossuário Profundo**.
-8. O Ossuário é o andar mais difícil: carniçais, espectros e cavaleiros de ossos, sem chefe.
-9. Cada nível concede **1 ponto de atributo** para distribuir entre **INT**, **DEX** e **STR**.
-10. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP**, **atributos** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
+8. O Ossuário é o penúltimo andar: carniçais, espectros e cavaleiros de ossos, sem chefe.
+9. Ao limpar o Ossuário, uma escada dourada desce ao **Trono de Ossos** (Nv 9–10). Lá o **Rei Lich** comanda a última guarda; derrotá-lo conquista a dungeon.
+10. Cada nível concede **1 ponto de atributo** para distribuir entre **INT**, **DEX** e **STR**.
+11. Ao morrer, o personagem renasce na vila mantendo **ouro**, **nível/XP**, **atributos** e **arma/armadura equipadas**; todos os outros itens do inventário são perdidos.
 
 ## Controles
 
@@ -74,7 +75,7 @@ js/
   data/
     classes.js        atributos e habilidades das três classes
     items.js          armas, armaduras, poções e o crucifixo
-    maps.js           vila ampliada, igreja e catacumbas
+    maps.js           vila, igreja, catacumbas, cripta, ossuário e trono
   entities/
     player.js         movimento, combate, atributos, inventário e equipamento
     enemy.js          esqueletos e IA simples
@@ -101,11 +102,13 @@ js/
 - Ao pegar o crucifixo, a escadaria se abre no **centro da nave** da igreja.
 - O crucifixo é um item de missão e **não pode ser vendido**.
 - Cada vendedor mostra apenas itens úteis para a classe escolhida.
-- A vila mede 40×34 tiles, as catacumbas 34×26, a cripta 48×36 e o ossuário 46×36.
-- Regras de morte (roguelike): mantêm-se ouro, nível/XP, atributos e equipamento; o inventário é esvaziado e o progresso da igreja, catacumbas, cripta e ossuário reinicia.
+- A vila mede 40×34 tiles, as catacumbas 34×26, a cripta 48×36, o ossuário 46×36 e o trono 52×40.
+- Regras de morte (roguelike): mantêm-se ouro, nível/XP, atributos e equipamento; o inventário é esvaziado e o progresso da igreja, catacumbas, cripta, ossuário e trono reinicia.
 - O ataque básico é manual: cada clique no inimigo desfere um golpe (o herói se aproxima se estiver fora de alcance) e é possível atacar sem parar de andar.
 - Ao subir de nível, o personagem recupera **50% da vida e da mana máximas** e ganha **1 ponto de atributo**. O painel de atributos não abre sozinho: use **K** quando quiser distribuir os pontos.
 - As habilidades custam mais mana.
-- Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5, a cripta Nv 5–6 e o ossuário Nv 7–8. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
+- Cada andar tem dificuldade fixa: a igreja usa esqueletos Nv 1–2, as catacumbas Nv 4–5, a cripta Nv 5–6, o ossuário Nv 7–8 e o trono Nv 9–10. O nível do inimigo não acompanha o jogador, então andares antigos ficam mais fáceis conforme você evolui.
 - O Ossuário introduz três inimigos: o **Carniçal** (rápido e frágil), o **Espectro** (conjurador que mantém distância) e o **Cavaleiro de Ossos** (lento e resistente).
+- O Trono de Ossos é o desafio final: reúne os três inimigos do ossuário em níveis 9–10 e adiciona o **Rei Lich**, um chefe que invoca arqueiros, teleporta e castiga com chuva de ossos.
+- Repetir um andar já limpo rende apenas **35% do ouro e do XP** dos inimigos, para desestimular farming por reentrada. A arma penúltima exige limpar o ossuário, e a última só fica acessível depois do trono e de mais algumas descidas.
 - O jogo funciona offline e não usa `fetch`, módulos ES ou qualquer etapa de compilação.

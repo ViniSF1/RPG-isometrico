@@ -4,24 +4,29 @@
   const U = RPG.Utils;
 
   // Dificuldade fixa por andar: cada inimigo tem seu próprio nível.
-  // Igreja 1–2, catacumbas 4–5, cripta 5–6, ossuário 7–8. O nível do
-  // inimigo não acompanha o jogador, então andares antigos ficam mais
-  // fáceis com a evolução do personagem, sem risco de travar o progresso.
+  // Igreja 1–2, catacumbas 4–5, cripta 5–6, ossuário 7–8 e trono 9–10.
+  // O nível do inimigo não acompanha o jogador, então andares antigos ficam
+  // mais fáceis com a evolução do personagem, sem risco de travar o progresso.
+  // O ouro foi apertado de propósito: a arma penúltima exige limpar o
+  // ossuário, e a última só fica confortável depois do trono.
   const TIERS = {
-    1: { hp: 44, dmg: [5, 8], xp: 26, gold: [6, 10] },
-    2: { hp: 58, dmg: [7, 11], xp: 36, gold: [9, 15] },
-    3: { hp: 72, dmg: [9, 13], xp: 46, gold: [12, 20] },
-    4: { hp: 92, dmg: [11, 16], xp: 58, gold: [16, 26] },
-    5: { hp: 118, dmg: [14, 20], xp: 72, gold: [20, 32] },
-    6: { hp: 148, dmg: [16, 23], xp: 92, gold: [26, 40] },
-    7: { hp: 178, dmg: [19, 27], xp: 114, gold: [32, 50] },
-    8: { hp: 212, dmg: [22, 31], xp: 138, gold: [40, 62] }
+    1: { hp: 44, dmg: [5, 8], xp: 26, gold: [5, 8] },
+    2: { hp: 58, dmg: [7, 11], xp: 36, gold: [7, 11] },
+    3: { hp: 72, dmg: [9, 13], xp: 46, gold: [9, 14] },
+    4: { hp: 92, dmg: [11, 16], xp: 58, gold: [12, 18] },
+    5: { hp: 118, dmg: [14, 20], xp: 72, gold: [15, 23] },
+    6: { hp: 148, dmg: [16, 23], xp: 92, gold: [18, 28] },
+    7: { hp: 178, dmg: [19, 27], xp: 114, gold: [22, 34] },
+    8: { hp: 212, dmg: [22, 31], xp: 138, gold: [26, 40] },
+    9: { hp: 252, dmg: [26, 36], xp: 166, gold: [34, 50] },
+    10: { hp: 296, dmg: [30, 42], xp: 196, gold: [40, 60] }
   };
 
   const TYPE_NAMES = {
     skeleton: 'Esqueleto',
     archer: 'Esqueleto Arqueiro',
     necromancer: 'Necromante',
+    lichking: 'Rei Lich',
     ghoul: 'Carniçal',
     wraith: 'Espectro',
     boneknight: 'Cavaleiro de Ossos'
@@ -33,14 +38,15 @@
       this.name = spawn.name || TYPE_NAMES[this.type] || 'Esqueleto';
       this.x = spawn.x;
       this.y = spawn.y;
-      this.radius = this.type === 'necromancer' ? 0.32
+      this.radius = this.type === 'lichking' ? 0.38
+        : this.type === 'necromancer' ? 0.32
         : this.type === 'boneknight' ? 0.34
         : this.type === 'wraith' ? 0.30
         : this.type === 'ghoul' ? 0.28
         : 0.29;
 
       // nível próprio do inimigo, definido no mapa (não escala com o jogador)
-      const lvl = Math.max(1, Math.min(9, Math.round(spawn.level || 1)));
+      const lvl = Math.max(1, Math.min(10, Math.round(spawn.level || 1)));
       const tier = TIERS[lvl] || {
         hp: 18 + lvl * 14,
         dmg: [4 + lvl * 2, 6 + Math.round(lvl * 2.4)],
@@ -61,6 +67,8 @@
       this.ranged = false;
       this.preferredRange = 0;
       this.summonedBy = spawn.summonedBy || null;
+      // Andares já limpos rendem menos ouro/XP ao serem repetidos.
+      this.rewardMult = spawn.rewardMult != null ? spawn.rewardMult : 1;
       this.summonCap = 0;
       this.summonCooldown = 0;
       this.summonTimer = 0;
@@ -85,24 +93,25 @@
         this.attackSpeed = Math.max(1.25, 2.05 - lvl * 0.05);
         this.aggroRadius = 9.2;
         this.ranged = true;
-      } else if (this.type === 'necromancer') {
-        // Chefe da cripta: mais vida, alcance e pressão que um esqueleto.
-        this.maxHp = Math.round(this.maxHp * 2.3);
-        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * 1.15)));
+      } else if (this.type === 'necromancer' || this.type === 'lichking') {
+        // Chefes: o Necromante fecha a cripta; o Rei Lich fecha o jogo.
+        const finalBoss = this.type === 'lichking';
+        this.maxHp = Math.round(this.maxHp * (finalBoss ? 2.7 : 2.3));
+        this.damage = this.damage.map((v) => Math.max(1, Math.round(v * (finalBoss ? 1.2 : 1.15))));
         this.speed = 1.65 + lvl * 0.02;
         this.range = 6.4;
         this.preferredRange = 5.4;
-        this.attackSpeed = 2.15;
+        this.attackSpeed = finalBoss ? 1.95 : 2.15;
         this.aggroRadius = 11;
         this.ranged = true;
         this.isBoss = true;
-        this.summonCap = 2;
-        this.summonCooldown = 10;
+        this.summonCap = finalBoss ? 3 : 2;
+        this.summonCooldown = finalBoss ? 8 : 10;
         this.summonTimer = 3.5;
-        this.blinkCooldown = 5;
-        this.boneRainTimer = 7;
-        this.xp = Math.round(this.xp * 3);
-        this.gold = [70, 100];
+        this.blinkCooldown = finalBoss ? 4 : 5;
+        this.boneRainTimer = finalBoss ? 5 : 7;
+        this.xp = Math.round(this.xp * (finalBoss ? 3.6 : 3));
+        this.gold = finalBoss ? [140, 200] : [55, 80];
       } else if (this.type === 'ghoul') {
         // Carniçal: rápido, frágil e agressivo.
         this.maxHp = Math.round(this.maxHp * 0.82);
@@ -149,6 +158,15 @@
         this.gold = [0, 0];
       }
 
+      // Repetir um andar já limpo rende 35% do ouro e do XP.
+      if (this.rewardMult !== 1) {
+        this.xp = Math.max(1, Math.round(this.xp * this.rewardMult));
+        this.gold = [
+          Math.max(0, Math.round(this.gold[0] * this.rewardMult)),
+          Math.max(0, Math.round(this.gold[1] * this.rewardMult))
+        ];
+      }
+
       this.hp = this.maxHp;
 
       this.dead = false;
@@ -159,6 +177,7 @@
       this.winding = 0;
       this.windupTime = this.type === 'archer' ? 0.5
         : this.type === 'necromancer' ? 0.6
+        : this.type === 'lichking' ? 0.55
         : this.type === 'boneknight' ? 0.52
         : this.type === 'wraith' ? 0.55
         : this.type === 'ghoul' ? 0.3
@@ -268,7 +287,7 @@
       if (!this.aggro) return;
 
       if (this.type === 'archer') this.updateArcher(dt, game, player, d, canSee);
-      else if (this.type === 'necromancer') this.updateNecromancer(dt, game, player, d, canSee);
+      else if (this.type === 'necromancer' || this.type === 'lichking') this.updateNecromancer(dt, game, player, d, canSee);
       else if (this.type === 'wraith') this.updateWraith(dt, game, player, d, canSee);
       else this.updateMelee(dt, game, player, d, canSee);
     }
@@ -468,13 +487,14 @@
       this.summonTimer = Math.min(this.summonTimer, 1.2);
       this.boneRainTimer = Math.min(this.boneRainTimer, phase === 3 ? 1.6 : 2.4);
       this.blinkCooldown = Math.min(this.blinkCooldown, 1.0);
+      const bossName = this.type === 'lichking' ? 'O Rei Lich' : 'O Necromante';
       game.ui.log(
         phase === 2
-          ? 'O Necromante ergue a mão: a cripta treme!'
-          : 'O Necromante entra em fúria!',
+          ? `${bossName} ergue a mão: o chão treme!`
+          : `${bossName} entra em fúria!`,
         'bad'
       );
-      game.ui.toast(phase === 2 ? 'O Necromante desperta seu poder.' : 'O Necromante está enfurecido!');
+      game.ui.toast(phase === 2 ? `${bossName} desperta seu poder.` : `${bossName} está enfurecido!`);
       game.spawnParticles(this.x, this.y, {
         count: 32, color: '#c48aff', color2: '#5a2f8a',
         speed: 3.1, life: 0.9, size: 3, z: 24, gravity: -16, glow: true
@@ -522,6 +542,8 @@
     }
 
     castBoneRain(game, player) {
+      const base = this.phase === 3 ? [30, 38] : [24, 31];
+      const mult = this.type === 'lichking' ? 1.25 : 1;
       game.effects.push({
         type: 'bone_rain',
         x: player.x,
@@ -529,7 +551,7 @@
         radius: 1.75,
         life: 1.15,
         maxLife: 1.15,
-        damage: this.phase === 3 ? [30, 38] : [24, 31],
+        damage: base.map((v) => Math.round(v * mult)),
         slow: 3,
         color: '#b07ae0',
         impacted: false
@@ -587,7 +609,7 @@
           count: 18, color: '#b07ae0', color2: '#5a2f8a',
           speed: 2.1, life: 0.7, size: 2.8, z: 20, gravity: -24, glow: true
         });
-        game.ui.log('O Necromante ergue esqueletos arqueiros!', 'combat');
+        game.ui.log(`${this.name} ergue esqueletos arqueiros!`, 'combat');
         RPG.Audio.play('secret');
       }
     }

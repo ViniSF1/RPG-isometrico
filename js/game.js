@@ -38,12 +38,15 @@
     cryptUnlocked: false,
     cryptCleared: false,
     ossuaryCleared: false,
+    throneCleared: false,
     defeatedChurch: false,
     defeatedCatacombs: false,
     defeatedCrypt: false,
     defeatedOssuary: false,
+    defeatedThrone: false,
     enteredCrypt: false,
     enteredOssuary: false,
+    enteredThrone: false,
     hasCrucifix: false,
     stairs: [],
     lootFullTimer: 0,
@@ -84,12 +87,15 @@
       this.cryptUnlocked = false;
       this.cryptCleared = false;
       this.ossuaryCleared = false;
+      this.throneCleared = false;
       this.defeatedChurch = false;
       this.defeatedCatacombs = false;
       this.defeatedCrypt = false;
       this.defeatedOssuary = false;
+      this.defeatedThrone = false;
       this.enteredCrypt = false;
       this.enteredOssuary = false;
+      this.enteredThrone = false;
       this.hasCrucifix = false;
       this.stairs = [];
 
@@ -110,7 +116,17 @@
       this.map = map;
       this.mapId = id;
 
-      this.enemies = (map.enemies || []).map((spawn) => new RPG.Enemy(spawn));
+      // Andares já limpos continuam com inimigos, mas rendem menos ouro/XP.
+      // Isso evita farmar o mesmo andar indefinidamente para comprar a arma final.
+      const clearedFloor =
+        (id === 'church' && this.defeatedChurch) ||
+        (id === 'catacombs' && this.defeatedCatacombs) ||
+        (id === 'crypt' && this.defeatedCrypt) ||
+        (id === 'ossuary' && this.defeatedOssuary) ||
+        (id === 'throne' && this.defeatedThrone);
+      this.enemies = (map.enemies || []).map((spawn) => new RPG.Enemy(
+        clearedFloor ? Object.assign({}, spawn, { rewardMult: 0.35 }) : spawn
+      ));
       this.projectiles = [];
       this.drops = [];
       this.particles = [];
@@ -139,6 +155,7 @@
       this.catacombsCleared = false;
       this.cryptCleared = false;
       this.ossuaryCleared = false;
+      this.throneCleared = false;
       // O crucifixo fica no inventário, então a passagem continua revelada
       // mesmo ao sair e voltar para a igreja.
       this.hasCrucifix = !!(p && p.inventory && p.countItem('crucifix') > 0);
@@ -150,6 +167,7 @@
 
       if (id === 'crypt') this.enteredCrypt = true;
       if (id === 'ossuary') this.enteredOssuary = true;
+      if (id === 'throne') this.enteredThrone = true;
 
       // A passagem para a cripta, uma vez aberta, permanece aberta
       // mesmo que o jogador volte às catacumbas.
@@ -157,6 +175,8 @@
       // A escada do Ossuário permanece aberta durante a mesma vida,
       // mesmo que o jogador volte à cripta.
       if (id === 'crypt' && this.defeatedCrypt) this.openOssuaryStairs(true);
+      // O trono permanece acessível depois que o ossuário é limpo.
+      if (id === 'ossuary' && this.defeatedOssuary) this.openThroneStairs(true);
 
       this.camera.setMap(map);
       this.camera.snapTo(p.x, p.y);
@@ -195,7 +215,9 @@
         } else if (id === 'crypt') {
           this.ui.log(from === 'ossuary' ? 'Você voltou à Cripta Profunda.' : 'Você desceu para a Cripta Profunda.', 'combat');
         } else if (id === 'ossuary') {
-          this.ui.log('Você desceu ao Ossuário Profundo.', 'combat');
+          this.ui.log(from === 'throne' ? 'Você voltou ao Ossuário Profundo.' : 'Você desceu ao Ossuário Profundo.', 'combat');
+        } else if (id === 'throne') {
+          this.ui.log('Você desceu ao Trono de Ossos. O ar está pesado.', 'combat');
         } else {
           this.ui.log('Você voltou à vila.', 'good');
         }
@@ -231,6 +253,15 @@
         this.goTo('ossuary', null);
       } else if (portal.type === 'return_crypt') {
         this.goTo('crypt', { x: 24, y: 30.5 });
+      } else if (portal.type === 'throne') {
+        if (!this.defeatedOssuary) {
+          this.ui.toast('A escada está selada. Limpe o Ossuário Profundo.');
+          RPG.Audio.play('error');
+          return;
+        }
+        this.goTo('throne', null);
+      } else if (portal.type === 'return_ossuary') {
+        this.goTo('ossuary', { x: 22, y: 5.0 });
       }
     },
 
@@ -391,6 +422,37 @@
       }
     },
 
+    // Abre a escada do Trono de Ossos quando o Ossuário é limpo.
+    openThroneStairs(silent) {
+      if (!this.map || this.mapId !== 'ossuary' || !this.defeatedOssuary) return;
+      const hasPortal = this.map.portals.some((p) => p.type === 'throne');
+      if (!hasPortal) {
+        this.map.portals.push({
+          type: 'throne',
+          x: 21, y: 2, w: 2, h: 1,
+          label: 'Descer ao Trono de Ossos',
+          approach: { x: 22, y: 4.2 }
+        });
+      }
+      const hasProp = this.map.props.some((p) => p.type === 'stairwell' && p.x === 21 && p.y === 1);
+      if (!hasProp) {
+        this.map.props.push({ type: 'stairwell', dir: 'down', x: 21, y: 1, w: 2, h: 3, blocking: false });
+      }
+      if (this.map.lights && !this.map.lights.some((l) => l.type === 'throne_gate')) {
+        this.map.lights.push({ x: 22, y: 2.6, r: 4.0, color: '#ffb060', type: 'throne_gate', seed: 1901 });
+      }
+      this.portalCooldown = Math.max(this.portalCooldown, 1.6);
+      if (!silent) {
+        this.ui.log('Ossuário limpo: uma escada dourada desce ainda mais fundo.', 'good');
+        this.ui.toast('O Trono de Ossos se revelou.');
+        this.spawnParticles(22, 3, {
+          count: 26, color: '#ffd08a', color2: '#8a5a2a',
+          speed: 2.2, life: 0.8, size: 2.6, z: 20, gravity: -14, glow: true
+        });
+        RPG.Audio.play('secret');
+      }
+    },
+
     requestAltarLocked() {
       this.ui.toast('Derrote os esqueletos primeiro.');
     },
@@ -451,6 +513,8 @@
 
     /* ---------------- conversa com moradores ---------------- */
     dialogueStage() {
+      if (this.defeatedThrone) return 'throneCleared';
+      if (this.enteredThrone) return 'throne';
       if (this.defeatedOssuary) return 'ossuaryCleared';
       if (this.enteredOssuary) return 'ossuary';
       if (this.defeatedCrypt) return 'cryptCleared';
@@ -1217,6 +1281,18 @@
         this.defeatedOssuary = true;
         this.ui.log('Ossuário Profundo limpo: os mortos voltaram ao silêncio.', 'good');
         this.ui.toast('Ossuário Profundo limpo.');
+        this.openThroneStairs(false);
+      } else if (this.mapId === 'throne') {
+        if (this.throneCleared) return;
+        this.throneCleared = true;
+        this.defeatedThrone = true;
+        this.ui.log('Trono de Ossos limpo: o Rei Lich foi derrotado. A dungeon foi conquistada!', 'good');
+        this.ui.toast('O Rei Lich caiu. Você venceu o Trono de Ossos!');
+        this.spawnParticles(this.player.x, this.player.y, {
+          count: 40, color: '#ffd08a', color2: '#fff0c8',
+          speed: 3.0, life: 1.1, size: 3, z: 26, gravity: -18, glow: true
+        });
+        RPG.Audio.play('level');
       }
     },
 
@@ -1270,12 +1346,15 @@
       this.cryptUnlocked = false;
       this.cryptCleared = false;
       this.ossuaryCleared = false;
+      this.throneCleared = false;
       this.defeatedChurch = false;
       this.defeatedCatacombs = false;
       this.defeatedCrypt = false;
       this.defeatedOssuary = false;
+      this.defeatedThrone = false;
       this.enteredCrypt = false;
       this.enteredOssuary = false;
+      this.enteredThrone = false;
       this.hasCrucifix = false;
       this.stairs = [];
       this.activeVendor = null;

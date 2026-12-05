@@ -433,6 +433,123 @@
     H.flame(ctx, box.Rt.x - 14, box.Rt.y - 6, 0.55, time, 2);
   }
 
+  /* Trono de ossos do Rei Lich: base de pedra, encosto alto e crânio dourado. */
+  function drawThrone(ctx, cam, p, time) {
+    const x = p.x;
+    const y = p.y;
+    const w = p.w || 2;
+    const h = p.h || 2;
+
+    const pts = [
+      H.cornerScreen(x + 0.1, y + 0.1, cam),
+      H.cornerScreen(x + w - 0.1, y + 0.1, cam),
+      H.cornerScreen(x + w - 0.1, y + h - 0.1, cam),
+      H.cornerScreen(x + 0.1, y + h - 0.1, cam)
+    ];
+    const cx = (pts[0].x + pts[2].x) / 2;
+    const cy = (pts[0].y + pts[2].y) / 2;
+    H.shadow(ctx, cx, cy + 6, 74, 18, 0.4);
+
+    const box = H.isoBox(ctx, pts, 22, {
+      left: '#241f2c', right: '#17131e', top: '#3a3346'
+    }, 'rgba(0,0,0,.55)');
+
+    const seat = {
+      x: (box.Tt.x + box.Bt.x) / 2,
+      y: (box.Tt.y + box.Bt.y) / 2
+    };
+    const bw = 40;
+    const bh = 58;
+
+    // encosto
+    const back = [
+      { x: seat.x - bw / 2, y: seat.y - 4 },
+      { x: seat.x + bw / 2, y: seat.y - 4 },
+      { x: seat.x + bw / 2, y: seat.y - 4 - bh },
+      { x: seat.x - bw / 2, y: seat.y - 4 - bh }
+    ];
+    H.poly(ctx, back, '#2b2433', 'rgba(201,168,106,.55)', 2);
+
+    // painel interno e brilho do crânio
+    const panel = [
+      { x: seat.x - bw / 2 + 5, y: seat.y - 9 },
+      { x: seat.x + bw / 2 - 5, y: seat.y - 9 },
+      { x: seat.x + bw / 2 - 5, y: seat.y - 4 - bh + 7 },
+      { x: seat.x - bw / 2 + 5, y: seat.y - 4 - bh + 7 }
+    ];
+    H.poly(ctx, panel, '#1d1724', 'rgba(201,168,106,.28)', 1);
+
+    // braços do trono
+    const armW = 9;
+    const armH = 21;
+    H.poly(ctx, [
+      { x: seat.x - bw / 2 - armW, y: seat.y - 2 },
+      { x: seat.x - bw / 2, y: seat.y - 2 },
+      { x: seat.x - bw / 2, y: seat.y - 2 - armH },
+      { x: seat.x - bw / 2 - armW, y: seat.y - 2 - armH }
+    ], '#3a3346', 'rgba(201,168,106,.4)', 1.5);
+    H.poly(ctx, [
+      { x: seat.x + bw / 2, y: seat.y - 2 },
+      { x: seat.x + bw / 2 + armW, y: seat.y - 2 },
+      { x: seat.x + bw / 2 + armW, y: seat.y - 2 - armH },
+      { x: seat.x + bw / 2, y: seat.y - 2 - armH }
+    ], '#2b2433', 'rgba(201,168,106,.4)', 1.5);
+
+    // crânio no encosto
+    const skullY = seat.y - 4 - bh + 20;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = 0.28 + Math.sin(time * 3.5) * 0.1;
+    const g = ctx.createRadialGradient(seat.x, skullY, 0, seat.x, skullY, 28);
+    g.addColorStop(0, `rgba(255,190,90,${glow})`);
+    g.addColorStop(1, 'rgba(255,150,50,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(seat.x, skullY, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#d8c7a4';
+    ctx.beginPath();
+    ctx.arc(seat.x, skullY, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(seat.x - 5, skullY + 4, 10, 5);
+    ctx.fillStyle = '#241a16';
+    ctx.beginPath();
+    ctx.arc(seat.x - 3, skullY - 1, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(seat.x + 3, skullY - 1, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,120,70,.9)';
+    ctx.beginPath();
+    ctx.arc(seat.x - 3, skullY - 1, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(seat.x + 3, skullY - 1, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // coroa dourada sobre o crânio
+    ctx.fillStyle = '#c9a24a';
+    ctx.beginPath();
+    ctx.moveTo(seat.x - 9, skullY - 7);
+    ctx.lineTo(seat.x - 10, skullY - 16);
+    ctx.lineTo(seat.x - 4, skullY - 11);
+    ctx.lineTo(seat.x, skullY - 18);
+    ctx.lineTo(seat.x + 4, skullY - 11);
+    ctx.lineTo(seat.x + 10, skullY - 16);
+    ctx.lineTo(seat.x + 9, skullY - 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#8a6a2a';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // velas nos braços
+    H.flame(ctx, seat.x - bw / 2 - armW / 2, seat.y - 2 - armH - 5, 0.4, time, 1);
+    H.flame(ctx, seat.x + bw / 2 + armW / 2, seat.y - 2 - armH - 5, 0.4, time, 2);
+  }
+
   /* Escadaria de pedra embutida no piso.
      dir: 'down' desce, degrau a degrau, em direção ao fundo;
      dir: 'up' sobe em direção à luz do andar de cima. */
@@ -1023,6 +1140,7 @@
       case 'column': drawColumn(ctx, cam, p); break;
       case 'pew': drawPew(ctx, cam, p); break;
       case 'altar': drawAltar(ctx, cam, p, time); break;
+      case 'throne': drawThrone(ctx, cam, p, time); break;
       case 'candelabra': drawCandelabra(ctx, cam, p, time); break;
       case 'stairs': drawStairs(ctx, cam, p, time); break;
       case 'stairwell': drawStairwell(ctx, cam, p, time); break;
@@ -2062,7 +2180,18 @@
   /* ============================================================
      NECROMANTE
      ============================================================ */
-  function drawNecromancer(ctx, cam, e, time) {
+  function drawNecromancer(ctx, cam, e, time, style) {
+    style = style || {};
+    const cloak = style.cloak || '#2a1b3e';
+    const trim = style.trim || '#6b4a9a';
+    const inner = style.inner || '#3a2555';
+    const hood = style.hood || '#1e1330';
+    const auraRgb = style.aura || '150,90,220';
+    const orbRgb = style.orb || '225,185,255';
+    const orbMid = style.orbMid || '150,90,230';
+    const orbOuter = style.orbOuter || '90,30,160';
+    const orbCore = style.orbCore || '#d8b6ff';
+
     const s = H.screen(e.x, e.y, cam);
     const flip = (e.facing.x - e.facing.y) < 0 ? -1 : 1;
     H.shadow(ctx, s.x, s.y, 16, 7, 0.36);
@@ -2078,8 +2207,8 @@
     ctx.globalCompositeOperation = 'lighter';
     const aura = 0.12 + Math.sin(time * 3 + e.x) * 0.04;
     const ag = ctx.createRadialGradient(0, -22, 2, 0, -22, 36);
-    ag.addColorStop(0, `rgba(150,90,220,${aura})`);
-    ag.addColorStop(1, 'rgba(70,25,130,0)');
+    ag.addColorStop(0, `rgba(${auraRgb},${aura})`);
+    ag.addColorStop(1, `rgba(${auraRgb},0)`);
     ctx.fillStyle = ag;
     ctx.beginPath();
     ctx.arc(0, -22, 36, 0, Math.PI * 2);
@@ -2087,7 +2216,7 @@
     ctx.restore();
 
     // manto
-    ctx.fillStyle = '#2a1b3e';
+    ctx.fillStyle = cloak;
     ctx.beginPath();
     ctx.moveTo(-10, -2);
     ctx.lineTo(-7, -30);
@@ -2096,12 +2225,12 @@
     ctx.quadraticCurveTo(0, 4, -10, -2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#6b4a9a';
+    ctx.strokeStyle = trim;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
     // faixa interna
-    ctx.fillStyle = '#3a2555';
+    ctx.fillStyle = inner;
     ctx.beginPath();
     ctx.moveTo(-4, -4);
     ctx.lineTo(-3, -28);
@@ -2111,7 +2240,7 @@
     ctx.fill();
 
     // cinto
-    ctx.strokeStyle = '#8a6ab8';
+    ctx.strokeStyle = trim;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-8, -18);
@@ -2123,14 +2252,14 @@
     ctx.fill();
 
     // capuz
-    ctx.fillStyle = '#1e1330';
+    ctx.fillStyle = hood;
     ctx.beginPath();
     ctx.moveTo(-9, -30);
     ctx.quadraticCurveTo(0, -46, 9, -30);
     ctx.quadraticCurveTo(0, -25, -9, -30);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#5a3f88';
+    ctx.strokeStyle = trim;
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
@@ -2142,7 +2271,7 @@
 
     // olhos brilhantes
     const glow = 0.55 + Math.sin(time * 5) * 0.3;
-    ctx.fillStyle = `rgba(196,130,255,${glow})`;
+    ctx.fillStyle = `rgba(${orbRgb},${glow})`;
     ctx.beginPath();
     ctx.arc(-2.3, -34, 1.4, 0, Math.PI * 2);
     ctx.fill();
@@ -2151,7 +2280,7 @@
     ctx.fill();
 
     // braço esquerdo
-    ctx.strokeStyle = '#2a1b3e';
+    ctx.strokeStyle = cloak;
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -2164,7 +2293,7 @@
     ctx.save();
     ctx.translate(8, -25);
     ctx.rotate(-0.1 + wind * 0.55);
-    ctx.strokeStyle = '#2a1b3e';
+    ctx.strokeStyle = cloak;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -2181,15 +2310,15 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const og = ctx.createRadialGradient(8, -25, 0, 8, -25, 11);
-    og.addColorStop(0, 'rgba(225,185,255,.95)');
-    og.addColorStop(0.45, 'rgba(150,90,230,.6)');
-    og.addColorStop(1, 'rgba(90,30,160,0)');
+    og.addColorStop(0, `rgba(${orbRgb},.95)`);
+    og.addColorStop(0.45, `rgba(${orbMid},.6)`);
+    og.addColorStop(1, `rgba(${orbOuter},0)`);
     ctx.fillStyle = og;
     ctx.beginPath();
     ctx.arc(8, -25, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    ctx.fillStyle = '#d8b6ff';
+    ctx.fillStyle = orbCore;
     ctx.beginPath();
     ctx.arc(8, -25, 3, 0, Math.PI * 2);
     ctx.fill();
@@ -2202,12 +2331,34 @@
       const a = time * 1.4 + i * (Math.PI * 2 / 3);
       const rx = Math.cos(a) * 15;
       const ry = -24 + Math.sin(a) * 6;
-      ctx.fillStyle = `rgba(180,110,255,${0.35 + Math.sin(a) * 0.15})`;
+      ctx.fillStyle = `rgba(${auraRgb},${0.35 + Math.sin(a) * 0.15})`;
       ctx.beginPath();
       ctx.arc(rx, ry, 1.6, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
+
+    // coroa do Rei Lich
+    if (style.crown) {
+      ctx.fillStyle = '#c9a24a';
+      ctx.beginPath();
+      ctx.moveTo(-7, -45);
+      ctx.lineTo(-8, -54);
+      ctx.lineTo(-3, -49);
+      ctx.lineTo(0, -57);
+      ctx.lineTo(3, -49);
+      ctx.lineTo(8, -54);
+      ctx.lineTo(7, -45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#8a6a2a';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#ffe8b0';
+      ctx.beginPath();
+      ctx.arc(0, -50, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
 
@@ -2362,6 +2513,11 @@
   function drawEnemy(ctx, cam, e, time) {
     if (e.type === 'archer') drawSkeleton(ctx, cam, e, time, 'bow');
     else if (e.type === 'necromancer') drawNecromancer(ctx, cam, e, time);
+    else if (e.type === 'lichking') drawNecromancer(ctx, cam, e, time, {
+      cloak: '#4a1418', trim: '#c9a24a', inner: '#6a1e1e', hood: '#2a0a0c',
+      aura: '255,120,70', orb: '255,220,150', orbMid: '255,150,70',
+      orbOuter: '180,50,20', orbCore: '#ffe8b0', crown: true
+    });
     else if (e.type === 'wraith') drawWraith(ctx, cam, e, time);
     else if (e.type === 'ghoul') drawSkeleton(ctx, cam, e, time, 'claw', { bone: '#a9b892', dark: '#6f7d5f', eye: 'rgba(150,235,120,.9)', scale: 0.94 });
     else if (e.type === 'boneknight') drawSkeleton(ctx, cam, e, time, 'sword', { bone: '#c2beb2', dark: '#8a857a', eye: 'rgba(255,110,80,.9)', scale: 1.14, armor: true, bigBlade: true });
