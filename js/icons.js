@@ -92,12 +92,15 @@
      PIXEL ART — ícones 16×16 desenhados pixel a pixel.
      Cada linha usa um caractere da paleta; "." é transparente.
      ============================================================ */
-  function pixel(rows, palette, extra) {
+  function pixel(rows, palette, opts) {
     const h = rows.length;
     const w = rows[0].length;
     if (rows.some((row) => row.length !== w)) {
       console.warn('Ícone pixel art com linhas de larguras diferentes.', rows);
     }
+    const anim = (opts && opts.anim) || null;
+    const extra = (opts && opts.extra) || '';
+    const groups = {};
     let body = '';
     for (let y = 0; y < h; y++) {
       const row = rows[y];
@@ -108,12 +111,19 @@
         if (!color) { x++; continue; }
         let run = 1;
         while (x + run < w && row[x + run] === ch) run++;
-        body += `<rect x="${x}" y="${y}" width="${run}" height="1" fill="${color}"/>`;
+        const rect = `<rect x="${x}" y="${y}" width="${run}" height="1" fill="${color}"/>`;
+        const cls = anim && anim[ch];
+        if (cls) (groups[cls] = groups[cls] || []).push(rect);
+        else body += rect;
         x += run;
       }
     }
+    // Agrupa os pixels animados: uma animação CSS por grupo, não por pixel.
+    for (const cls of Object.keys(groups)) {
+      body += `<g class="${cls}">${groups[cls].join('')}</g>`;
+    }
     return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" ` +
-      `preserveAspectRatio="xMidYMid meet" ${extra || ''}>${body}</svg>`;
+      `preserveAspectRatio="xMidYMid meet" ${extra}>${body}</svg>`;
   }
 
   const K = '#221a1c';
@@ -136,7 +146,7 @@
     '................',
     '................',
     '................'
-  ], { k: K, L: '#a8845f', l: '#6f5138', R: '#8a5a3a', G: '#7a6a4e', H: '#5b4632', P: '#8a7350' });
+  ], { k: K, L: '#a8845f', l: '#6f5138', R: '#8a5a3a', G: '#7a6a4e', H: '#5b4632', P: '#8a7350' }, { anim: { L: 'px-glint' } });
 
   const swordIron = pixel([
     '................',
@@ -155,7 +165,7 @@
     '................',
     '................',
     '................'
-  ], { k: K, L: '#c9ccd4', l: '#8f95a2', G: '#8b7a5a', H: '#4c3a2c', P: '#a98d5c' });
+  ], { k: K, L: '#c9ccd4', l: '#8f95a2', G: '#8b7a5a', H: '#4c3a2c', P: '#a98d5c' }, { anim: { L: 'px-glint' } });
 
   const swordSteel = pixel([
     '................',
@@ -174,7 +184,7 @@
     '.....kPPPPk.....',
     '................',
     '................'
-  ], { k: K, L: '#e8eef6', l: '#a8b4c6', G: '#d8b25a', H: '#5a3f2a', P: '#e0c070' });
+  ], { k: K, L: '#e8eef6', l: '#a8b4c6', G: '#d8b25a', H: '#5a3f2a', P: '#e0c070' }, { anim: { L: 'px-glint' } });
 
   const swordRunic = pixel([
     '................',
@@ -193,7 +203,7 @@
     '.....kPPPPk.....',
     '................',
     '................'
-  ], { k: K, L: '#7fa8d8', l: '#4f74a8', r: '#a8f0ff', G: '#b8c8e0', H: '#3a3f5a', P: '#6fd8ff' });
+  ], { k: K, L: '#7fa8d8', l: '#4f74a8', r: '#a8f0ff', G: '#b8c8e0', H: '#3a3f5a', P: '#6fd8ff' }, { anim: { L: 'px-glint', r: 'px-pulse' } });
 
   const swordDragon = pixel([
     '................',
@@ -212,7 +222,7 @@
     '................',
     '................',
     '................'
-  ], { k: K, L: '#f08a3a', l: '#b8402a', G: '#e0b050', H: '#4a2418', P: '#e8c060', R: '#ff5a3a' });
+  ], { k: K, L: '#f08a3a', l: '#b8402a', G: '#e0b050', H: '#4a2418', P: '#e8c060', R: '#ff5a3a' }, { anim: { L: 'px-flicker', R: 'px-glow' } });
 
   /* ---------------- arcos ---------------- */
   const bowBase = (arrow) => [
@@ -255,15 +265,15 @@
 
   const bowWorn = pixel(bowBase(true), {
     S: '#d8c9a8', b: '#3a2a1c', B: '#8a6438', f: '#a85a3a', A: '#c8b080', H: '#e0d0a8'
-  });
+  }, { anim: { S: 'px-pluck', H: 'px-glow' } });
 
   const bowHunter = pixel(bowBase(true), {
     S: '#e0d6b8', b: '#2e3a1c', B: '#8aa85a', f: '#b4503c', A: '#d8c090', H: '#f0e0b8'
-  });
+  }, { anim: { S: 'px-pluck', H: 'px-glow' } });
 
   const bowLong = pixel(bowLongRows(true), {
     S: '#e8dfc0', b: '#3a2e1a', B: '#b08a4a', f: '#b4503c', A: '#d8c090', H: '#f0e0b8'
-  });
+  }, { anim: { S: 'px-pluck', H: 'px-glow' } });
 
   const bowComposite = pixel(bowLongRows(true).map((row) => row
     .replace(/SbBBb/g, 'SbWWb')
@@ -271,7 +281,7 @@
   ), {
     S: '#f0e8d0', b: '#3a2a1a', B: '#8a6a3a', C: '#d8b878', W: '#e8dcc0',
     f: '#b4503c', A: '#d8c090', H: '#fff0c8'
-  });
+  }, { anim: { S: 'px-pluck', W: 'px-glint', H: 'px-glow' } });
 
   const bowStorm = pixel([
     '..........L.....',
@@ -293,7 +303,7 @@
   ], {
     S: '#cfe8ff', b: '#1e3a6a', B: '#4a8ad8', L: '#a8e8ff',
     f: '#e8f4ff', A: '#e8f4ff', H: '#8fe8ff'
-  });
+  }, { anim: { S: 'px-pluck', L: 'px-bolt', H: 'px-glow' } });
 
   /* ---------------- cajados ---------------- */
   const staffWorn = pixel([
@@ -313,7 +323,7 @@
     'kk..............',
     '................',
     '................'
-  ], { o: '#5a4a6a', O: '#8a7a9a', k: '#4a3a2a' });
+  ], { o: '#5a4a6a', O: '#8a7a9a', k: '#4a3a2a' }, { anim: { O: 'px-glow' } });
 
   const staffOak = pixel([
     '................',
@@ -332,7 +342,7 @@
     'kk..............',
     '................',
     '................'
-  ], { o: '#2e5a2a', O: '#8fd06a', L: '#b8f08a', k: '#4a3a22' });
+  ], { o: '#2e5a2a', O: '#8fd06a', L: '#b8f08a', k: '#4a3a22' }, { anim: { O: 'px-glow', L: 'px-pulse' } });
 
   const staffArcane = pixel([
     '................',
@@ -351,7 +361,7 @@
     'kk..............',
     '................',
     '................'
-  ], { o: '#4a2a7a', O: '#b58ae0', G: '#d8b25a', k: '#3a2a4a' });
+  ], { o: '#4a2a7a', O: '#b58ae0', G: '#d8b25a', k: '#3a2a4a' }, { anim: { O: 'px-pulse', G: 'px-glint' } });
 
   const staffCrystal = pixel([
     '................',
@@ -370,7 +380,7 @@
     '...kk...........',
     '..kk............',
     '.kk.............'
-  ], { k: '#3a4a5a', C: '#9fd8ff', c: '#d8f4ff' });
+  ], { k: '#3a4a5a', C: '#9fd8ff', c: '#d8f4ff' }, { anim: { C: 'px-pulse' } });
 
   const staffVoid = pixel([
     '................',
@@ -389,7 +399,7 @@
     'kk..............',
     '................',
     '................'
-  ], { o: '#4a2a6a', O: '#8a4ac8', R: '#d8b0ff', k: '#3a2a4a' });
+  ], { o: '#4a2a6a', O: '#8a4ac8', R: '#d8b0ff', k: '#3a2a4a' }, { anim: { O: 'px-pulse', R: 'px-glow' } });
 
   /* ---------------- armaduras ---------------- */
   const armorLeather = pixel([
